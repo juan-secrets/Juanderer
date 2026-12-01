@@ -7,14 +7,20 @@ CREATE TABLE IF NOT EXISTS srd_imports (
   srd_version    text NOT NULL,                -- "5.2.1"
   source         text NOT NULL,                -- where the data files come from
   source_commit  text NOT NULL,                -- exact version of those files
-  counts         jsonb NOT NULL,               -- {"backgrounds": 4}
+  counts         jsonb NOT NULL,               -- {"skills": 18, "backgrounds": 4, ...}
   imported_at    timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS srd_backgrounds (
-  slug        text PRIMARY KEY,               -- "acolyte"
-  name        text NOT NULL,                  -- "Acolyte"
-  data        jsonb NOT NULL,                 -- Juanderer's shape (see backgrounds.ts)
-  raw         jsonb NOT NULL,                 -- untouched source entry, for debugging and re-parsing
-  import_id   integer NOT NULL REFERENCES srd_imports (id)
+-- Every SRD entry, all categories together: rules are data, read by the rules engine
+CREATE TABLE IF NOT EXISTS srd_entries (
+  category   text NOT NULL,                    -- "backgrounds" (see categories.ts)
+  slug       text NOT NULL,                    -- "acolyte"
+  name       text NOT NULL,                    -- "Acolyte"
+  data       jsonb NOT NULL,                   -- Juanderer's shape (see the category's parser)
+  raw        jsonb NOT NULL,                   -- untouched source entry, for debugging and re-parsing
+  import_id  integer NOT NULL REFERENCES srd_imports (id),
+  PRIMARY KEY (category, slug)
 );
+
+-- Replaced by srd_entries (only existed on the impl-srd-import branch)
+DROP TABLE IF EXISTS srd_backgrounds;

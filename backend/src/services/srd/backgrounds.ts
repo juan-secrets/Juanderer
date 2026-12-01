@@ -72,11 +72,11 @@ const featNoteFixes: Record<string, string> = {
   sage: 'Wizard', // "Magic Initiate (Wizard)", the source only has the note on Acolyte
 };
 
-const abilityScores: AbilityScore[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+export const abilityScoreIndexes: AbilityScore[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
 function toAbilityScore(ref: RawRef): AbilityScore {
   const value = ref.index as AbilityScore;
-  if (!abilityScores.includes(value)) throw new Error(`unknown ability score "${ref.index}"`);
+  if (!abilityScoreIndexes.includes(value)) throw new Error(`unknown ability score "${ref.index}"`);
   return value;
 }
 

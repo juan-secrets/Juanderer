@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type pg from 'pg';
-import type { Background } from './backgrounds';
+import type { SrdEntry } from './categories';
 
 const schemaFile = path.join(import.meta.dirname, 'schema.sql');
 
@@ -29,28 +29,31 @@ export async function recordImport(
   return rows[0].id;
 }
 
-// Replaces every stored background with `entries`. Call inside a transaction.
-// `raw` holds the source entries, in the same order as `entries`.
-export async function saveBackgrounds(
+export async function clearEntries(client: pg.PoolClient): Promise<void> {
+  await client.query('DELETE FROM srd_entries');
+}
+
+// Inserts one category in a single query. `raw` is in the same order as `entries`.
+export async function insertEntries(
   client: pg.PoolClient,
   importId: number,
-  entries: Background[],
+  category: string,
+  entries: SrdEntry[],
   raw: unknown[],
 ): Promise<void> {
-  for (const [i, background] of entries.entries()) {
-    await client.query(
-      `INSERT INTO srd_backgrounds (slug, name, data, raw, import_id)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (slug) DO UPDATE
-         SET name = EXCLUDED.name, data = EXCLUDED.data, raw = EXCLUDED.raw,
-             import_id = EXCLUDED.import_id`,
-      [background.index, background.name, background, JSON.stringify(raw[i]), importId],
-    );
-  }
-  // Drop backgrounds that are no longer in the source files
-  await client.query('DELETE FROM srd_backgrounds WHERE NOT (slug = ANY($1))', [
-    entries.map((b) => b.index),
-  ]);
+  await client.query(
+    `INSERT INTO srd_entries (category, slug, name, data, raw, import_id)
+     SELECT $1, slug, name, data, raw, $2
+     FROM unnest($3::text[], $4::text[], $5::jsonb[], $6::jsonb[]) AS t(slug, name, data, raw)`,
+    [
+      category,
+      importId,
+      entries.map((e) => e.index),
+      entries.map((e) => e.name),
+      entries.map((e) => JSON.stringify(e)),
+      raw.map((r) => JSON.stringify(r)),
+    ],
+  );
 }
 
 export async function latestImport(
@@ -64,17 +67,30 @@ export async function latestImport(
   return rows[0];
 }
 
-export async function listBackgrounds(db: pg.Pool): Promise<Background[]> {
-  const { rows } = await db.query<{ data: Background }>(
-    'SELECT data FROM srd_backgrounds ORDER BY name',
+// Number of stored entries per category
+export async function countEntries(db: pg.Pool): Promise<Record<string, number>> {
+  const { rows } = await db.query<{ category: string; count: number }>(
+    'SELECT category, count(*)::int AS count FROM srd_entries GROUP BY category',
+  );
+  return Object.fromEntries(rows.map((r) => [r.category, r.count]));
+}
+
+export async function listEntries<T = SrdEntry>(db: pg.Pool, category: string): Promise<T[]> {
+  const { rows } = await db.query<{ data: T }>(
+    'SELECT data FROM srd_entries WHERE category = $1 ORDER BY name',
+    [category],
   );
   return rows.map((r) => r.data);
 }
 
-export async function getBackground(db: pg.Pool, slug: string): Promise<Background | undefined> {
-  const { rows } = await db.query<{ data: Background }>(
-    'SELECT data FROM srd_backgrounds WHERE slug = $1',
-    [slug],
+export async function getEntry<T = SrdEntry>(
+  db: pg.Pool,
+  category: string,
+  slug: string,
+): Promise<T | undefined> {
+  const { rows } = await db.query<{ data: T }>(
+    'SELECT data FROM srd_entries WHERE category = $1 AND slug = $2',
+    [category, slug],
   );
   return rows[0]?.data;
 }
