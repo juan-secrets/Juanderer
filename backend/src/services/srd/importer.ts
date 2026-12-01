@@ -29,7 +29,8 @@ export interface ParsedCategory {
 export function parseAll(): ParsedCategory[] {
   return categories.map((category) => {
     const raw = readDataFile(category.file) as unknown[];
-    const entries = category.parse(raw);
+    const extra = category.extraFile ? readDataFile(category.extraFile) : undefined;
+    const entries = category.parse(raw, extra);
     const duplicate = entries.find((e, i) => entries.findIndex((o) => o.index === e.index) !== i);
     if (duplicate) throw new Error(`${category.name}: "${duplicate.index}" appears twice`);
     return { name: category.name, entries, raw };

@@ -8,6 +8,7 @@ import {
   parseLanguages,
   parseSkills,
 } from './basics';
+import { parseConditions } from './conditions';
 
 // Every parsed entry has at least these two fields
 export interface SrdEntry {
@@ -19,7 +20,9 @@ export interface Category {
   name: string; // used in the database and the API: /api/srd/<name>
   label: string; // shown in the interface
   file: string; // in data/
-  parse: (raw: unknown) => SrdEntry[];
+  // Our own file completing the source one (for example condition effects), also in data/
+  extraFile?: string;
+  parse: (raw: unknown, extra?: unknown) => SrdEntry[];
 }
 
 export const categories: Category[] = [
@@ -44,6 +47,13 @@ export const categories: Category[] = [
   },
   { name: 'languages', label: 'Languages', file: 'languages.json', parse: parseLanguages },
   { name: 'alignments', label: 'Alignments', file: 'alignments.json', parse: parseAlignments },
+  {
+    name: 'conditions',
+    label: 'Conditions',
+    file: 'conditions.json',
+    extraFile: 'condition-effects.json',
+    parse: (raw, extra) => parseConditions(raw, extra),
+  },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];
 
