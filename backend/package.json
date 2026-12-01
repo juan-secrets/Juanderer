@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n gateway,example -c magenta,yellow \"npm run dev:gateway\" \"npm run dev:example\"",
+    "dev": "concurrently -n gateway,example,srd -c magenta,yellow,green \"npm run dev:gateway\" \"npm run dev:example\" \"npm run dev:srd\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
     "dev:example": "tsx watch src/services/example/index.ts",
-    "typecheck": "tsc"
+    "dev:srd": "tsx watch src/services/srd/index.ts",
+    "typecheck": "tsc",
+    "setup": "tsx src/setup.ts",
+    "srd:import": "tsx src/services/srd/import.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

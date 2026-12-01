@@ -1,0 +1,13 @@
+// Re-imports the SRD only: `npm run srd:import`. For a first install use `npm run setup`.
+import { pool } from './db';
+import { importSrd } from './importer';
+
+try {
+  const { version, counts } = await importSrd(pool);
+  console.log(`imported SRD ${version}:`, counts);
+} catch (err) {
+  console.error('SRD import failed:', err instanceof Error ? err.message : err);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}

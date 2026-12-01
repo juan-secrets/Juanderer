@@ -8,7 +8,7 @@ export default defineConfig({
     passWithNoTests: true,
     coverage: {
       provider: 'v8',
-      include: ['frontend/src/**', 'backend/src/**'],
+      include: ['frontend/src/**/*.{ts,tsx}', 'backend/src/**/*.ts'],
       reporter: ['text', 'html', 'lcov'],
     },
   },
