@@ -10,10 +10,13 @@ Raw SRD 5.2 entries from [5e-bits/5e-database](https://github.com/5e-bits/5e-dat
 | `magic-schools.json`  | `5e-SRD-Magic-Schools.json`     |
 | `languages.json`      | `5e-SRD-Languages.json`         |
 | `alignments.json`     | `5e-SRD-Alignments.json`        |
+| `feats.json`          | `5e-SRD-Feats.json`             |
 | `conditions.json`     | `5e-SRD-Conditions.json`        |
 | `backgrounds.json`    | `5e-SRD-Backgrounds.json`       |
 
-`condition-effects.json` is **ours**, not from the source: the mechanical effects of each condition in the structured format the rules engine reads (see the `Effect` type in `../conditions.ts`). It was written by hand from the SRD text; the import checks it against that format.
+`condition-effects.json` and `feat-effects.json` are **ours**, not from the source: the mechanical effects (and player choices) of each entry, in the structured format the rules engine reads (see the `Effect` type in `../effects.ts`). They were written by hand from the SRD text; the import checks them against that format.
+
+Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left out by the import, for example the Epic Boon feats.
 
 `manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd_imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
 

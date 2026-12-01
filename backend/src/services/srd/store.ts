@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type pg from 'pg';
 import type { SrdEntry } from './categories';
+import type { Scope } from './scope';
 
 const schemaFile = path.join(import.meta.dirname, 'schema.sql');
 
@@ -20,11 +21,12 @@ export async function recordImport(
   client: pg.PoolClient,
   record: ImportRecord,
   counts: Record<string, number>,
+  scope: Scope,
 ): Promise<number> {
   const { rows } = await client.query<{ id: number }>(
-    `INSERT INTO srd_imports (srd_version, source, source_commit, counts)
-     VALUES ($1, $2, $3, $4) RETURNING id`,
-    [record.srdVersion, record.source, record.sourceCommit, counts],
+    `INSERT INTO srd_imports (srd_version, source, source_commit, counts, scope)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [record.srdVersion, record.source, record.sourceCommit, counts, scope],
   );
   return rows[0].id;
 }
@@ -58,9 +60,12 @@ export async function insertEntries(
 
 export async function latestImport(
   db: pg.Pool,
-): Promise<(ImportRecord & { counts: Record<string, number>; importedAt: Date }) | undefined> {
+): Promise<
+  | (ImportRecord & { counts: Record<string, number>; scope: Scope | null; importedAt: Date })
+  | undefined
+> {
   const { rows } = await db.query(
-    `SELECT srd_version AS "srdVersion", source, source_commit AS "sourceCommit", counts,
+    `SELECT srd_version AS "srdVersion", source, source_commit AS "sourceCommit", counts, scope,
             imported_at AS "importedAt"
      FROM srd_imports ORDER BY id DESC LIMIT 1`,
   );

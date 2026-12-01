@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS srd_imports (
   imported_at    timestamptz NOT NULL DEFAULT now()
 );
 
+-- What part of the SRD was imported (see scope.ts), null for imports made before it existed
+ALTER TABLE srd_imports ADD COLUMN IF NOT EXISTS scope jsonb;
+
 -- Every SRD entry, all categories together: rules are data, read by the rules engine
 CREATE TABLE IF NOT EXISTS srd_entries (
   category   text NOT NULL,                    -- "backgrounds" (see categories.ts)

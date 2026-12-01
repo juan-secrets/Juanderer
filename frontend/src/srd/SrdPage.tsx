@@ -63,6 +63,7 @@ export default function SrdPage({ category }: Props) {
           SRD {version.srdVersion} · imported {new Date(version.importedAt).toLocaleString()} ·
           source <a href={version.source}>{version.source.replace('https://github.com/', '')}</a> at{' '}
           <code>{version.sourceCommit.slice(0, 7)}</code>
+          {version.scope && <> · levels 1 to {version.scope.maxCharacterLevel}</>}
         </p>
       )}
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseConditions, parseRules, type Condition } from './conditions';
+import { parseConditions, type Condition } from './conditions';
 import { readDataFile } from './importer';
 
 const raw = readDataFile('conditions.json');
@@ -96,9 +96,5 @@ describe('condition effects file (bad input)', () => {
     expect(() => parseConditions(one, { dazed: { effects: [effect] } })).toThrow(
       'refers to unknown condition "asleep"',
     );
-  });
-
-  it('rejects text it cannot split into rules', () => {
-    expect(() => parseRules('Intro\nno bold title here')).toThrow('cannot read condition rule');
   });
 });

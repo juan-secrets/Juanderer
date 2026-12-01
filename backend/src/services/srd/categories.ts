@@ -9,6 +9,8 @@ import {
   parseSkills,
 } from './basics';
 import { parseConditions } from './conditions';
+import { parseFeats } from './feats';
+import type { Scope } from './scope';
 
 // Every parsed entry has at least these two fields
 export interface SrdEntry {
@@ -22,7 +24,8 @@ export interface Category {
   file: string; // in data/
   // Our own file completing the source one (for example condition effects), also in data/
   extraFile?: string;
-  parse: (raw: unknown, extra?: unknown) => SrdEntry[];
+  // May leave out entries outside the scope (for example feats above level 5)
+  parse: (raw: unknown, extra: unknown, scope: Scope) => SrdEntry[];
 }
 
 export const categories: Category[] = [
@@ -53,6 +56,13 @@ export const categories: Category[] = [
     file: 'conditions.json',
     extraFile: 'condition-effects.json',
     parse: (raw, extra) => parseConditions(raw, extra),
+  },
+  {
+    name: 'feats',
+    label: 'Feats',
+    file: 'feats.json',
+    extraFile: 'feat-effects.json',
+    parse: parseFeats,
   },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];

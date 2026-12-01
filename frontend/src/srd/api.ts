@@ -5,6 +5,7 @@ export interface SrdVersion {
   source: string;
   sourceCommit: string;
   counts: Record<string, number>;
+  scope: { maxCharacterLevel: number } | null;
   importedAt: string;
 }
 
