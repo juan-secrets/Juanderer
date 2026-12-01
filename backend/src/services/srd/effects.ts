@@ -2,6 +2,7 @@
 // Used by conditions and feats; later by spells, class features and monsters.
 // Only mechanics are described; anything else stays text for the GM to apply.
 import { abilityScoreIndexes, type AbilityScore } from './backgrounds';
+import type { FeatCategory } from './feats';
 
 export type Roll = 'attack' | 'ability-check' | 'saving-throw' | 'initiative';
 
@@ -41,6 +42,8 @@ export type Effect =
       who: 'self' | 'attackers';
       abilities?: AbilityScore[];
       when?: When;
+      // Only for rolls made to avoid or end this condition (Brave: Frightened)
+      condition?: string;
     }
   | {
       type: 'auto-fail';
@@ -52,7 +55,8 @@ export type Effect =
   | { type: 'speed-zero' }
   | { type: 'crawl-only'; standUpCost: 'half-speed' }
   | { type: 'critical-hit-against'; when: When }
-  | { type: 'resistance'; damage: 'all' }
+  // `damage`: a damage type index ("fire"), or "all"
+  | { type: 'resistance'; damage: string }
   | { type: 'condition-immunity'; condition: string }
   // Exhaustion: value multiplied by the current level
   | { type: 'd20-penalty'; perLevel: number }
@@ -68,13 +72,27 @@ export type Effect =
   | { type: 'roll-damage-twice'; per: 'turn' }
   // Damage dice: treat lower results as this value (Great Weapon Fighting: 1 and 2 count as 3)
   | { type: 'damage-die-minimum'; value: number; when: When }
+  // Reroll a die showing `on` (Halfling Luck: a 1 on a D20 Test) and keep the new roll
+  | { type: 'reroll'; roll: 'd20-test'; on: number }
+  | { type: 'sense'; sense: 'darkvision'; range: number }
+  // Base walking Speed becomes this value (Wood Elf: 35)
+  | { type: 'speed'; value: number }
+  // Hit Point maximum increases by this much per character level (Dwarven Toughness)
+  | { type: 'hit-points'; perLevel: number }
+  | { type: 'heroic-inspiration'; on: 'long-rest' }
+  // Knows this spell without taking it from a class (lineage spells)
+  | { type: 'innate-spell'; spell: string }
 
   // --- Choices made by the player, checked by the character creation wizard ---
 
   // Raise ability scores. `amounts` lists the allowed splits: [[2], [1, 1]] means "+2 to one
   // ability, or +1 to two". `abilities` limits which ones (all six when absent).
   | { type: 'ability-increase'; amounts: number[][]; abilities?: AbilityScore[]; max: number }
-  | { type: 'proficiency-choice'; count: number; kinds: ('skill' | 'tool')[] }
+  // `from` limits the choice (Keen Senses: Insight, Perception or Survival)
+  | { type: 'proficiency-choice'; count: number; kinds: ('skill' | 'tool')[]; from?: string[] }
+  | { type: 'feat-choice'; category: FeatCategory }
+  // Ability used for the spells of a trait or feat, chosen by the player
+  | { type: 'spellcasting-ability-choice'; abilities: AbilityScore[] }
   // Learn spells from one class spell list, chosen among `lists`
   | {
       type: 'learn-spells';
@@ -137,7 +155,8 @@ function isValid(e: Record<string, unknown>): boolean {
         isOneOf(e.mode, ['advantage', 'disadvantage']) &&
         isOneOf(e.who, ['self', 'attackers']) &&
         isAbilityList(e.abilities) &&
-        isOptionalWhen(e.when)
+        isOptionalWhen(e.when) &&
+        (e.condition === undefined || typeof e.condition === 'string')
       );
     case 'auto-fail':
       return (
@@ -154,7 +173,7 @@ function isValid(e: Record<string, unknown>): boolean {
     case 'critical-hit-against':
       return isOneOf(e.when, whens);
     case 'resistance':
-      return e.damage === 'all';
+      return typeof e.damage === 'string';
     case 'd20-penalty':
     case 'speed-penalty':
       return isPositiveInt(e.perLevel);
@@ -169,6 +188,22 @@ function isValid(e: Record<string, unknown>): boolean {
       return e.per === 'turn';
     case 'damage-die-minimum':
       return isPositiveInt(e.value) && isOneOf(e.when, whens);
+    case 'reroll':
+      return e.roll === 'd20-test' && isPositiveInt(e.on);
+    case 'sense':
+      return e.sense === 'darkvision' && isPositiveInt(e.range);
+    case 'speed':
+      return isPositiveInt(e.value);
+    case 'hit-points':
+      return isPositiveInt(e.perLevel);
+    case 'heroic-inspiration':
+      return e.on === 'long-rest';
+    case 'innate-spell':
+      return typeof e.spell === 'string';
+    case 'feat-choice':
+      return isOneOf(e.category, ['origin', 'general', 'fighting-style', 'epic-boon']);
+    case 'spellcasting-ability-choice':
+      return isAbilityList(e.abilities, true);
     case 'ability-increase':
       return (
         Array.isArray(e.amounts) &&
@@ -184,7 +219,9 @@ function isValid(e: Record<string, unknown>): boolean {
         isPositiveInt(e.count) &&
         Array.isArray(e.kinds) &&
         e.kinds.length > 0 &&
-        e.kinds.every((k) => isOneOf(k, ['skill', 'tool']))
+        e.kinds.every((k) => isOneOf(k, ['skill', 'tool'])) &&
+        (e.from === undefined ||
+          (Array.isArray(e.from) && e.from.every((f) => typeof f === 'string')))
       );
     case 'learn-spells':
       return (

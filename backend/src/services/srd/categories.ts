@@ -11,6 +11,7 @@ import {
 import { parseConditions } from './conditions';
 import { parseFeats } from './feats';
 import type { Scope } from './scope';
+import { parseSpecies, parseSubspecies, parseTraits } from './species';
 
 // Every parsed entry has at least these two fields
 export interface SrdEntry {
@@ -63,6 +64,15 @@ export const categories: Category[] = [
     file: 'feats.json',
     extraFile: 'feat-effects.json',
     parse: parseFeats,
+  },
+  { name: 'species', label: 'Species', file: 'species.json', parse: parseSpecies },
+  { name: 'subspecies', label: 'Subspecies', file: 'subspecies.json', parse: parseSubspecies },
+  {
+    name: 'traits',
+    label: 'Species traits',
+    file: 'traits.json',
+    extraFile: 'trait-effects.json',
+    parse: (raw, extra) => parseTraits(raw, extra),
   },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];
