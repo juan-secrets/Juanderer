@@ -9,6 +9,7 @@ import {
   parseSkills,
 } from './basics';
 import { parseConditions } from './conditions';
+import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { parseFeats } from './feats';
 import type { Scope } from './scope';
 import { parseSpecies, parseSubspecies, parseTraits } from './species';
@@ -74,6 +75,31 @@ export const categories: Category[] = [
     extraFile: 'trait-effects.json',
     parse: (raw, extra) => parseTraits(raw, extra),
   },
+  {
+    name: 'weapon-properties',
+    label: 'Weapon properties',
+    file: 'weapon-properties.json',
+    parse: parseDescribed('weapon properties'),
+  },
+  {
+    name: 'weapon-masteries',
+    label: 'Weapon masteries',
+    file: 'weapon-masteries.json',
+    parse: parseDescribed('weapon masteries'),
+  },
+  {
+    name: 'equipment-categories',
+    label: 'Equipment categories',
+    file: 'equipment-categories.json',
+    parse: parseEquipmentCategories,
+  },
+  {
+    name: 'proficiencies',
+    label: 'Proficiencies',
+    file: 'proficiencies.json',
+    parse: parseProficiencies,
+  },
+  { name: 'equipment', label: 'Equipment', file: 'equipment.json', parse: parseEquipment },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];
 

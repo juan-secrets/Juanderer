@@ -3,6 +3,7 @@ import type { Background } from './backgrounds';
 import type { AbilityScoreEntry, Skill } from './basics';
 import { categories } from './categories';
 import type { Effect } from './effects';
+import type { Equipment, EquipmentCategory, Proficiency } from './equipment';
 import type { Feat } from './feats';
 import type { Species, Subspecies } from './species';
 import { parseAll } from './importer';
@@ -12,11 +13,11 @@ const parsed = Object.fromEntries(all.map((c) => [c.name, c.entries]));
 const indexes = (category: string) => new Set(parsed[category].map((e) => e.index));
 
 describe('every SRD data file', () => {
-  it('leaves out only what is outside the scope (the 7 Epic Boons)', () => {
+  it('leaves out only the Epic Boons and the magic item categories (later step)', () => {
     const skipped = Object.fromEntries(
       all.filter((c) => c.skipped).map((c) => [c.name, c.skipped]),
     );
-    expect(skipped).toEqual({ feats: 7 });
+    expect(skipped).toEqual({ feats: 7, 'equipment-categories': 5 });
   });
 
   it('parses, with one file per category', () => {
@@ -88,6 +89,52 @@ describe('every SRD data file', () => {
       if (e.type === 'resistance' && e.damage !== 'all') expect(damageTypes).toContain(e.damage);
       if (e.type === 'proficiency-choice' && e.from) {
         for (const skill of e.from) expect(skills).toContain(skill);
+      }
+    }
+  });
+
+  it('links equipment to its categories, properties and other items', () => {
+    const items = indexes('equipment');
+    const categories = parsed['equipment-categories'] as EquipmentCategory[];
+    const categoryIndexes = indexes('equipment-categories');
+
+    for (const c of categories) {
+      for (const i of c.items) expect(items).toContain(i);
+    }
+    for (const e of parsed.equipment as Equipment[]) {
+      for (const c of e.categories) {
+        expect(categoryIndexes).toContain(c);
+        expect(categories.find((x) => x.index === c)?.items).toContain(e.index);
+      }
+      if (e.weapon) {
+        expect(indexes('damage-types')).toContain(e.weapon.damage.type);
+        expect(indexes('weapon-masteries')).toContain(e.weapon.mastery);
+        for (const p of e.weapon.properties) expect(indexes('weapon-properties')).toContain(p);
+        if (e.weapon.ammunition) expect(items).toContain(e.weapon.ammunition);
+      }
+      for (const c of e.contents ?? []) expect(items).toContain(c.item);
+      for (const c of e.tool?.crafts ?? []) expect(items).toContain(c);
+      if (e.storage) expect(items).toContain(e.storage);
+    }
+  });
+
+  it('only has proficiencies for things that exist', () => {
+    for (const p of parsed.proficiencies as Proficiency[]) {
+      expect(indexes(p.grants.category)).toContain(p.grants.index);
+    }
+  });
+
+  it('only gives backgrounds equipment and tools that exist', () => {
+    const items = indexes('equipment');
+    for (const b of parsed.backgrounds as Background[]) {
+      for (const tool of b.toolProficiencies) expect(items).toContain(tool);
+      for (const choice of b.toolProficiencyChoices) {
+        for (const tool of choice.options) expect(items).toContain(tool);
+      }
+      for (const entry of b.equipment.packages.flatMap((p) => p.items)) {
+        expect(indexes(entry.kind === 'item' ? 'equipment' : 'equipment-categories')).toContain(
+          entry.index,
+        );
       }
     }
   });

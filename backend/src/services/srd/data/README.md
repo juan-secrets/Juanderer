@@ -2,24 +2,29 @@
 
 Raw SRD 5.2 entries from [5e-bits/5e-database](https://github.com/5e-bits/5e-database), copied unchanged and committed so the import works offline and always gives the same result.
 
-| File                  | Source file (in `src/2024/en/`) |
-| --------------------- | ------------------------------- |
-| `ability-scores.json` | `5e-SRD-Ability-Scores.json`    |
-| `skills.json`         | `5e-SRD-Skills.json`            |
-| `damage-types.json`   | `5e-SRD-Damage-Types.json`      |
-| `magic-schools.json`  | `5e-SRD-Magic-Schools.json`     |
-| `languages.json`      | `5e-SRD-Languages.json`         |
-| `alignments.json`     | `5e-SRD-Alignments.json`        |
-| `feats.json`          | `5e-SRD-Feats.json`             |
-| `conditions.json`     | `5e-SRD-Conditions.json`        |
-| `species.json`        | `5e-SRD-Species.json`           |
-| `subspecies.json`     | `5e-SRD-Subspecies.json`        |
-| `traits.json`         | `5e-SRD-Traits.json`            |
-| `backgrounds.json`    | `5e-SRD-Backgrounds.json`       |
+| File                        | Source file (in `src/2024/en/`)         |
+| --------------------------- | --------------------------------------- |
+| `ability-scores.json`       | `5e-SRD-Ability-Scores.json`            |
+| `skills.json`               | `5e-SRD-Skills.json`                    |
+| `damage-types.json`         | `5e-SRD-Damage-Types.json`              |
+| `magic-schools.json`        | `5e-SRD-Magic-Schools.json`             |
+| `languages.json`            | `5e-SRD-Languages.json`                 |
+| `alignments.json`           | `5e-SRD-Alignments.json`                |
+| `feats.json`                | `5e-SRD-Feats.json`                     |
+| `conditions.json`           | `5e-SRD-Conditions.json`                |
+| `species.json`              | `5e-SRD-Species.json`                   |
+| `subspecies.json`           | `5e-SRD-Subspecies.json`                |
+| `traits.json`               | `5e-SRD-Traits.json`                    |
+| `weapon-properties.json`    | `5e-SRD-Weapon-Properties.json`         |
+| `weapon-masteries.json`     | `5e-SRD-Weapon-Mastery-Properties.json` |
+| `equipment-categories.json` | `5e-SRD-Equipment-Categories.json`      |
+| `proficiencies.json`        | `5e-SRD-Proficiencies.json`             |
+| `equipment.json`            | `5e-SRD-Equipment.json`                 |
+| `backgrounds.json`          | `5e-SRD-Backgrounds.json`               |
 
 `condition-effects.json`, `feat-effects.json` and `trait-effects.json` are **ours**, not from the source: the mechanical effects (and player choices) of each entry, in the structured format the rules engine reads (see the `Effect` type in `../effects.ts`). They were written by hand from the SRD text; the import checks them against that format.
 
-Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left out by the import, for example the Epic Boon feats.
+Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left out by the import, for example the Epic Boon feats. The magic item categories of `equipment-categories.json` are left out until magic items are imported.
 
 `manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd_imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
 

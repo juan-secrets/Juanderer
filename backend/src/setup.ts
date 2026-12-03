@@ -10,7 +10,8 @@ try {
   await ensureDatabase();
   const { version, counts, skipped } = await importSrd(pool);
   console.log(`imported SRD ${version}:`, counts);
-  if (Object.keys(skipped).length > 0) console.log('left out (outside the scope):', skipped);
+  if (Object.keys(skipped).length > 0)
+    console.log('left out (outside the scope, or imported in a later step):', skipped);
   console.log('setup done: run `npm run dev`');
 } catch (err) {
   console.error('setup failed:', err instanceof Error ? err.message : err);
