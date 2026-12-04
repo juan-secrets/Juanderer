@@ -2,3 +2,4 @@
 // Every REST payload and socket event is defined here once, then validated on both sides.
 export * from './geometry';
 export * from './maps/index';
+export * from './table/index';

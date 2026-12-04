@@ -15,3 +15,11 @@ export const Grid = z.object({
   distanceUnit: z.enum(['ft', 'm']).default('ft'),
 });
 export type Grid = z.infer<typeof Grid>;
+
+// A cell of the grid, counted from the top-left cell (0, 0).
+// On a hex grid, rows and columns follow the hex orientation (offset coordinates).
+export const Cell = z.object({
+  col: z.number().int().min(0),
+  row: z.number().int().min(0),
+});
+export type Cell = z.infer<typeof Cell>;
