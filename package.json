@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "frontend",
-    "backend"
+    "backend",
+    "shared"
   ],
   "scripts": {
     "dev": "concurrently -n front,back -c cyan,magenta \"npm run dev -w frontend\" \"npm run dev -w backend\"",
