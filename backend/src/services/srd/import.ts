@@ -3,7 +3,7 @@ import { pool } from './db';
 import { importSrd } from './importer';
 
 try {
-  const { version, counts, skipped } = await importSrd(pool);
+  const { version, counts, skipped } = await importSrd(pool, console.log);
   console.log(`imported SRD ${version}:`, counts);
   if (Object.keys(skipped).length > 0)
     console.log('left out (outside the scope, or imported in a later step):', skipped);

@@ -1,17 +1,11 @@
-// Imports the SRD data files (services/srd/data) into PostgreSQL.
+// Imports the SRD into PostgreSQL.
 // Replayable: every run replaces all SRD entries and adds a row to srd_imports.
-// Works offline: the data files are committed, the external source is never called.
+// Works offline: the source files are downloaded once (see data.ts), then read from the cache.
 import type pg from 'pg';
 import { categories, type SrdEntry } from './categories';
-import { readDataFile } from './data';
+import { ensureSourceData, manifest, readDataFile } from './data';
 import { scope } from './scope';
-import {
-  clearEntries,
-  ensureSchema,
-  insertEntries,
-  recordImport,
-  type ImportRecord,
-} from './store';
+import { clearEntries, ensureSchema, insertEntries, recordImport } from './store';
 
 export { readDataFile };
 
@@ -43,8 +37,9 @@ export function parseAll(): ParsedCategory[] {
 
 export async function importSrd(
   db: pg.Pool,
+  log?: (message: string) => void,
 ): Promise<{ version: string; counts: Record<string, number>; skipped: Record<string, number> }> {
-  const manifest = readDataFile('manifest.json') as ImportRecord;
+  await ensureSourceData(log);
 
   // Parse everything before touching the database, so a bad file changes nothing
   const parsed = parseAll();

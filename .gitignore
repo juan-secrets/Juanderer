@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 coverage/
+# SRD source files, downloaded once by `npm run setup` / `npm run srd:fetch`
+backend/.srd-cache/

@@ -1,11 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseBackgrounds } from './backgrounds';
+import { readDataFile } from './data';
 
-const raw: unknown = JSON.parse(
-  fs.readFileSync(path.join(import.meta.dirname, 'data', 'backgrounds.json'), 'utf8'),
-);
+const raw = readDataFile('backgrounds.json');
 const backgrounds = parseBackgrounds(raw);
 const byIndex = Object.fromEntries(backgrounds.map((b) => [b.index, b]));
 

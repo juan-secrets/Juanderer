@@ -1,33 +1,15 @@
 # SRD data files
 
-Raw SRD 5.2 entries from [5e-bits/5e-database](https://github.com/5e-bits/5e-database), copied unchanged and committed so the import works offline and always gives the same result.
+The SRD itself is **not** in the repository. Its 24 source files (raw SRD 5.2 entries from [5e-bits/5e-database](https://github.com/5e-bits/5e-database), folder `src/2024/en/`) are downloaded once, from the exact commit pinned in `manifest.json`, and kept in `backend/.srd-cache/<commit>/` (ignored by git). Each download is checked against the SHA-256 recorded in `manifest.json`, so every machine gets exactly the same data.
 
-| File                        | Source file (in `src/2024/en/`)         |
-| --------------------------- | --------------------------------------- |
-| `ability-scores.json`       | `5e-SRD-Ability-Scores.json`            |
-| `skills.json`               | `5e-SRD-Skills.json`                    |
-| `damage-types.json`         | `5e-SRD-Damage-Types.json`              |
-| `magic-schools.json`        | `5e-SRD-Magic-Schools.json`             |
-| `languages.json`            | `5e-SRD-Languages.json`                 |
-| `alignments.json`           | `5e-SRD-Alignments.json`                |
-| `feats.json`                | `5e-SRD-Feats.json`                     |
-| `conditions.json`           | `5e-SRD-Conditions.json`                |
-| `species.json`              | `5e-SRD-Species.json`                   |
-| `subspecies.json`           | `5e-SRD-Subspecies.json`                |
-| `traits.json`               | `5e-SRD-Traits.json`                    |
-| `weapon-properties.json`    | `5e-SRD-Weapon-Properties.json`         |
-| `weapon-masteries.json`     | `5e-SRD-Weapon-Mastery-Properties.json` |
-| `equipment-categories.json` | `5e-SRD-Equipment-Categories.json`      |
-| `proficiencies.json`        | `5e-SRD-Proficiencies.json`             |
-| `equipment.json`            | `5e-SRD-Equipment.json`                 |
-| `spells.json`               | `5e-SRD-Spells.json`                    |
-| `classes.json`              | `5e-SRD-Classes.json`                   |
-| `subclasses.json`           | `5e-SRD-Subclasses.json`                |
-| `class-levels.json`         | `5e-SRD-Levels.json`                    |
-| `class-features.json`       | `5e-SRD-Features.json`                  |
-| `magic-items.json`          | `5e-SRD-Magic-Items.json`               |
-| `monsters.json`             | `5e-SRD-Monsters.json`                  |
-| `backgrounds.json`          | `5e-SRD-Backgrounds.json`               |
+- `npm run setup`, `npm run srd:import` and `npm test` download the missing files on their own; `npm run srd:fetch` does only that, to get the data ahead of time.
+- After the first download everything works offline: the import reads the cache, never the network.
+- A file changed in the cache is downloaded again; a download with the wrong checksum is refused.
+- `SRD_CACHE_DIR` moves the cache elsewhere if needed.
+
+`manifest.json` maps each local name (`spells.json`, `monsters.json`...) to its path in the source repository and its checksum.
+
+This folder only holds **our** files:
 
 `condition-effects.json`, `feat-effects.json`, `trait-effects.json`, `class-feature-effects.json` and `magic-item-effects.json` are **ours**, not from the source: the mechanical effects (and player choices) of each entry, in the structured format the rules engine reads (see the `Effect` type in `../effects.ts`, and `Action` in `../actions.ts` for things like Breath Weapon). They were written by hand from the SRD text; the import checks them against that format.
 
@@ -37,11 +19,11 @@ Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left
 
 `manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd_imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
 
-To update the data: copy the new files from the same paths, update `sourceCommit` (and `srdVersion` if it changed) in `manifest.json`, run `npm test`, then `npm run srd:import`.
+To update the data: change `sourceCommit` (and `srdVersion` if it changed) in `manifest.json`, update each file's `sha256` (`sha256sum` of the file at the new commit), run `npm test`, then `npm run srd:import`.
 
-Known gaps in the source are fixed in the parsers (for example `featNoteFixes` in `../backgrounds.ts`), never in these files.
+Known gaps in the source are fixed in the parsers (for example `featNoteFixes` in `../backgrounds.ts`), never in the downloaded files.
 
-To add a category: copy its file here, write a parser, and register it in `../categories.ts`.
+To add a category: add its source file to `manifest.json` (path and checksum), write a parser, and register it in `../categories.ts`.
 
 ## License
 
