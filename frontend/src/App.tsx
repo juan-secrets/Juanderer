@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import GlossaryPage from './glossary/GlossaryPage';
 import SrdPage from './srd/SrdPage';
 
 // Calls the example service and returns the counter value it answers with
@@ -22,6 +23,10 @@ function useHash(): string {
 
 export default function App() {
   const hash = useHash();
+  if (hash.startsWith('#/glossary')) {
+    const [, , category, entry] = hash.split('/');
+    return <GlossaryPage category={category || undefined} entry={entry || undefined} />;
+  }
   if (hash.startsWith('#/srd')) return <SrdPage category={hash.split('/')[2] || undefined} />;
   return <Home />;
 }
@@ -53,6 +58,9 @@ function Home() {
         {count ?? '...'}
       </button>
       {error && <p>Error: {error}</p>}
+      <p>
+        <a href="#/glossary">Open the glossary</a>
+      </p>
       <p>
         <a href="#/srd">See the imported SRD</a>
       </p>

@@ -14,7 +14,10 @@ A virtual tabletop for role-playing games: characters, maps, monsters, dice and 
 juanderer/
 ├── package.json              # runs everything with `npm run dev`
 ├── frontend/                 # React app
-│   └── src/App.tsx           # home page
+│   └── src/
+│       ├── App.tsx           # home page and hash routes
+│       ├── glossary/         # SRD glossary for players: #/glossary/<category>/<entry>
+│       └── srd/              # raw view of the imported SRD: #/srd
 └── backend/
     ├── .env.example          # template for backend/.env (database credentials)
     └── src/
@@ -22,7 +25,7 @@ juanderer/
         ├── gateway/          # single entry point, forwards /api/<name>/* to each service
         └── services/
             ├── example/      # template service
-            └── srd/          # SRD reference data (backgrounds so far), import script in import.ts
+            └── srd/          # SRD reference data, import script in import.ts
 ```
 
 ## Getting started
