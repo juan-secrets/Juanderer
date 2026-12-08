@@ -69,10 +69,23 @@ describe('SRD species', () => {
     });
   });
 
-  // Actions (Breath Weapon, Large Form...) get effects once spells bring a format for them
+  it('describes Breath Weapon as an action', () => {
+    expect(traitBy['draconic-breath-weapon-fire'].action).toEqual({
+      save: { ability: 'dex', dcAbility: 'con', onSuccess: 'half' },
+      areas: [
+        { shape: 'cone', size: 15 },
+        { shape: 'line', size: 30, width: 5 },
+      ],
+      damage: [{ dice: '1d10', type: 'fire' }],
+      scaling: { by: 'character-level', levels: [5, 11, 17], damage: '1d10' },
+      uses: { count: 'proficiency-bonus', per: 'long-rest' },
+    });
+  });
+
+  // Activated abilities not described yet: the GM applies their text
   it('keeps only these traits as text for now', () => {
-    const textOnly = traits.filter((t) => t.effects.length === 0).map((t) => t.index);
-    expect(textOnly.filter((i) => !i.startsWith('draconic-breath-weapon-'))).toEqual([
+    const textOnly = traits.filter((t) => t.effects.length === 0 && !t.action).map((t) => t.index);
+    expect(textOnly).toEqual([
       'adrenaline-rush',
       'draconic-ancestry',
       'draconic-flight',

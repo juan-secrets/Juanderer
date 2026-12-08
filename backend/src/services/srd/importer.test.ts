@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Background } from './backgrounds';
 import type { AbilityScoreEntry, Skill } from './basics';
 import { categories } from './categories';
+import type { Action } from './actions';
 import type { Effect } from './effects';
 import type { Equipment, EquipmentCategory, Proficiency } from './equipment';
 import type { Feat } from './feats';
 import type { Species, Subspecies } from './species';
+import type { Spell } from './spells';
 import { parseAll } from './importer';
 
 const all = parseAll();
@@ -13,11 +15,11 @@ const parsed = Object.fromEntries(all.map((c) => [c.name, c.entries]));
 const indexes = (category: string) => new Set(parsed[category].map((e) => e.index));
 
 describe('every SRD data file', () => {
-  it('leaves out only the Epic Boons and the magic item categories (later step)', () => {
+  it('leaves out only the Epic Boons, spells above 3rd level and magic item categories', () => {
     const skipped = Object.fromEntries(
       all.filter((c) => c.skipped).map((c) => [c.name, c.skipped]),
     );
-    expect(skipped).toEqual({ feats: 7, 'equipment-categories': 5 });
+    expect(skipped).toEqual({ feats: 7, 'equipment-categories': 5, spells: 156 });
   });
 
   it('parses, with one file per category', () => {
@@ -136,6 +138,32 @@ describe('every SRD data file', () => {
           entry.index,
         );
       }
+    }
+  });
+
+  it('only has actions that point to existing entries', () => {
+    const actions = Object.values(parsed)
+      .flat()
+      .flatMap((e) => ('action' in e && e.action ? [e.action as Action] : []));
+    expect(actions.length).toBeGreaterThan(100);
+    for (const a of actions) {
+      for (const d of a.damage ?? []) {
+        for (const type of d.typeChoices ?? [d.type])
+          expect(indexes('damage-types')).toContain(type);
+      }
+      for (const c of a.conditions ?? []) expect(indexes('conditions')).toContain(c);
+    }
+  });
+
+  it('only gives lineage spells that exist, in a known school', () => {
+    const spells = indexes('spells');
+    for (const e of Object.values(parsed).flat()) {
+      for (const effect of 'effects' in e ? (e.effects as Effect[]) : []) {
+        if (effect.type === 'innate-spell') expect(spells).toContain(effect.spell);
+      }
+    }
+    for (const s of parsed.spells as Spell[]) {
+      expect(indexes('magic-schools')).toContain(s.school);
     }
   });
 });

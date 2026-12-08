@@ -231,5 +231,185 @@
         "abilities": ["int", "wis", "cha"]
       }
     ]
+  },
+  "draconic-breath-weapon-acid": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "acid"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-lightning": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "lightning"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-fire": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "fire"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-poison": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "poison"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-cold": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "cold"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
   }
 }

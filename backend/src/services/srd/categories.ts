@@ -13,6 +13,7 @@ import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './
 import { parseFeats } from './feats';
 import type { Scope } from './scope';
 import { parseSpecies, parseSubspecies, parseTraits } from './species';
+import { parseSpells } from './spells';
 
 // Every parsed entry has at least these two fields
 export interface SrdEntry {
@@ -100,6 +101,13 @@ export const categories: Category[] = [
     parse: parseProficiencies,
   },
   { name: 'equipment', label: 'Equipment', file: 'equipment.json', parse: parseEquipment },
+  {
+    name: 'spells',
+    label: 'Spells',
+    file: 'spells.json',
+    extraFile: 'spell-actions.json',
+    parse: parseSpells,
+  },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];
 

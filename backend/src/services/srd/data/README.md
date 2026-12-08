@@ -20,11 +20,14 @@ Raw SRD 5.2 entries from [5e-bits/5e-database](https://github.com/5e-bits/5e-dat
 | `equipment-categories.json` | `5e-SRD-Equipment-Categories.json`      |
 | `proficiencies.json`        | `5e-SRD-Proficiencies.json`             |
 | `equipment.json`            | `5e-SRD-Equipment.json`                 |
+| `spells.json`               | `5e-SRD-Spells.json`                    |
 | `backgrounds.json`          | `5e-SRD-Backgrounds.json`               |
 
-`condition-effects.json`, `feat-effects.json` and `trait-effects.json` are **ours**, not from the source: the mechanical effects (and player choices) of each entry, in the structured format the rules engine reads (see the `Effect` type in `../effects.ts`). They were written by hand from the SRD text; the import checks them against that format.
+`condition-effects.json`, `feat-effects.json` and `trait-effects.json` are **ours**, not from the source: the mechanical effects (and player choices) of each entry, in the structured format the rules engine reads (see the `Effect` type in `../effects.ts`, and `Action` in `../actions.ts` for things like Breath Weapon). They were written by hand from the SRD text; the import checks them against that format.
 
-Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left out by the import, for example the Epic Boon feats. The magic item categories of `equipment-categories.json` are left out until magic items are imported.
+`spell-actions.json` is ours too. The source gives spell mechanics only as text, so the import reads them with fixed patterns (save, area, damage, healing, conditions, scaling: see `../spells.ts`). This file corrects what the patterns get wrong: fields replace the extracted ones, `null` removes one, and a spell set to `null` stays text only.
+
+Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left out by the import, for example the Epic Boon feats and spells above 3rd level. The magic item categories of `equipment-categories.json` are left out until magic items are imported.
 
 `manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd_imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
 

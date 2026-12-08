@@ -1,6 +1,7 @@
 // Species, subspecies (lineages, ancestries, legacies) and their traits, from the 5e-bits format.
 // Trait effects come from data/trait-effects.json (ours); lineage spells come from the source.
 // Pure functions only.
+import { validateAction, type Action } from './actions';
 import { validateEffects, type Effect } from './effects';
 import { parseRules, type Rule } from './text';
 
@@ -31,9 +32,10 @@ export interface Trait {
   index: string;
   name: string;
   rules: Rule[];
-  // Mechanical effects; empty for traits only described in text so far (Breath Weapon, Large
-  // Form...): those are actions, to be described once spells bring a format for them
+  // Passive mechanics; empty for traits only described in text
   effects: Effect[];
+  // Something the character does that needs rolls (Breath Weapon)
+  action?: Action;
 }
 
 interface RawRef {
@@ -105,7 +107,7 @@ export function parseSubspecies(raw: unknown): Subspecies[] {
 
 export function parseTraits(raw: unknown, effectsFile: unknown): Trait[] {
   type Raw = { index: string; name: string; description: string; spells?: { spell: RawRef }[] };
-  const effects = effectsFile as Record<string, { effects: unknown }>;
+  const effects = effectsFile as Record<string, { effects: unknown; action?: unknown }>;
   const traits = asArray<Raw>(raw, 'traits').map((t): Trait => {
     const spells: Effect[] = (t.spells ?? []).map((s) => ({
       type: 'innate-spell',
@@ -116,6 +118,9 @@ export function parseTraits(raw: unknown, effectsFile: unknown): Trait[] {
       name: t.name,
       rules: parseRules(t.description, t.name),
       effects: [...validateEffects(effects[t.index]?.effects ?? [], t.index), ...spells],
+      ...(effects[t.index]?.action !== undefined && {
+        action: validateAction(effects[t.index].action, t.index),
+      }),
     };
   });
 
