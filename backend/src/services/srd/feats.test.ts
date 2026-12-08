@@ -18,7 +18,7 @@ describe('SRD feats (levels 1 to 5)', () => {
     const epicEffects = Object.fromEntries(
       (raw as { index: string }[]).map((f) => [f.index, { effects: [] }]),
     );
-    expect(parseFeats(raw, epicEffects, { maxCharacterLevel: 20 })).toHaveLength(17);
+    expect(parseFeats(raw, epicEffects, { ...scope, maxCharacterLevel: 20 })).toHaveLength(17);
   });
 
   it('reads the prerequisites', () => {

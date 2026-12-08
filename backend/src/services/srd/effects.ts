@@ -73,7 +73,7 @@ export type Effect =
   // Flat bonus to a roll or to Armor Class
   | {
       type: 'bonus';
-      to: 'initiative' | 'attack' | 'damage' | 'armor-class';
+      to: 'initiative' | 'attack' | 'damage' | 'armor-class' | 'saving-throw' | 'spell-attack';
       value: number | 'proficiency-bonus' | 'ability-modifier';
       when?: When;
     }
@@ -100,6 +100,8 @@ export type Effect =
   // `value` may come from a column of the class table (Monk: unarmoredMovementBonus)
   | { type: 'speed-bonus'; value: number | ColumnValue; when?: When }
   | { type: 'language'; language: string }
+  // The score becomes this value, unless it is already higher (Amulet of Health: Constitution 19)
+  | { type: 'set-ability-score'; ability: AbilityScore; value: number }
   | { type: 'proficiency'; proficiency: string } // proficiency index ("heavy-armor")
   // Spells always prepared from that class level (domain, oath, patron spells)
   | { type: 'always-prepared'; level: number; spells: string[] }
@@ -217,7 +219,14 @@ function isValid(e: Record<string, unknown>): boolean {
       return isPositiveInt(e.perLevel);
     case 'bonus':
       return (
-        isOneOf(e.to, ['initiative', 'attack', 'damage', 'armor-class']) &&
+        isOneOf(e.to, [
+          'initiative',
+          'attack',
+          'damage',
+          'armor-class',
+          'saving-throw',
+          'spell-attack',
+        ]) &&
         (typeof e.value === 'number' ||
           isOneOf(e.value, ['proficiency-bonus', 'ability-modifier'])) &&
         isOptionalWhen(e.when)
@@ -285,6 +294,8 @@ function isValid(e: Record<string, unknown>): boolean {
       return (isPositiveInt(e.value) || isColumn(e.value)) && isOptionalWhen(e.when);
     case 'language':
       return typeof e.language === 'string';
+    case 'set-ability-score':
+      return isOneOf(e.ability, abilityScoreIndexes) && isPositiveInt(e.value);
     case 'always-prepared':
       return isPositiveInt(e.level) && isStringList(e.spells);
     case 'subclass-choice':

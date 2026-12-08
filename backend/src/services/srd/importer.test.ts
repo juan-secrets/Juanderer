@@ -8,6 +8,7 @@ import type { Equipment, EquipmentCategory, Proficiency } from './equipment';
 import type { Feat } from './feats';
 import type { Species, Subspecies } from './species';
 import type { Spell } from './spells';
+import type { MagicItem } from './magic-items';
 import type { ClassEntry, ClassFeature, ClassLevel, Subclass } from './classes';
 import { parseAll } from './importer';
 
@@ -34,7 +35,7 @@ function allEffects(effects: Effect[]): Effect[] {
 }
 
 describe('every SRD data file', () => {
-  it('leaves out only what is above level 5, and magic item categories (later step)', () => {
+  it('leaves out only what is above level 5 or Rare, and the magic item categories', () => {
     const skipped = Object.fromEntries(
       all.filter((c) => c.skipped).map((c) => [c.name, c.skipped]),
     );
@@ -44,6 +45,7 @@ describe('every SRD data file', () => {
       spells: 156,
       'class-levels': 215,
       'class-features': 111,
+      'magic-items': 87,
     });
   });
 
@@ -259,6 +261,19 @@ describe('every SRD data file', () => {
           expect(row?.columns, `${f.index}: ${value.column}`).toHaveProperty(value.column);
         }
       }
+    }
+  });
+
+  it('links magic items and their variants both ways', () => {
+    const items = parsed['magic-items'] as MagicItem[];
+    for (const i of items) {
+      for (const v of i.variants ?? []) {
+        expect(items.find((x) => x.index === v)?.variantOf).toBe(i.index);
+      }
+      if (i.variantOf)
+        expect(items.find((x) => x.index === i.variantOf)?.variants).toContain(i.index);
+      // Rarity varies: either forms to choose from, or variants, or text for the GM
+      if (i.rarity !== 'varies') expect(i.forms).toBeUndefined();
     }
   });
 });

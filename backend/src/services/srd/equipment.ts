@@ -85,7 +85,7 @@ function asArray<T>(raw: unknown, what: string): T[] {
 
 // --- Equipment categories ---
 
-// Magic item categories, imported with the magic items (step 8)
+// Magic item categories: magic items store their kind themselves (see magic-items.ts)
 export const magicItemCategories = ['potions', 'rings', 'staffs', 'wands', 'wondrous-items'];
 
 // The source's category lists and the items' own categories disagree in places. Both sides are

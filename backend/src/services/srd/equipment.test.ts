@@ -81,7 +81,7 @@ describe('SRD equipment', () => {
     expect(item['plate-armor'].costInCp).toBe(150000);
   });
 
-  it('leaves the magic item categories for the magic items step', () => {
+  it('leaves out the magic item categories (magic items store their kind)', () => {
     expect(categories).toHaveLength(25);
     expect(categories.map((c) => c.index)).not.toContain('potions');
   });

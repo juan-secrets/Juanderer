@@ -15,7 +15,7 @@ describe('SRD spells (levels 1 to 5)', () => {
   });
 
   it('imports all 339 spells once the scope reaches level 20', () => {
-    expect(parseSpells(raw, overrides, { maxCharacterLevel: 20 })).toHaveLength(339);
+    expect(parseSpells(raw, overrides, { ...scope, maxCharacterLevel: 20 })).toHaveLength(339);
   });
 
   it('reads casting time, range, components and duration', () => {

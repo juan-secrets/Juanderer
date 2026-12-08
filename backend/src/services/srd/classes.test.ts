@@ -33,7 +33,7 @@ describe('SRD classes (levels 1 to 5)', () => {
   });
 
   it('imports every level and feature once the scope reaches level 20', () => {
-    const all = { maxCharacterLevel: 20 };
+    const all = { ...scope, maxCharacterLevel: 20 };
     expect(parseClassLevels(readDataFile('class-levels.json'), undefined, all)).toHaveLength(287);
     expect(
       parseClassFeatures(

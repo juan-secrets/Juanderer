@@ -2,6 +2,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Background } from './backgrounds';
 import { importSrd } from './importer';
+import { scope } from './scope';
 import { countEntries, getEntry, latestImport, listEntries } from './store';
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -39,7 +40,7 @@ describe.skipIf(!databaseUrl)('SRD import into PostgreSQL', () => {
       srdVersion: '5.2.1',
       sourceCommit: 'a6212beb4b278917c2cff41c2b04c4ef4f3e0d6f',
       counts,
-      scope: { maxCharacterLevel: 5 },
+      scope,
     });
   });
 });

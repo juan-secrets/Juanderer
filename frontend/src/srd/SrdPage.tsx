@@ -64,6 +64,9 @@ export default function SrdPage({ category }: Props) {
           source <a href={version.source}>{version.source.replace('https://github.com/', '')}</a> at{' '}
           <code>{version.sourceCommit.slice(0, 7)}</code>
           {version.scope && <> · levels 1 to {version.scope.maxCharacterLevel}</>}
+          {version.scope?.maxMagicItemRarity && (
+            <> · magic items up to {version.scope.maxMagicItemRarity.replace('-', ' ')}</>
+          )}
         </p>
       )}
 

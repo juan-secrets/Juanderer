@@ -10,6 +10,7 @@ import {
 } from './basics';
 import { parseClasses, parseClassFeatures, parseClassLevels, parseSubclasses } from './classes';
 import { parseConditions } from './conditions';
+import { parseMagicItems } from './magic-items';
 import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { parseFeats } from './feats';
 import type { Scope } from './scope';
@@ -123,6 +124,13 @@ export const categories: Category[] = [
     file: 'class-features.json',
     extraFile: 'class-feature-effects.json',
     parse: parseClassFeatures,
+  },
+  {
+    name: 'magic-items',
+    label: 'Magic items',
+    file: 'magic-items.json',
+    extraFile: 'magic-item-effects.json',
+    parse: parseMagicItems,
   },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];

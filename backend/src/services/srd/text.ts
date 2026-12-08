@@ -37,6 +37,7 @@ export function parseRules(description: string, fallbackTitle: string): Rule[] {
 // Repairs text damaged when the source was extracted from the SRD PDF:
 // - UTF-8 read as Latin-1: "artisanâ€™s" -> "artisan’s"
 // - words split at line ends: "Ar- mor" -> "Armor" (but "a time- the" -> "a time—the")
+// - some lost spaces: "damage.While" -> "damage. While", "a10-foot" -> "a 10-foot"
 const mojibake: Record<string, string> = {
   'â€™': '’',
   'â€˜': '‘',
@@ -50,7 +51,13 @@ const notWordEnds = new Set(['the', 'and', 'or', 'a', 'an', 'to', 'of']);
 export function cleanText(text: string): string {
   let result = text;
   for (const [broken, fixed] of Object.entries(mojibake)) result = result.split(broken).join(fixed);
-  return result.replace(/([a-z])- ([A-Za-z]+)/g, (_, before: string, after: string) =>
-    notWordEnds.has(after) ? `${before}—${after}` : `${before}${after}`,
+  return (
+    result
+      .replace(/([a-z])- ([A-Za-z]+)/g, (_, before: string, after: string) =>
+        notWordEnds.has(after) ? `${before}—${after}` : `${before}${after}`,
+      )
+      // Lost spaces: "damage.While you" -> "damage. While you", "a10-foot" -> "a 10-foot"
+      .replace(/([a-z])\.([A-Z][a-z])/g, '$1. $2')
+      .replace(/\b(a|an|to|of)(\d+-foot)/g, '$1 $2')
   );
 }
