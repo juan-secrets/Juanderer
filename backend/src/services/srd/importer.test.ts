@@ -9,6 +9,7 @@ import type { Feat } from './feats';
 import type { Species, Subspecies } from './species';
 import type { Spell } from './spells';
 import type { MagicItem } from './magic-items';
+import type { Monster, MonsterAction } from './monsters';
 import type { ClassEntry, ClassFeature, ClassLevel, Subclass } from './classes';
 import { parseAll } from './importer';
 
@@ -35,17 +36,18 @@ function allEffects(effects: Effect[]): Effect[] {
 }
 
 describe('every SRD data file', () => {
-  it('leaves out only what is above level 5 or Rare, and the magic item categories', () => {
+  it('leaves out only what is above level 5, Rare or CR 8, and the magic item categories', () => {
     const skipped = Object.fromEntries(
       all.filter((c) => c.skipped).map((c) => [c.name, c.skipped]),
     );
     expect(skipped).toEqual({
       feats: 7,
       'equipment-categories': 5,
-      spells: 156,
+      spells: 142,
       'class-levels': 215,
       'class-features': 111,
       'magic-items': 87,
+      monsters: 63,
     });
   });
 
@@ -275,5 +277,59 @@ describe('every SRD data file', () => {
       // Rarity varies: either forms to choose from, or variants, or text for the GM
       if (i.rarity !== 'varies') expect(i.forms).toBeUndefined();
     }
+  });
+
+  it('only has monsters that point to existing entries', () => {
+    const monsters = parsed.monsters as Monster[];
+    const spells = parsed.spells as Spell[];
+    const damageTypes = indexes('damage-types');
+    for (const m of monsters) {
+      const all: MonsterAction[] = [
+        ...m.traits,
+        ...m.actions,
+        ...m.bonusActions,
+        ...m.reactions,
+        ...m.legendaryActions,
+      ];
+      for (const a of all) {
+        for (const d of a.damage ?? []) expect(damageTypes).toContain(d.type);
+        for (const c of a.conditions ?? []) expect(indexes('conditions')).toContain(c);
+        for (const s of a.spellcasting?.spells ?? []) expect(indexes('spells')).toContain(s.spell);
+        // A multiattack names actions of the same monster, or a spell it casts (the Dryad's
+        // includes casting Charm Monster)
+        const m3 = a.multiattack;
+        const named = !m3
+          ? []
+          : 'attacks' in m3
+            ? m3.attacks.map((x) => x.action)
+            : 'from' in m3
+              ? m3.from
+              : m3.routines.flat().map((x) => x.action);
+        const spellsCast = all.flatMap((x) => x.spellcasting?.spells.map((sp) => sp.spell) ?? []);
+        for (const name of named) {
+          const known =
+            all.some((x) => x.name.toLowerCase() === name.toLowerCase()) ||
+            spellsCast.includes(name.toLowerCase().replace(/ /g, '-'));
+          expect(known, `${m.index}: ${name}`).toBe(true);
+        }
+      }
+      for (const c of m.conditionImmunities) expect(indexes('conditions')).toContain(c);
+      for (const a of m.armor ?? []) expect(indexes('equipment')).toContain(a);
+      for (const f of m.forms ?? []) expect(indexes('monsters')).toContain(f);
+      for (const t of [...m.damageResistances, ...m.damageVulnerabilities, ...m.damageImmunities]) {
+        // Only exception: the Half-Dragon's type chosen by the GM
+        if (!t.startsWith('damage type chosen')) expect(damageTypes).toContain(t);
+      }
+    }
+    // Spells above 3rd level are only there for monsters
+    const monsterSpells = new Set(
+      monsters.flatMap((m) =>
+        [...m.traits, ...m.actions, ...m.bonusActions].flatMap(
+          (a) => a.spellcasting?.spells.map((s) => s.spell) ?? [],
+        ),
+      ),
+    );
+    for (const s of spells.filter((x) => x.monsterOnly)) expect(monsterSpells).toContain(s.index);
+    expect(spells.filter((x) => x.monsterOnly)).toHaveLength(14);
   });
 });

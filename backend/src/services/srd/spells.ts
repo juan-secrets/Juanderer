@@ -36,6 +36,8 @@ export interface Spell {
   cantripUpgrade?: string;
   // Mechanics the rules engine can resolve; absent for spells only described in text
   action?: Action;
+  // Above the spell level characters reach in the scope: imported because a monster casts it
+  monsterOnly?: boolean;
 }
 
 interface RawSpell {
@@ -143,6 +145,21 @@ function dice(text: string): string {
   return text.replace(/ /g, '');
 }
 
+// First area in a text: "20-foot-radius Sphere" -> { shape: 'sphere', size: 20 }
+export function findArea(text: string): Area | undefined {
+  const area = patterns.area.exec(text);
+  if (!area) return undefined;
+  const shape = area[3].toLowerCase() as AreaShape;
+  const result: Area = { shape, size: Number(area[1]) };
+  if (shape === 'line' && area[2]) result.width = Number(area[2]);
+  return result;
+}
+
+// Conditions given by a text: "...has the Prone condition" -> ['prone']
+export function findConditions(text: string): string[] {
+  return [...new Set([...text.matchAll(patterns.condition)].map((m) => m[1].toLowerCase()))];
+}
+
 // Reads the mechanics from the text; returns undefined when there are none
 export function deriveAction(
   raw: RawSpell,
@@ -160,13 +177,8 @@ export function deriveAction(
     };
   }
 
-  const area = patterns.area.exec(description);
-  if (area) {
-    const shape = area[3].toLowerCase() as AreaShape;
-    const result: Area = { shape, size: Number(area[1]) };
-    if (shape === 'line' && area[2]) result.width = Number(area[2]);
-    action.areas = [result];
-  }
+  const area = findArea(description);
+  if (area) action.areas = [area];
 
   const damage: ActionDamage[] = [...description.matchAll(patterns.damage)].map((m) => ({
     dice: dice(m[1]),
@@ -190,9 +202,7 @@ export function deriveAction(
   if (healing)
     action.healing = { dice: healing[1] ?? healing[3], addModifier: Boolean(healing[2]) };
 
-  const conditions = [
-    ...new Set([...description.matchAll(patterns.condition)].map((m) => m[1].toLowerCase())),
-  ];
+  const conditions = findConditions(description);
   if (conditions.length > 0) action.conditions = conditions;
 
   const higher = raw.higher_level ?? '';
@@ -273,12 +283,23 @@ export function parseSpell(raw: RawSpell, override: Override): Spell {
 }
 
 // Keeps the spells a character can cast within the scope (up to 3rd level at character level 5)
-export function parseSpells(raw: unknown, overridesFile: unknown, scope: Scope): Spell[] {
+// and the ones monsters in the scope cast
+// `castByMonsters`: spells kept above that level, flagged monsterOnly
+export function parseSpells(
+  raw: unknown,
+  overridesFile: unknown,
+  scope: Scope,
+  castByMonsters: Set<string> = new Set(),
+): Spell[] {
   if (!Array.isArray(raw)) throw new Error('spells file must contain an array');
   const overrides = overridesFile as Record<string, Override>;
+  const reachable = (s: RawSpell) => s.level <= maxSpellLevel(scope);
   const spells = (raw as RawSpell[])
-    .filter((s) => s.level <= maxSpellLevel(scope))
-    .map((s) => parseSpell(s, overrides[s.index]));
+    .filter((s) => reachable(s) || castByMonsters.has(s.index))
+    .map((s) => ({
+      ...parseSpell(s, overrides[s.index]),
+      ...(!reachable(s) && { monsterOnly: true }),
+    }));
   for (const index of Object.keys(overrides)) {
     if (!spells.some((s) => s.index === index)) {
       throw new Error(`spell-actions.json: "${index}" is not an imported spell`);

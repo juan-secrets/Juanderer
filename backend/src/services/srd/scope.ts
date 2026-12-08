@@ -4,6 +4,8 @@ export const scope = {
   maxCharacterLevel: 5,
   // Common, Uncommon and Rare items fit characters up to level 5
   maxMagicItemRarity: 'rare' as Rarity,
+  // Up to CR 8: room for boss fights against a level 5 party
+  maxChallengeRating: 8,
 };
 
 export type Scope = typeof scope;

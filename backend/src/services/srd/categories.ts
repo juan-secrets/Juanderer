@@ -10,7 +10,9 @@ import {
 } from './basics';
 import { parseClasses, parseClassFeatures, parseClassLevels, parseSubclasses } from './classes';
 import { parseConditions } from './conditions';
+import { readDataFile } from './data';
 import { parseMagicItems } from './magic-items';
+import { parseMonsters, spellsCastByMonsters } from './monsters';
 import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { parseFeats } from './feats';
 import type { Scope } from './scope';
@@ -108,7 +110,9 @@ export const categories: Category[] = [
     label: 'Spells',
     file: 'spells.json',
     extraFile: 'spell-actions.json',
-    parse: parseSpells,
+    // Also the spells cast by the monsters in scope
+    parse: (raw, extra, scope) =>
+      parseSpells(raw, extra, scope, spellsCastByMonsters(readDataFile('monsters.json'), scope)),
   },
   { name: 'classes', label: 'Classes', file: 'classes.json', parse: parseClasses },
   { name: 'subclasses', label: 'Subclasses', file: 'subclasses.json', parse: parseSubclasses },
@@ -132,6 +136,7 @@ export const categories: Category[] = [
     extraFile: 'magic-item-effects.json',
     parse: parseMagicItems,
   },
+  { name: 'monsters', label: 'Monsters', file: 'monsters.json', parse: parseMonsters },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];
 

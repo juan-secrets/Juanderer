@@ -1,10 +1,9 @@
 // Imports the SRD data files (services/srd/data) into PostgreSQL.
 // Replayable: every run replaces all SRD entries and adds a row to srd_imports.
 // Works offline: the data files are committed, the external source is never called.
-import fs from 'node:fs';
-import path from 'node:path';
 import type pg from 'pg';
 import { categories, type SrdEntry } from './categories';
+import { readDataFile } from './data';
 import { scope } from './scope';
 import {
   clearEntries,
@@ -14,11 +13,7 @@ import {
   type ImportRecord,
 } from './store';
 
-const dataDir = path.join(import.meta.dirname, 'data');
-
-export function readDataFile(file: string): unknown {
-  return JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
-}
+export { readDataFile };
 
 export interface ParsedCategory {
   name: string;

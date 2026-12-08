@@ -5,7 +5,11 @@ export interface SrdVersion {
   source: string;
   sourceCommit: string;
   counts: Record<string, number>;
-  scope: { maxCharacterLevel: number; maxMagicItemRarity?: string } | null;
+  scope: {
+    maxCharacterLevel: number;
+    maxMagicItemRarity?: string;
+    maxChallengeRating?: number;
+  } | null;
   importedAt: string;
 }
 

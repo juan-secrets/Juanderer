@@ -14,6 +14,16 @@ describe('SRD spells (levels 1 to 5)', () => {
     expect(Math.max(...spells.map((s) => s.level))).toBe(3);
   });
 
+  it('also keeps the spells monsters cast, flagged as monster-only', () => {
+    const withMonsters = parseSpells(raw, overrides, scope, new Set(['dream', 'fireball']));
+    expect(withMonsters).toHaveLength(184);
+    expect(withMonsters.find((s) => s.index === 'dream')).toMatchObject({
+      level: 5,
+      monsterOnly: true,
+    });
+    expect(withMonsters.find((s) => s.index === 'fireball')).not.toHaveProperty('monsterOnly');
+  });
+
   it('imports all 339 spells once the scope reaches level 20', () => {
     expect(parseSpells(raw, overrides, { ...scope, maxCharacterLevel: 20 })).toHaveLength(339);
   });

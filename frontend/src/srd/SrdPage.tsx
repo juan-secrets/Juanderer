@@ -67,6 +67,9 @@ export default function SrdPage({ category }: Props) {
           {version.scope?.maxMagicItemRarity && (
             <> · magic items up to {version.scope.maxMagicItemRarity.replace('-', ' ')}</>
           )}
+          {version.scope?.maxChallengeRating !== undefined && (
+            <> · monsters up to CR {version.scope.maxChallengeRating}</>
+          )}
         </p>
       )}
 
