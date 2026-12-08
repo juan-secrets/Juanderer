@@ -1,4 +1,5 @@
 // Class entry: key facts, the class table, features by level, and how to start
+import LinkedText from '../LinkedText';
 import { useCategory } from '../data';
 import { abilityNames, capitalize, firstSentence, ordinal, signed } from '../format';
 import type { ClassEntry, ClassFeature, ClassLevel, Entry, Subclass } from '../types';
@@ -120,7 +121,7 @@ export default function ClassView({ entry: c }: { entry: ClassEntry }) {
               <li key={f.index}>
                 <span className="feature-level">Level {f.level}</span>
                 <div>
-                  <b>{f.name}.</b> {firstSentence(f.rules[0]?.text ?? '')}
+                  <b>{f.name}.</b> <LinkedText text={firstSentence(f.rules[0]?.text ?? '')} />
                 </div>
               </li>
             ))}
@@ -142,7 +143,7 @@ export default function ClassView({ entry: c }: { entry: ClassEntry }) {
               <Fact
                 key={choice.description}
                 label={`Choose ${choice.choose}`}
-                value={choice.description.replace(/^Choose \d+:\s*/, '')}
+                value={<LinkedText text={choice.description.replace(/^Choose \d+:\s*/, '')} />}
               />
             ))}
             <Fact label="Equipment" value={c.startingEquipment.description} />

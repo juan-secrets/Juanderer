@@ -1,7 +1,10 @@
 // Loads SRD categories from /api/srd once per page visit
 import { useEffect, useState } from 'react';
 import { fetchCategories, fetchEntries, type SrdCategory } from '../srd/api';
+import { buildTermIndex, linkedCategories, type TermIndex } from './links';
 import type { Entry } from './types';
+
+const emptyTerms = buildTermIndex([]);
 
 const cache = new Map<string, Promise<Entry[]>>();
 
@@ -43,4 +46,30 @@ export function useCategoryCounts(): Record<string, number> {
     );
   }, []);
   return counts;
+}
+
+let termIndex: Promise<TermIndex> | null = null;
+
+// Names of the entries that text can link to; empty until loaded, or if loading fails
+export function useTermIndex(): TermIndex {
+  const [terms, setTerms] = useState<TermIndex>(emptyTerms);
+  useEffect(() => {
+    let current = true;
+    termIndex ??= Promise.all(
+      linkedCategories.map(async (category) => ({
+        category,
+        entries: await loadCategory(category),
+      })),
+    ).then(buildTermIndex);
+    termIndex.then(
+      (index) => current && setTerms(index),
+      () => {
+        termIndex = null;
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+  return terms;
 }

@@ -1,4 +1,5 @@
 // Monster entry: a stat block
+import LinkedText from '../LinkedText';
 import { abilityNames, capitalize, challengeRating, humanize, modifier, signed } from '../format';
 import type { AbilityScore, Monster, MonsterAction } from '../types';
 
@@ -140,7 +141,9 @@ function ActionList({ title, actions }: { title: string; actions: MonsterAction[
             ))}
             {a.uses && <span className="tag tag-uses">{usesLabel(a.uses)}</span>}
           </div>
-          <p>{a.text}</p>
+          <p>
+            <LinkedText text={a.text} />
+          </p>
         </div>
       ))}
     </section>

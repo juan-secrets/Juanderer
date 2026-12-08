@@ -1,4 +1,5 @@
 // Magic item entry: banner with rarity and attunement, effects, description, base items
+import LinkedText from '../LinkedText';
 import { useCategory } from '../data';
 import { capitalize, entryLink, matchingEquipment } from '../format';
 import type { Equipment, MagicItem } from '../types';
@@ -95,7 +96,9 @@ export default function MagicItemView({ item }: { item: MagicItem }) {
           <section className="entry-text">
             <h2>Description</h2>
             {item.description.map((p) => (
-              <p key={p}>{p}</p>
+              <p key={p}>
+                <LinkedText text={p} />
+              </p>
             ))}
           </section>
           {item.variants && item.variants.length > 0 && (

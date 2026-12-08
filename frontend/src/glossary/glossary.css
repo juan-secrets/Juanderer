@@ -37,6 +37,14 @@ body:has(.glossary) {
 .glossary a {
   color: var(--red);
 }
+/* Links inside SRD text: visible, without cluttering the reading */
+.glossary-entry a {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.glossary-entry a:hover {
+  text-decoration-style: solid;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -325,9 +333,9 @@ body:has(.glossary) {
 }
 .facts dd {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+}
+.facts dd .tag {
+  margin: 0 4px 3px 0;
 }
 .facts-stacked div {
   flex-direction: column;

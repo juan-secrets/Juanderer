@@ -1,4 +1,5 @@
 // Species page: its traits written out, then the lineages to choose from
+import LinkedText from '../LinkedText';
 import { useCategory } from '../data';
 import type { Entry } from '../types';
 import { Fact } from './MonsterView';
@@ -41,7 +42,7 @@ export default function SpeciesView({ species }: { species: Species }) {
             return t.rules.map((r, i) => (
               <p key={`${index}-${i}`}>
                 <b>{i === 0 ? t.name : r.title}. </b>
-                {r.text}
+                <LinkedText text={r.text} />
               </p>
             ));
           })}

@@ -1,4 +1,5 @@
 // Entry of the other categories: its text, then its other simple fields as facts
+import LinkedText from '../LinkedText';
 import type { ReactNode } from 'react';
 import { abilityNames, capitalize, entryLink, humanize } from '../format';
 import type { AbilityScore, Entry, Equipment } from '../types';
@@ -146,12 +147,14 @@ export default function GenericView({ category, entry }: { category: string; ent
         <h1>{entry.name}</h1>
         <section className="entry-text">
           {description.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>
+              <LinkedText text={p} />
+            </p>
           ))}
           {rules.map((r) => (
             <p key={r.title}>
               {r.title !== entry.name && <b>{r.title}. </b>}
-              {r.text}
+              <LinkedText text={r.text} />
             </p>
           ))}
         </section>

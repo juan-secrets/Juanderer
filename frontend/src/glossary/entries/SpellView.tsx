@@ -1,4 +1,5 @@
 // Spell entry: description on the left, spell facts on the right
+import LinkedText from '../LinkedText';
 import {
   abilityNames,
   capitalize,
@@ -41,18 +42,24 @@ export default function SpellView({ spell: s }: { spell: Spell }) {
         <section className="entry-text">
           <h2>Description</h2>
           {s.description.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>
+              <LinkedText text={p} />
+            </p>
           ))}
           {s.higherLevels && (
             <>
               <h2>Using a higher-level spell slot</h2>
-              <p>{s.higherLevels}</p>
+              <p>
+                <LinkedText text={s.higherLevels} />
+              </p>
             </>
           )}
           {s.cantripUpgrade && (
             <>
               <h2>Cantrip upgrade</h2>
-              <p>{s.cantripUpgrade}</p>
+              <p>
+                <LinkedText text={s.cantripUpgrade} />
+              </p>
             </>
           )}
         </section>

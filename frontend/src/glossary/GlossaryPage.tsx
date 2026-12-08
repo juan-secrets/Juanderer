@@ -1,4 +1,5 @@
 // The glossary: every SRD entry, browsable by category. #/glossary/<category>/<entry>
+import { CurrentEntry } from './current-entry';
 import { useState } from 'react';
 import { findGlossaryCategory, groups } from './categories';
 import { entryLink } from './format';
@@ -130,7 +131,9 @@ export default function GlossaryPage({ category: categoryName, entry: entryIndex
           {error && <p role="alert">Could not load the glossary: {error}</p>}
           {!error && !entries && <p>Loading…</p>}
           {selected && (
-            <EntryView category={category.name} label={category.label} entry={selected} />
+            <CurrentEntry value={{ category: category.name, index: selected.index }}>
+              <EntryView category={category.name} label={category.label} entry={selected} />
+            </CurrentEntry>
           )}
         </main>
       </div>
