@@ -1,0 +1,780 @@
+{
+  "barbarian-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "barbarian-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "bard-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "bard-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "cleric-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "cleric-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "druid-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "druid-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "fighter-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "fighter-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "monk-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "monk-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "paladin-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "paladin-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "ranger-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "ranger-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "rogue-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "rogue-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "sorcerer-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "sorcerer-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "warlock-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "warlock-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "wizard-subclass": {
+    "effects": [
+      {
+        "type": "subclass-choice"
+      }
+    ]
+  },
+  "wizard-ability-score-improvement": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "general"
+      }
+    ]
+  },
+  "fighter-fighting-style": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "fighting-style"
+      }
+    ]
+  },
+  "paladin-fighting-style": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "fighting-style"
+      }
+    ]
+  },
+  "ranger-fighting-style": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "fighting-style"
+      }
+    ]
+  },
+  "barbarian-weapon-mastery": {
+    "effects": [
+      {
+        "type": "weapon-mastery-choice",
+        "count": {
+          "column": "weaponMastery"
+        }
+      }
+    ]
+  },
+  "fighter-weapon-mastery": {
+    "effects": [
+      {
+        "type": "weapon-mastery-choice",
+        "count": {
+          "column": "weaponMastery"
+        }
+      }
+    ]
+  },
+  "paladin-weapon-mastery": {
+    "effects": [
+      {
+        "type": "weapon-mastery-choice",
+        "count": 2
+      }
+    ]
+  },
+  "ranger-weapon-mastery": {
+    "effects": [
+      {
+        "type": "weapon-mastery-choice",
+        "count": 2
+      }
+    ]
+  },
+  "rogue-weapon-mastery": {
+    "effects": [
+      {
+        "type": "weapon-mastery-choice",
+        "count": 2
+      }
+    ]
+  },
+  "barbarian-extra-attack": {
+    "effects": [
+      {
+        "type": "extra-attack",
+        "attacks": 2
+      }
+    ]
+  },
+  "fighter-extra-attack": {
+    "effects": [
+      {
+        "type": "extra-attack",
+        "attacks": 2
+      }
+    ]
+  },
+  "monk-extra-attack": {
+    "effects": [
+      {
+        "type": "extra-attack",
+        "attacks": 2
+      }
+    ]
+  },
+  "paladin-extra-attack": {
+    "effects": [
+      {
+        "type": "extra-attack",
+        "attacks": 2
+      }
+    ]
+  },
+  "ranger-extra-attack": {
+    "effects": [
+      {
+        "type": "extra-attack",
+        "attacks": 2
+      }
+    ]
+  },
+  "barbarian-unarmored-defense": {
+    "effects": [
+      {
+        "type": "armor-class-formula",
+        "base": 10,
+        "abilities": ["dex", "con"],
+        "shield": true
+      }
+    ]
+  },
+  "monk-unarmored-defense": {
+    "effects": [
+      {
+        "type": "armor-class-formula",
+        "base": 10,
+        "abilities": ["dex", "wis"],
+        "shield": false
+      }
+    ]
+  },
+  "barbarian-danger-sense": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "advantage",
+        "who": "self",
+        "abilities": ["dex"]
+      }
+    ]
+  },
+  "barbarian-fast-movement": {
+    "effects": [
+      {
+        "type": "speed-bonus",
+        "value": 10,
+        "when": "not-wearing-heavy-armor"
+      }
+    ]
+  },
+  "monk-unarmored-movement": {
+    "effects": [
+      {
+        "type": "speed-bonus",
+        "value": {
+          "column": "unarmoredMovementBonus"
+        },
+        "when": "no-armor-no-shield"
+      }
+    ]
+  },
+  "barbarian-primal-knowledge": {
+    "effects": [
+      {
+        "type": "proficiency-choice",
+        "count": 1,
+        "kinds": ["skill"],
+        "from": ["animal-handling", "athletics", "intimidation", "nature", "perception", "survival"]
+      }
+    ]
+  },
+  "bard-expertise": {
+    "effects": [
+      {
+        "type": "expertise-choice",
+        "count": 2
+      }
+    ]
+  },
+  "rogue-expertise": {
+    "effects": [
+      {
+        "type": "expertise-choice",
+        "count": 2
+      }
+    ]
+  },
+  "ranger-deft-explorer": {
+    "effects": [
+      {
+        "type": "expertise-choice",
+        "count": 1
+      },
+      {
+        "type": "language-choice",
+        "count": 2
+      }
+    ]
+  },
+  "bard-jack-of-all-trades": {
+    "effects": [
+      {
+        "type": "half-proficiency",
+        "roll": "ability-check"
+      }
+    ]
+  },
+  "lore-bonus-proficiencies": {
+    "effects": [
+      {
+        "type": "proficiency-choice",
+        "count": 3,
+        "kinds": ["skill"]
+      }
+    ]
+  },
+  "champion-improved-critical": {
+    "effects": [
+      {
+        "type": "critical-range",
+        "min": 19
+      }
+    ]
+  },
+  "champion-remarkable-athlete": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "initiative",
+        "mode": "advantage",
+        "who": "self"
+      },
+      {
+        "type": "roll-mode",
+        "roll": "ability-check",
+        "mode": "advantage",
+        "who": "self",
+        "skills": ["athletics"]
+      }
+    ]
+  },
+  "rogue-thieves-cant": {
+    "effects": [
+      {
+        "type": "language",
+        "language": "thieves-cant"
+      },
+      {
+        "type": "language-choice",
+        "count": 1
+      }
+    ]
+  },
+  "druid-druidic": {
+    "effects": [
+      {
+        "type": "language",
+        "language": "druidic"
+      }
+    ]
+  },
+  "draconic-sorcery-draconic-resilience": {
+    "effects": [
+      {
+        "type": "hit-points",
+        "perLevel": 1
+      },
+      {
+        "type": "armor-class-formula",
+        "base": 10,
+        "abilities": ["dex", "cha"],
+        "shield": true
+      }
+    ]
+  },
+  "ranger-favored-enemy": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 1,
+        "spells": ["hunters-mark"]
+      }
+    ]
+  },
+  "paladin-paladins-smite": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 2,
+        "spells": ["divine-smite"]
+      }
+    ]
+  },
+  "paladin-faithful-steed": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 5,
+        "spells": ["find-steed"]
+      }
+    ]
+  },
+  "life-domain-spells": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 3,
+        "spells": ["aid", "bless", "cure-wounds", "lesser-restoration"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 5,
+        "spells": ["mass-healing-word", "revivify"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 7,
+        "spells": ["aura-of-life", "death-ward"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 9,
+        "spells": ["greater-restoration", "mass-cure-wounds"]
+      }
+    ]
+  },
+  "devotion-oath-of-devotion-spells": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 3,
+        "spells": ["protection-from-evil-and-good", "shield-of-faith"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 5,
+        "spells": ["aid", "zone-of-truth"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 9,
+        "spells": ["beacon-of-hope", "dispel-magic"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 13,
+        "spells": ["freedom-of-movement", "guardian-of-faith"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 17,
+        "spells": ["commune", "flame-strike"]
+      }
+    ]
+  },
+  "fiend-patron-fiend-spells": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 3,
+        "spells": ["burning-hands", "command", "scorching-ray", "suggestion"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 5,
+        "spells": ["fireball", "stinking-cloud"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 7,
+        "spells": ["fire-shield", "wall-of-fire"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 9,
+        "spells": ["geas", "insect-plague"]
+      }
+    ]
+  },
+  "draconic-sorcery-draconic-spells": {
+    "effects": [
+      {
+        "type": "always-prepared",
+        "level": 3,
+        "spells": ["alter-self", "chromatic-orb", "command", "dragons-breath"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 5,
+        "spells": ["fear", "fly"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 7,
+        "spells": ["arcane-eye", "charm-monster"]
+      },
+      {
+        "type": "always-prepared",
+        "level": 9,
+        "spells": ["legend-lore", "summon-dragon"]
+      }
+    ]
+  },
+  "land-circle-of-the-land-spells": {
+    "effects": [
+      {
+        "type": "option-choice",
+        "options": [
+          {
+            "name": "Arid",
+            "effects": [
+              {
+                "type": "always-prepared",
+                "level": 3,
+                "spells": ["blur", "burning-hands", "fire-bolt"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 5,
+                "spells": ["fireball"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 7,
+                "spells": ["blight"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 9,
+                "spells": ["wall-of-stone"]
+              }
+            ]
+          },
+          {
+            "name": "Polar",
+            "effects": [
+              {
+                "type": "always-prepared",
+                "level": 3,
+                "spells": ["fog-cloud", "hold-person"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 5,
+                "spells": ["sleet-storm"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 7,
+                "spells": ["ice-storm"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 9,
+                "spells": ["cone-of-cold"]
+              }
+            ]
+          },
+          {
+            "name": "Temperate",
+            "effects": [
+              {
+                "type": "always-prepared",
+                "level": 3,
+                "spells": ["misty-step"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 5,
+                "spells": ["lightning-bolt"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 7,
+                "spells": ["freedom-of-movement"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 9,
+                "spells": ["tree-stride"]
+              }
+            ]
+          },
+          {
+            "name": "Tropical",
+            "effects": [
+              {
+                "type": "always-prepared",
+                "level": 3,
+                "spells": ["acid-splash", "ray-of-sickness", "web"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 5,
+                "spells": ["stinking-cloud"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 7,
+                "spells": ["polymorph"]
+              },
+              {
+                "type": "always-prepared",
+                "level": 9,
+                "spells": ["insect-plague"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cleric-divine-order": {
+    "effects": [
+      {
+        "type": "option-choice",
+        "options": [
+          {
+            "name": "Protector",
+            "effects": [
+              {
+                "type": "proficiency",
+                "proficiency": "martial-weapons"
+              },
+              {
+                "type": "proficiency",
+                "proficiency": "heavy-armor"
+              }
+            ]
+          },
+          {
+            "name": "Thaumaturge",
+            "effects": [
+              {
+                "type": "cantrip-choice",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "druid-primal-order": {
+    "effects": [
+      {
+        "type": "option-choice",
+        "options": [
+          {
+            "name": "Magician",
+            "effects": [
+              {
+                "type": "cantrip-choice",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "name": "Warden",
+            "effects": [
+              {
+                "type": "proficiency",
+                "proficiency": "martial-weapons"
+              },
+              {
+                "type": "proficiency",
+                "proficiency": "medium-armor"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "wizard-scholar": {
+    "effects": [
+      {
+        "type": "expertise-choice",
+        "count": 1,
+        "from": ["arcana", "history", "investigation", "medicine", "nature", "religion"]
+      }
+    ]
+  },
+  "hunter-hunters-prey": {
+    "effects": [
+      {
+        "type": "option-choice",
+        "options": [
+          {
+            "name": "Colossus Slayer",
+            "effects": []
+          },
+          {
+            "name": "Horde Breaker",
+            "effects": []
+          }
+        ]
+      }
+    ]
+  }
+}

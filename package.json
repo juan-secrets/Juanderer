@@ -8,6 +8,9 @@
   ],
   "scripts": {
     "dev": "concurrently -n front,back -c cyan,magenta \"npm run dev -w frontend\" \"npm run dev -w backend\"",
+    "setup": "npm run setup -w backend",
+    "srd:import": "npm run srd:import -w backend",
+    "srd:fetch": "npm run srd:fetch -w backend",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

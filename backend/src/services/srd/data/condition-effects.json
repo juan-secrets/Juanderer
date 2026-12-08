@@ -1,0 +1,162 @@
+{
+  "blinded": {
+    "effects": [
+      { "type": "cannot", "what": "see" },
+      { "type": "auto-fail", "roll": "ability-check", "requires": "sight" },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" },
+      { "type": "roll-mode", "roll": "attack", "mode": "disadvantage", "who": "self" }
+    ]
+  },
+  "charmed": {
+    "effects": [{ "type": "cannot", "what": "harm-source" }]
+  },
+  "deafened": {
+    "effects": [
+      { "type": "cannot", "what": "hear" },
+      { "type": "auto-fail", "roll": "ability-check", "requires": "hearing" }
+    ]
+  },
+  "exhaustion": {
+    "levels": { "max": 6, "deathAt": 6, "longRestRemoves": 1 },
+    "effects": [
+      { "type": "d20-penalty", "perLevel": 2 },
+      { "type": "speed-penalty", "perLevel": 5 }
+    ]
+  },
+  "frightened": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "ability-check",
+        "mode": "disadvantage",
+        "who": "self",
+        "when": "source-in-sight"
+      },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "disadvantage",
+        "who": "self",
+        "when": "source-in-sight"
+      },
+      { "type": "cannot", "what": "move-closer-to-source" }
+    ]
+  },
+  "grappled": {
+    "effects": [
+      { "type": "speed-zero" },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "disadvantage",
+        "who": "self",
+        "when": "target-is-not-source"
+      }
+    ]
+  },
+  "incapacitated": {
+    "effects": [
+      { "type": "cannot", "what": "act" },
+      { "type": "cannot", "what": "bonus-action" },
+      { "type": "cannot", "what": "react" },
+      { "type": "cannot", "what": "concentrate" },
+      { "type": "cannot", "what": "speak" },
+      { "type": "roll-mode", "roll": "initiative", "mode": "disadvantage", "who": "self" }
+    ]
+  },
+  "invisible": {
+    "effects": [
+      { "type": "roll-mode", "roll": "initiative", "mode": "advantage", "who": "self" },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "disadvantage",
+        "who": "attackers",
+        "when": "attacker-cannot-see-target"
+      },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "advantage",
+        "who": "self",
+        "when": "target-cannot-see-self"
+      }
+    ]
+  },
+  "paralyzed": {
+    "effects": [
+      { "type": "includes", "condition": "incapacitated" },
+      { "type": "speed-zero" },
+      { "type": "auto-fail", "roll": "saving-throw", "abilities": ["str", "dex"] },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" },
+      { "type": "critical-hit-against", "when": "attacker-within-5ft" }
+    ]
+  },
+  "petrified": {
+    "effects": [
+      { "type": "includes", "condition": "incapacitated" },
+      { "type": "speed-zero" },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" },
+      { "type": "auto-fail", "roll": "saving-throw", "abilities": ["str", "dex"] },
+      { "type": "resistance", "damage": "all" },
+      { "type": "condition-immunity", "condition": "poisoned" }
+    ]
+  },
+  "poisoned": {
+    "effects": [
+      { "type": "roll-mode", "roll": "attack", "mode": "disadvantage", "who": "self" },
+      { "type": "roll-mode", "roll": "ability-check", "mode": "disadvantage", "who": "self" }
+    ]
+  },
+  "prone": {
+    "effects": [
+      { "type": "crawl-only", "standUpCost": "half-speed" },
+      { "type": "roll-mode", "roll": "attack", "mode": "disadvantage", "who": "self" },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "advantage",
+        "who": "attackers",
+        "when": "attacker-within-5ft"
+      },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "disadvantage",
+        "who": "attackers",
+        "when": "attacker-beyond-5ft"
+      }
+    ]
+  },
+  "restrained": {
+    "effects": [
+      { "type": "speed-zero" },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" },
+      { "type": "roll-mode", "roll": "attack", "mode": "disadvantage", "who": "self" },
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "disadvantage",
+        "who": "self",
+        "abilities": ["dex"]
+      }
+    ]
+  },
+  "stunned": {
+    "effects": [
+      { "type": "includes", "condition": "incapacitated" },
+      { "type": "auto-fail", "roll": "saving-throw", "abilities": ["str", "dex"] },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" }
+    ]
+  },
+  "unconscious": {
+    "effects": [
+      { "type": "includes", "condition": "incapacitated" },
+      { "type": "includes", "condition": "prone" },
+      { "type": "speed-zero" },
+      { "type": "roll-mode", "roll": "attack", "mode": "advantage", "who": "attackers" },
+      { "type": "auto-fail", "roll": "saving-throw", "abilities": ["str", "dex"] },
+      { "type": "critical-hit-against", "when": "attacker-within-5ft" }
+    ]
+  }
+}
