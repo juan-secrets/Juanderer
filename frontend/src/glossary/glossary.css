@@ -578,6 +578,25 @@ body:has(.glossary) {
   color: var(--ink-soft);
 }
 
+/* Subclass */
+.subclass-feature {
+  margin-bottom: 8px;
+}
+.glossary .subclass-feature h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  font-size: 20px;
+}
+.glossary .subclass-feature h3 .tag {
+  font-size: 14px;
+  font-weight: 400;
+}
+a.side-card-title {
+  text-decoration: none;
+}
+
 /* Magic item */
 .item-banner {
   display: flex;

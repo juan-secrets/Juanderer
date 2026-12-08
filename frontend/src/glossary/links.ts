@@ -21,6 +21,7 @@ export const linkedCategories = [
   'skills',
   'feats',
   'classes',
+  'subclasses',
   'species',
   'magic-items',
 ];
@@ -76,7 +77,7 @@ export function buildTermIndex(
   // Longest names first, so "Magic Initiate" wins over a shorter name inside it
   const names = [...targets.keys()].sort((a, b) => b.length - a.length).map(escape);
   // Whole words only, and case-sensitive: the SRD capitalizes the rules terms it means
-  const pattern = new RegExp(`(?<![\\w'’-])(?:${names.join('|')})(?![\\w’-])`, 'g');
+  const pattern = new RegExp(`(?<![\\w'’-])(?:${names.join('|')})(?![\\w'’-])`, 'g');
   return { pattern, targets };
 }
 

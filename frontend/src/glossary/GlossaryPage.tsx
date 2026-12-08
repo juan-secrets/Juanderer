@@ -10,7 +10,8 @@ import MagicItemView from './entries/MagicItemView';
 import MonsterView from './entries/MonsterView';
 import SpeciesView, { type Species } from './entries/SpeciesView';
 import SpellView from './entries/SpellView';
-import type { ClassEntry, Entry, MagicItem, Monster, Spell } from './types';
+import SubclassView from './entries/SubclassView';
+import type { ClassEntry, Entry, MagicItem, Monster, Spell, Subclass } from './types';
 import './glossary.css';
 
 interface Props {
@@ -151,6 +152,8 @@ function EntryView({ category, label, entry }: { category: string; label: string
       return <SpeciesView species={entry as Species} />;
     case 'classes':
       return <ClassView entry={entry as unknown as ClassEntry} />;
+    case 'subclasses':
+      return <SubclassView subclass={entry as unknown as Subclass} />;
     case 'magic-items':
       return <MagicItemView item={entry as unknown as MagicItem} />;
     default:

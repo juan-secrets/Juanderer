@@ -1,7 +1,7 @@
 // Class entry: key facts, the class table, features by level, and how to start
 import LinkedText from '../LinkedText';
 import { useCategory } from '../data';
-import { abilityNames, capitalize, firstSentence, ordinal, signed } from '../format';
+import { abilityNames, capitalize, entryLink, firstSentence, ordinal, signed } from '../format';
 import type { ClassEntry, ClassFeature, ClassLevel, Entry, Subclass } from '../types';
 import { Fact } from './MonsterView';
 
@@ -160,7 +160,9 @@ export default function ClassView({ entry: c }: { entry: ClassEntry }) {
           .map((s) => (
             <div key={s.index} className="side-card">
               <small>Subclass</small>
-              <span className="side-card-title">{s.name}</span>
+              <a className="side-card-title" href={entryLink('subclasses', s.index)}>
+                {s.name}
+              </a>
               <p>{capitalize(s.summary.toLowerCase())}.</p>
               <ul>
                 {features

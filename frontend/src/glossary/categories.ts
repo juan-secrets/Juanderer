@@ -1,5 +1,5 @@
 // What the glossary shows for each category: menu group, list subtitle and quick filters
-import { challengeRating, spellLevel } from './format';
+import { challengeRating, humanize, spellLevel } from './format';
 import type { ClassEntry, Entry, Equipment, MagicItem, Monster, Spell } from './types';
 
 export interface Filter {
@@ -47,6 +47,7 @@ export const groups: { label: string; categories: GlossaryCategory[] }[] = [
         label: 'Classes',
         subtitle: (e) => `d${(e as unknown as ClassEntry).hitDie}`,
       },
+      { name: 'subclasses', label: 'Subclasses', subtitle: (e) => humanize(String(e.class)) },
       { name: 'backgrounds', label: 'Backgrounds' },
       { name: 'feats', label: 'Feats', subtitle: (e) => String(e.category).replace('-', ' ') },
     ],
