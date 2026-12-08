@@ -11,6 +11,7 @@ import {
 } from './actions';
 import type { AbilityScore } from './backgrounds';
 import type { Scope } from './scope';
+import { cleanText } from './text';
 import { maxSpellLevel } from './scope';
 
 export interface Spell {
@@ -225,7 +226,7 @@ function applyOverride(derived: Action | undefined, override: Override): Action 
 }
 
 export function parseSpell(raw: RawSpell, override: Override): Spell {
-  const paragraphs = raw.description
+  const paragraphs = cleanText(raw.description)
     .split('\n')
     .map((p) => p.trim())
     .filter(Boolean);

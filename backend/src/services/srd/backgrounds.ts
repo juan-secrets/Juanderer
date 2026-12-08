@@ -7,7 +7,9 @@ export type AbilityScore = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export type EquipmentEntry =
   | { kind: 'item'; index: string; name: string; count: number; note?: string }
   // "any Holy Symbol", "one Gaming Set": the player picks one item of the category
-  | { kind: 'category'; index: string; name: string; count: number };
+  | { kind: 'category'; index: string; name: string; count: number }
+  // One item from any of these categories (Monk: an Artisan's Tool or a Musical Instrument)
+  | { kind: 'any-category'; categories: { index: string; name: string }[]; count: number };
 
 export interface EquipmentPackage {
   items: EquipmentEntry[];
@@ -37,14 +39,16 @@ interface RawRef {
   note?: string;
 }
 
-type RawEquipmentOption =
+export type RawEquipmentOption =
   | { option_type: 'counted_reference'; count: number; of: RawRef }
   | { option_type: 'money'; count: number; unit: string }
   | {
       option_type: 'choice';
       choice: {
         choose: number;
-        from: { option_set_type: 'equipment_category'; equipment_category: RawRef };
+        from:
+          | { option_set_type: 'equipment_category'; equipment_category: RawRef }
+          | { option_set_type: 'options_array'; options: RawEquipmentOption[] };
       };
     }
   | { option_type: 'multiple'; items: RawEquipmentOption[] };
@@ -85,7 +89,7 @@ function stripPrefix(index: string, prefix: string): string {
   return index.slice(prefix.length);
 }
 
-function toPackage(option: RawEquipmentOption): EquipmentPackage {
+export function toPackage(option: RawEquipmentOption): EquipmentPackage {
   const result: EquipmentPackage = { items: [], gp: 0 };
   const entries = option.option_type === 'multiple' ? option.items : [option];
 
@@ -112,8 +116,24 @@ function toPackage(option: RawEquipmentOption): EquipmentPackage {
         break;
       }
       case 'choice': {
-        const { index, name } = entry.choice.from.equipment_category;
-        result.items.push({ kind: 'category', index, name, count: entry.choice.choose });
+        const { from } = entry.choice;
+        if (from.option_set_type === 'equipment_category') {
+          const { index, name } = from.equipment_category;
+          result.items.push({ kind: 'category', index, name, count: entry.choice.choose });
+        } else {
+          // A choice between categories: each option is itself a category choice
+          const categories = from.options.map((o) => {
+            if (
+              o.option_type !== 'choice' ||
+              o.choice.from.option_set_type !== 'equipment_category'
+            ) {
+              throw new Error('unsupported equipment choice');
+            }
+            const { index, name } = o.choice.from.equipment_category;
+            return { index, name };
+          });
+          result.items.push({ kind: 'any-category', categories, count: entry.choice.choose });
+        }
         break;
       }
       case 'multiple':

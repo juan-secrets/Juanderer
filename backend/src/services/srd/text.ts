@@ -33,3 +33,24 @@ export function parseRules(description: string, fallbackTitle: string): Rule[] {
   }
   return rules;
 }
+
+// Repairs text damaged when the source was extracted from the SRD PDF:
+// - UTF-8 read as Latin-1: "artisanâ€™s" -> "artisan’s"
+// - words split at line ends: "Ar- mor" -> "Armor" (but "a time- the" -> "a time—the")
+const mojibake: Record<string, string> = {
+  'â€™': '’',
+  'â€˜': '‘',
+  'â€œ': '“',
+  'â€\u009d': '”',
+  'â€”': '—',
+  'â€“': '–',
+};
+const notWordEnds = new Set(['the', 'and', 'or', 'a', 'an', 'to', 'of']);
+
+export function cleanText(text: string): string {
+  let result = text;
+  for (const [broken, fixed] of Object.entries(mojibake)) result = result.split(broken).join(fixed);
+  return result.replace(/([a-z])- ([A-Za-z]+)/g, (_, before: string, after: string) =>
+    notWordEnds.has(after) ? `${before}—${after}` : `${before}${after}`,
+  );
+}

@@ -8,6 +8,7 @@ import {
   parseLanguages,
   parseSkills,
 } from './basics';
+import { parseClasses, parseClassFeatures, parseClassLevels, parseSubclasses } from './classes';
 import { parseConditions } from './conditions';
 import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { parseFeats } from './feats';
@@ -107,6 +108,21 @@ export const categories: Category[] = [
     file: 'spells.json',
     extraFile: 'spell-actions.json',
     parse: parseSpells,
+  },
+  { name: 'classes', label: 'Classes', file: 'classes.json', parse: parseClasses },
+  { name: 'subclasses', label: 'Subclasses', file: 'subclasses.json', parse: parseSubclasses },
+  {
+    name: 'class-levels',
+    label: 'Class levels',
+    file: 'class-levels.json',
+    parse: parseClassLevels,
+  },
+  {
+    name: 'class-features',
+    label: 'Class features',
+    file: 'class-features.json',
+    extraFile: 'class-feature-effects.json',
+    parse: parseClassFeatures,
   },
   { name: 'backgrounds', label: 'Backgrounds', file: 'backgrounds.json', parse: parseBackgrounds },
 ];

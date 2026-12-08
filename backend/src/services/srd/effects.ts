@@ -18,7 +18,9 @@ export type When =
   | 'ranged-weapon'
   | 'wearing-armor'
   | 'two-handed-melee-weapon' // a Melee weapon with Two-Handed or Versatile, held in two hands
-  | 'light-weapon-extra-attack';
+  | 'light-weapon-extra-attack'
+  | 'not-wearing-heavy-armor'
+  | 'no-armor-no-shield';
 
 export type CannotDo =
   | 'act'
@@ -30,6 +32,11 @@ export type CannotDo =
   | 'hear'
   | 'harm-source'
   | 'move-closer-to-source';
+
+// A number read from the class table at the character's level: { column: "weaponMastery" }
+export interface ColumnValue {
+  column: string;
+}
 
 export type Effect =
   // Having this condition also gives another one (Paralyzed includes Incapacitated)
@@ -44,6 +51,8 @@ export type Effect =
       when?: When;
       // Only for rolls made to avoid or end this condition (Brave: Frightened)
       condition?: string;
+      // Only for ability checks with these skills (Remarkable Athlete: Athletics)
+      skills?: string[];
     }
   | {
       type: 'auto-fail';
@@ -82,8 +91,29 @@ export type Effect =
   | { type: 'heroic-inspiration'; on: 'long-rest' }
   // Knows this spell without taking it from a class (lineage spells)
   | { type: 'innate-spell'; spell: string }
+  | { type: 'extra-attack'; attacks: number } // attacks per Attack action
+  | { type: 'critical-range'; min: number } // Improved Critical: 19
+  // Add half the Proficiency Bonus (rounded down) to rolls without proficiency (Jack of All Trades)
+  | { type: 'half-proficiency'; roll: 'ability-check' }
+  // Armor Class without armor: base + these modifiers (Unarmored Defense); `shield`: allowed or not
+  | { type: 'armor-class-formula'; base: number; abilities: AbilityScore[]; shield: boolean }
+  // `value` may come from a column of the class table (Monk: unarmoredMovementBonus)
+  | { type: 'speed-bonus'; value: number | ColumnValue; when?: When }
+  | { type: 'language'; language: string }
+  | { type: 'proficiency'; proficiency: string } // proficiency index ("heavy-armor")
+  // Spells always prepared from that class level (domain, oath, patron spells)
+  | { type: 'always-prepared'; level: number; spells: string[] }
 
   // --- Choices made by the player, checked by the character creation wizard ---
+  | { type: 'subclass-choice' }
+  | { type: 'weapon-mastery-choice'; count: number | ColumnValue }
+  // `from` limits the skills (Scholar: Arcana, History...)
+  | { type: 'expertise-choice'; count: number; from?: string[] }
+  // Extra cantrips from the class spell list
+  | { type: 'cantrip-choice'; count: number }
+  | { type: 'language-choice'; count: number }
+  // Pick one option, each with its own effects (Divine Order: Protector or Thaumaturge)
+  | { type: 'option-choice'; options: { name: string; effects: Effect[] }[] }
 
   // Raise ability scores. `amounts` lists the allowed splits: [[2], [1, 1]] means "+2 to one
   // ability, or +1 to two". `abilities` limits which ones (all six when absent).
@@ -116,6 +146,8 @@ const whens: When[] = [
   'wearing-armor',
   'two-handed-melee-weapon',
   'light-weapon-extra-attack',
+  'not-wearing-heavy-armor',
+  'no-armor-no-shield',
 ];
 const cannotDo: CannotDo[] = [
   'act',
@@ -141,6 +173,11 @@ function isAbilityList(value: unknown, required = false): boolean {
 }
 
 const isOptionalWhen = (value: unknown) => value === undefined || isOneOf(value, whens);
+const isStringList = (value: unknown) =>
+  Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string');
+const isOptionalStringList = (value: unknown) => value === undefined || isStringList(value);
+const isColumn = (value: unknown) =>
+  typeof value === 'object' && value !== null && typeof (value as ColumnValue).column === 'string';
 const isPositiveInt = (value: unknown) => Number.isInteger(value) && (value as number) > 0;
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 
@@ -156,7 +193,8 @@ function isValid(e: Record<string, unknown>): boolean {
         isOneOf(e.who, ['self', 'attackers']) &&
         isAbilityList(e.abilities) &&
         isOptionalWhen(e.when) &&
-        (e.condition === undefined || typeof e.condition === 'string')
+        (e.condition === undefined || typeof e.condition === 'string') &&
+        isOptionalStringList(e.skills)
       );
     case 'auto-fail':
       return (
@@ -232,6 +270,49 @@ function isValid(e: Record<string, unknown>): boolean {
         isCount(e.level1) &&
         isAbilityList(e.abilityChoices, true) &&
         isCount(e.freeCastsPerLongRest)
+      );
+    case 'extra-attack':
+      return isPositiveInt(e.attacks);
+    case 'critical-range':
+      return isPositiveInt(e.min) && (e.min as number) <= 20;
+    case 'half-proficiency':
+      return e.roll === 'ability-check';
+    case 'armor-class-formula':
+      return (
+        isPositiveInt(e.base) && isAbilityList(e.abilities, true) && typeof e.shield === 'boolean'
+      );
+    case 'speed-bonus':
+      return (isPositiveInt(e.value) || isColumn(e.value)) && isOptionalWhen(e.when);
+    case 'language':
+      return typeof e.language === 'string';
+    case 'always-prepared':
+      return isPositiveInt(e.level) && isStringList(e.spells);
+    case 'subclass-choice':
+      return true;
+    case 'weapon-mastery-choice':
+      return isPositiveInt(e.count) || isColumn(e.count);
+    case 'expertise-choice':
+      return isPositiveInt(e.count) && isOptionalStringList(e.from);
+    case 'cantrip-choice':
+    case 'language-choice':
+      return isPositiveInt(e.count);
+    case 'proficiency':
+      return typeof e.proficiency === 'string';
+    case 'option-choice':
+      return (
+        Array.isArray(e.options) &&
+        e.options.length > 1 &&
+        e.options.every(
+          (o) =>
+            typeof o === 'object' &&
+            o !== null &&
+            typeof o.name === 'string' &&
+            Array.isArray(o.effects) &&
+            o.effects.every(
+              (x: unknown) =>
+                typeof x === 'object' && x !== null && isValid(x as Record<string, unknown>),
+            ),
+        )
       );
     default:
       return false;

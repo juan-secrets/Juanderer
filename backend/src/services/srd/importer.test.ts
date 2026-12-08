@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Background } from './backgrounds';
+import type { Background, EquipmentPackage } from './backgrounds';
 import type { AbilityScoreEntry, Skill } from './basics';
 import { categories } from './categories';
 import type { Action } from './actions';
@@ -8,18 +8,43 @@ import type { Equipment, EquipmentCategory, Proficiency } from './equipment';
 import type { Feat } from './feats';
 import type { Species, Subspecies } from './species';
 import type { Spell } from './spells';
+import type { ClassEntry, ClassFeature, ClassLevel, Subclass } from './classes';
 import { parseAll } from './importer';
 
 const all = parseAll();
 const parsed = Object.fromEntries(all.map((c) => [c.name, c.entries]));
 const indexes = (category: string) => new Set(parsed[category].map((e) => e.index));
 
+// Every item and category of starting equipment exists
+function checkPackages(packages: EquipmentPackage[]) {
+  for (const entry of packages.flatMap((p) => p.items)) {
+    if (entry.kind === 'item') expect(indexes('equipment')).toContain(entry.index);
+    else if (entry.kind === 'category')
+      expect(indexes('equipment-categories')).toContain(entry.index);
+    else
+      for (const c of entry.categories) expect(indexes('equipment-categories')).toContain(c.index);
+  }
+}
+
+// Every effect, including those inside option choices (Divine Order: Protector...)
+function allEffects(effects: Effect[]): Effect[] {
+  return effects.flatMap((e) =>
+    e.type === 'option-choice' ? [e, ...e.options.flatMap((o) => allEffects(o.effects))] : [e],
+  );
+}
+
 describe('every SRD data file', () => {
-  it('leaves out only the Epic Boons, spells above 3rd level and magic item categories', () => {
+  it('leaves out only what is above level 5, and magic item categories (later step)', () => {
     const skipped = Object.fromEntries(
       all.filter((c) => c.skipped).map((c) => [c.name, c.skipped]),
     );
-    expect(skipped).toEqual({ feats: 7, 'equipment-categories': 5, spells: 156 });
+    expect(skipped).toEqual({
+      feats: 7,
+      'equipment-categories': 5,
+      spells: 156,
+      'class-levels': 215,
+      'class-features': 111,
+    });
   });
 
   it('parses, with one file per category', () => {
@@ -133,11 +158,7 @@ describe('every SRD data file', () => {
       for (const choice of b.toolProficiencyChoices) {
         for (const tool of choice.options) expect(items).toContain(tool);
       }
-      for (const entry of b.equipment.packages.flatMap((p) => p.items)) {
-        expect(indexes(entry.kind === 'item' ? 'equipment' : 'equipment-categories')).toContain(
-          entry.index,
-        );
-      }
+      checkPackages(b.equipment.packages);
     }
   });
 
@@ -164,6 +185,80 @@ describe('every SRD data file', () => {
     }
     for (const s of parsed.spells as Spell[]) {
       expect(indexes('magic-schools')).toContain(s.school);
+    }
+  });
+
+  it('links classes, subclasses, levels and features both ways', () => {
+    const classes = parsed.classes as ClassEntry[];
+    const subclasses = parsed.subclasses as Subclass[];
+    const levels = parsed['class-levels'] as ClassLevel[];
+    const features = parsed['class-features'] as ClassFeature[];
+    const proficiencies = indexes('proficiencies');
+
+    for (const c of classes) {
+      for (const p of [...c.proficiencies, ...c.multiclass.proficiencies])
+        expect(proficiencies).toContain(p);
+      for (const choice of [...c.proficiencyChoices, ...c.multiclass.proficiencyChoices]) {
+        for (const p of choice.from) expect(proficiencies).toContain(p);
+      }
+      checkPackages(c.startingEquipment.packages);
+      for (const s of c.subclasses)
+        expect(subclasses.find((x) => x.index === s)?.class).toBe(c.index);
+    }
+    for (const s of subclasses)
+      expect(classes.find((c) => c.index === s.class)?.subclasses).toContain(s.index);
+
+    // Every feature is listed by the level row of its class (or subclass) and level, once
+    const listed = levels.flatMap((l) => l.features.map((f) => ({ feature: f, level: l })));
+    for (const f of features) {
+      const rows = listed.filter((x) => x.feature === f.index);
+      expect(rows, f.index).toHaveLength(1);
+      expect(rows[0].level).toMatchObject({ class: f.class, level: f.level });
+      expect(rows[0].level.subclass).toBe(f.subclass);
+    }
+    for (const { feature } of listed) expect(indexes('class-features')).toContain(feature);
+  });
+
+  it('only has spells, feats and choices that point to existing classes', () => {
+    const classes = indexes('classes');
+    for (const s of parsed.spells as Spell[])
+      for (const c of s.classes) expect(classes).toContain(c);
+    for (const f of parsed.feats as Feat[]) {
+      for (const e of f.effects) {
+        if (e.type === 'learn-spells') for (const c of e.lists) expect(classes).toContain(c);
+      }
+    }
+  });
+
+  it('only has class feature effects that point to existing entries', () => {
+    const levels = parsed['class-levels'] as ClassLevel[];
+    for (const f of parsed['class-features'] as ClassFeature[]) {
+      for (const e of allEffects(f.effects)) {
+        if (e.type === 'always-prepared') {
+          for (const s of e.spells) expect(indexes('spells')).toContain(s);
+        }
+        if (e.type === 'proficiency') expect(indexes('proficiencies')).toContain(e.proficiency);
+        if (e.type === 'language') expect(indexes('languages')).toContain(e.language);
+        const skills =
+          e.type === 'roll-mode'
+            ? e.skills
+            : e.type === 'expertise-choice' || e.type === 'proficiency-choice'
+              ? e.from
+              : undefined;
+        for (const s of skills ?? []) expect(indexes('skills')).toContain(s);
+
+        // A value read from the class table must name one of its columns
+        const value =
+          e.type === 'speed-bonus'
+            ? e.value
+            : e.type === 'weapon-mastery-choice'
+              ? e.count
+              : undefined;
+        if (typeof value === 'object') {
+          const row = levels.find((l) => l.class === f.class && !l.subclass && l.level === f.level);
+          expect(row?.columns, `${f.index}: ${value.column}`).toHaveProperty(value.column);
+        }
+      }
     }
   });
 });
