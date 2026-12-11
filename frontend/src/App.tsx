@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AppHeader from './components/AppHeader';
 
 // Calls the example service and returns the counter value it answers with
 async function fetchCounter(method: 'GET' | 'POST', path: string): Promise<number> {
@@ -29,12 +30,14 @@ export default function App() {
   }, []);
 
   return (
-    <main>
-      <h1>juanderer</h1>
-      <button onClick={() => request('POST', '/counter/increment')} disabled={count === null}>
-        {count ?? '...'}
-      </button>
-      {error && <p>Error: {error}</p>}
-    </main>
+    <>
+      <AppHeader />
+      <main>
+        <button onClick={() => request('POST', '/counter/increment')} disabled={count === null}>
+          {count ?? '...'}
+        </button>
+        {error && <p>Error: {error}</p>}
+      </main>
+    </>
   );
 }

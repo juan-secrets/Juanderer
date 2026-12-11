@@ -1,0 +1,31 @@
+/* Juanderer art direction: parchment, dark leather and gold */
+:root {
+  --color-parchment: #efe3c8;
+  --color-parchment-light: #f8efda;
+  --color-leather: #2b1d14;
+  --color-gold: #c8973f;
+  --color-gold-light: #e8c98a;
+
+  --font-display: 'Grenze Gotisch', 'Times New Roman', serif;
+  --font-body: 'Alegreya', Georgia, serif;
+
+  --focus-ring: 0 0 0 3px var(--color-gold);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
