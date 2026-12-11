@@ -1,4 +1,4 @@
-/* Juanderer art direction: parchment, dark leather, gold and crimson */
+/* Juanderer art direction: parchment, dark leather, gold, crimson and teal */
 :root {
   --color-parchment: #efe3c8;
   --color-parchment-light: #f8efda;
@@ -8,11 +8,16 @@
   --color-gold-light: #e8c98a;
   --color-crimson: #8e1f1a;
   --color-crimson-dark: #6e1612;
+  --color-teal: #2e6b55;
+  --color-ink: #2a1e16;
+  --color-border: #cdb58a;
 
   --font-display: 'Grenze Gotisch', 'Times New Roman', serif;
   --font-body: 'Alegreya', Georgia, serif;
 
   --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-card: 0 1px 0 rgb(43 29 20 / 8%), 0 4px 12px rgb(43 29 20 / 10%);
   --focus-ring: 0 0 0 3px var(--color-gold);
 }
 
@@ -24,12 +29,41 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: var(--color-parchment);
+  color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+}
+
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* Hidden until focused: lets keyboard users jump over the header */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--color-parchment-light);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
 }
