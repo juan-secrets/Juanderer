@@ -31,7 +31,8 @@ export default function App() {
 
   return (
     <>
-      <AppHeader />
+      {/* No authentication yet: every visitor is a guest */}
+      <AppHeader user={null} />
       <main>
         <button onClick={() => request('POST', '/counter/increment')} disabled={count === null}>
           {count ?? '...'}

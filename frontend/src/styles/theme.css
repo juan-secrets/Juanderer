@@ -1,14 +1,18 @@
-/* Juanderer art direction: parchment, dark leather and gold */
+/* Juanderer art direction: parchment, dark leather, gold and crimson */
 :root {
   --color-parchment: #efe3c8;
   --color-parchment-light: #f8efda;
   --color-leather: #2b1d14;
+  --color-leather-light: #4a3424;
   --color-gold: #c8973f;
   --color-gold-light: #e8c98a;
+  --color-crimson: #8e1f1a;
+  --color-crimson-dark: #6e1612;
 
   --font-display: 'Grenze Gotisch', 'Times New Roman', serif;
   --font-body: 'Alegreya', Georgia, serif;
 
+  --radius-sm: 4px;
   --focus-ring: 0 0 0 3px var(--color-gold);
 }
 
