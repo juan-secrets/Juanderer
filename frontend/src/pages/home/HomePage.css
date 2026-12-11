@@ -1,0 +1,83 @@
+.home-eyebrow {
+  color: var(--color-teal);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-button {
+  display: inline-block;
+  justify-self: start;
+  padding: 0.625rem 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-crimson);
+  color: var(--color-parchment-light);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-button:hover {
+  background: var(--color-crimson-dark);
+}
+
+/* Hero: text on the left, map on the right */
+.home-hero {
+  padding: 4rem 1.5rem;
+  background: var(--color-parchment-light);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-hero__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.home-hero__text {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.home-hero__title {
+  color: var(--color-crimson);
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.home-hero__highlights {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.home-hero__highlights li::marker {
+  color: var(--color-crimson);
+  content: '◆  ';
+}
+
+.home-hero__image {
+  padding: 0.5rem;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  background: var(--color-parchment);
+  box-shadow: var(--shadow-card);
+}
+
+.hero-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* Narrow screens: the map goes under the text */
+@media (max-width: 52rem) {
+  .home-hero__inner {
+    grid-template-columns: 1fr;
+  }
+}
