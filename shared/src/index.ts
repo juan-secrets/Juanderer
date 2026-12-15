@@ -3,3 +3,5 @@
 export * from './geometry';
 export * from './maps/index';
 export * from './table/index';
+export * from './errors';
+export * from './auth/index';
