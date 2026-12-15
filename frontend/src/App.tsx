@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router';
 import AppFooter from './components/AppFooter';
 import AppHeader from './components/AppHeader';
+import RegisterPage from './pages/auth/RegisterPage';
+import SignInPage from './pages/auth/SignInPage';
 import HomePage from './pages/home/HomePage';
 import NotFoundPage from './pages/not-found/NotFoundPage';
 
@@ -14,6 +16,8 @@ export default function App() {
       <AppHeader />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <AppFooter />

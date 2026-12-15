@@ -1,0 +1,74 @@
+/* Sign-in and register pages: one parchment card in the middle of the page */
+.auth-page {
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem;
+}
+
+.auth-card {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-crimson);
+  border-radius: var(--radius-md);
+  background: var(--color-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-card__title {
+  color: var(--color-crimson);
+  font-size: 2.5rem;
+}
+
+.auth-card__lead {
+  color: var(--color-ink-muted);
+}
+
+.auth-card__switch {
+  text-align: center;
+}
+
+.auth-card__switch a {
+  color: var(--color-crimson);
+  font-weight: 700;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Error of the whole form, for example a wrong password */
+.auth-form__alert {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--color-crimson);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-dark);
+  color: var(--color-crimson-dark);
+  font-weight: 700;
+}
+
+.auth-form__submit {
+  justify-self: stretch;
+  padding: 0.625rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-crimson);
+  color: var(--color-parchment-light);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-form__submit:hover {
+  background: var(--color-crimson-dark);
+}
+
+/* Still focusable while the request runs (aria-disabled, not disabled) */
+.auth-form__submit[aria-disabled='true'] {
+  background: var(--color-crimson-dark);
+  cursor: progress;
+}
