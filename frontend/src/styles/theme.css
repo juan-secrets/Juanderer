@@ -2,6 +2,7 @@
 :root {
   --color-parchment: #efe3c8;
   --color-parchment-light: #f8efda;
+  --color-parchment-dark: #e2d2ae;
   --color-leather: #2b1d14;
   --color-leather-light: #4a3424;
   --color-gold: #c8973f;
@@ -10,6 +11,7 @@
   --color-crimson-dark: #6e1612;
   --color-teal: #2e6b55;
   --color-ink: #2a1e16;
+  --color-ink-muted: #6f5a45;
   --color-border: #cdb58a;
 
   --font-display: 'Grenze Gotisch', 'Times New Roman', serif;
@@ -37,7 +39,9 @@ body {
   line-height: 1.5;
 }
 
-h1 {
+h1,
+h2,
+h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
