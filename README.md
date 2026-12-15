@@ -14,21 +14,32 @@ A virtual tabletop for role-playing games: characters, maps, monsters, dice and 
 juanderer/
 ├── package.json              # runs everything with `npm run dev`
 ├── frontend/                 # React app
-│   └── src/App.tsx           # home page
+│   └── src/
+│       ├── App.tsx           # routes, with the header and footer around them
+│       ├── api/client.ts     # calls /api/*, renews the session when it expires
+│       ├── auth/             # who is signed in: AuthProvider + useAuth()
+│       ├── components/       # pieces shared by several pages
+│       └── pages/            # one folder per page
+├── shared/                   # Zod schemas shared by the frontend and the backend
 └── backend/
-    ├── .env.example          # template for backend/.env (database credentials)
+    ├── .env.example          # template for backend/.env (database URL, secrets)
     └── src/
-        ├── config.ts         # service ports + database URL
-        ├── gateway/          # single entry point, forwards /api/<name>/* to each service
+        ├── config.ts         # service ports, database URL, secrets
+        ├── db/               # `npm run db:migrate`
+        ├── lib/              # server kit: createServiceApp(), errors, validation, identity, tokens
+        ├── gateway/          # single entry point: checks who is calling, forwards /api/<name>/*
         └── services/
-            └── example/      # template service
+            └── auth/         # accounts and sessions (see docs/Authentication.md)
 ```
 
 ## Getting started
 
+Needs Node.js and a running PostgreSQL.
+
 ```bash
 npm install
 cp backend/.env.example backend/.env   # set DATABASE_URL
+npm run db:migrate                     # creates or updates the tables
 npm run dev                            # front: http://localhost:5173, gateway: http://localhost:3000, services: 3001+
 ```
 
@@ -46,6 +57,7 @@ npm run build          # production build of every workspace
 
 ## Adding a service
 
-1. Copy `backend/src/services/example/` to `backend/src/services/<name>/`.
+1. Create `backend/src/services/<name>/` with an `app.ts` exporting `createApp()` (built with `createServiceApp()` from `lib/`, see `services/auth/`) and an `index.ts` that listens on its port.
 2. In `backend/src/config.ts`, add `<name>: { port: <port> }` to `services`. It is then reachable at `/api/<name>/...`.
 3. In `backend/package.json`, add `"dev:<name>": "tsx watch src/services/<name>/index.ts"` and append it to the `dev` script.
+4. If it stores data: put its SQL migrations in `services/<name>/db/migrations/` and add `<name>` to `servicesWithMigrations` in `backend/src/db/migrations.ts`. Its tables live in the `<name>` schema.

@@ -38,16 +38,16 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | API entry point | Gateway (Express + `http-proxy-middleware`) forwarding `/api/<service>/*` to each service                           | Yes                            |
 | Database        | PostgreSQL (relational + JSONB for raw SRD entries)                                                                 | Yes                            |
 | Database access | `pg` connection pool, SQL queries                                                                                   | Yes                            |
-| Migrations      | To decide: a SQL migration tool (for example `node-pg-migrate`)                                                     | No                             |
+| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (`npm run db:migrate`)     |
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
 | Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Planned                        |
 | Mobile          | React Native with Expo, **Android** target                                                                          | Planned                        |
-| Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile                           | Planned                        |
+| Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
 | Tests           | Vitest (unit) · Playwright (web E2E) · Jest + React Native Testing Library (mobile UI)                              | Planned                        |
 | CI/CD           | GitHub Actions: typecheck, tests, build on every PR; deploy on merge to `main`; Android APK artifact on every merge | Planned                        |
-| Local setup     | `npm install`, copy `backend/.env.example` to `backend/.env`, `npm run dev`                                         | Yes (needs a local PostgreSQL) |
+| Local setup     | `npm install`, copy `backend/.env.example` to `backend/.env`, `npm run db:migrate`, `npm run dev`                   | Yes (needs a local PostgreSQL) |
 
 ### Repository layout
 
@@ -123,7 +123,7 @@ Adding a service: copy `backend/src/services/example/`, register its port in `ba
 | Prisma                            | Not chosen for now: typed client and migrations, but adds a schema file and a generation step to every service.                                                         |
 | Drizzle                           | Possible later if typed queries become necessary; it works on top of the same `pg` driver.                                                                              |
 
-**Open point:** a migration tool is still needed so every developer and the hosted database share the same schema. Decide it before the first table is created.
+**Migrations:** `node-pg-migrate`, with plain SQL files in `backend/src/services/<name>/db/migrations/` (`0001_<what>.sql`, with an `-- Up Migration` and a `-- Down Migration` part). Each service owns a PostgreSQL schema named after it and keeps its migrations table there, so owners add migrations without touching each other. `npm run db:migrate` applies them all; the CI runs it before the tests.
 
 ### Real-time transport
 
