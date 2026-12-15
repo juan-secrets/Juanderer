@@ -1,4 +1,4 @@
-import ProfileMenu, { type Profile } from './ProfileMenu';
+import ProfileMenu from './ProfileMenu';
 import './AppHeader.css';
 
 // Main sections of the app: the routes do not exist yet
@@ -9,12 +9,8 @@ const NAV_LINKS = [
   { label: 'Glossary', href: '/glossary' },
 ];
 
-interface AppHeaderProps {
-  user: Profile | null;
-}
-
 // Top bar shared by every page: brand, main navigation, then the profile on the right
-export default function AppHeader({ user }: AppHeaderProps) {
+export default function AppHeader() {
   return (
     <header className="app-header">
       <a className="app-header__brand" href="/">
@@ -29,7 +25,7 @@ export default function AppHeader({ user }: AppHeaderProps) {
           ))}
         </ul>
       </nav>
-      <ProfileMenu user={user} />
+      <ProfileMenu />
     </header>
   );
 }

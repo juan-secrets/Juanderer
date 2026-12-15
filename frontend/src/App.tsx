@@ -1,16 +1,21 @@
+import { Route, Routes } from 'react-router';
 import AppFooter from './components/AppFooter';
 import AppHeader from './components/AppHeader';
 import HomePage from './pages/home/HomePage';
+import NotFoundPage from './pages/not-found/NotFoundPage';
 
+// Layout shared by every page: header and footer around the page of the current address
 export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {/* No authentication yet: every visitor is a guest */}
-      <AppHeader user={null} />
-      <HomePage />
+      <AppHeader />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
       <AppFooter />
     </>
   );
