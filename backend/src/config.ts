@@ -6,6 +6,7 @@ if (fs.existsSync('.env')) process.loadEnvFile('.env');
 // Each service listens on its own port; the gateway forwards /api/<name>/* to it
 export const services = {
   example: { port: 3001 },
+  maps: { port: 3003 },
 };
 
 export const gatewayPort = 3000;

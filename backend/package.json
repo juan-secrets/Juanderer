@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n gateway,example -c magenta,yellow \"npm run dev:gateway\" \"npm run dev:example\"",
+    "dev": "concurrently -n gateway,example,maps -c magenta,yellow,green \"npm run dev:gateway\" \"npm run dev:example\" \"npm run dev:maps\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
     "dev:example": "tsx watch src/services/example/index.ts",
+    "dev:maps": "tsx watch src/services/maps/index.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
