@@ -1,3 +1,4 @@
+import AppFooter from './components/AppFooter';
 import AppHeader from './components/AppHeader';
 import HomePage from './pages/home/HomePage';
 
@@ -10,6 +11,7 @@ export default function App() {
       {/* No authentication yet: every visitor is a guest */}
       <AppHeader user={null} />
       <HomePage />
+      <AppFooter />
     </>
   );
 }
