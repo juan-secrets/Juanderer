@@ -52,8 +52,9 @@ p {
   margin: 0;
 }
 
+/* The transparent outline only shows in forced-colors mode, which drops box shadows */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
 }
 
