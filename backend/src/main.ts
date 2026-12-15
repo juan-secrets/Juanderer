@@ -1,0 +1,33 @@
+// Production entry point: the gateway and every service in one Node process, to fit the
+// 512 MB of the free server. They still talk over HTTP, exactly as in development, so a
+// service can move to its own process later without code changes.
+// Development keeps one process per service: `npm run dev`.
+import {
+  databaseUrl,
+  gatewayPort,
+  internalToken,
+  jwtSecret,
+  secureCookies,
+  serviceTargets,
+  services,
+} from './config';
+import { createGateway } from './gateway/app';
+import { createPool } from './lib/db';
+import { createApp as createAuthApp } from './services/auth/app';
+
+const pool = createPool(databaseUrl);
+
+// Services only listen on the loopback interface: from outside, the gateway is the only door
+const apps = {
+  auth: createAuthApp({ pool, jwtSecret, internalToken, secureCookies }),
+} satisfies Record<keyof typeof services, unknown>;
+
+for (const [name, app] of Object.entries(apps)) {
+  app.listen(services[name as keyof typeof services].port, '127.0.0.1');
+}
+
+createGateway({ targets: serviceTargets, jwtSecret, internalToken }).listen(gatewayPort, () => {
+  console.log(
+    `juanderer listening on port ${gatewayPort} (services: ${Object.keys(apps).join(', ')})`,
+  );
+});

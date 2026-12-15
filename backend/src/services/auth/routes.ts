@@ -111,6 +111,9 @@ export function authRoutes({ pool, jwtSecret, secureCookies }: AuthRoutesOptions
     skipSuccessfulRequests: true,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    // Behind a proxy (nginx, Render) requests carry X-Forwarded-For. The library warns about it
+    // because it would count per IP; this limiter counts per email, so the IP does not matter.
+    validate: { xForwardedForHeader: false },
     keyGenerator: (req) =>
       String(req.body?.email ?? '')
         .trim()

@@ -1,0 +1,32 @@
+# The two parts of Juanderer, built as they run in production:
+#   server: the gateway and every service in one Node process (backend/src/main.ts)
+#   web:    the built frontend, served by nginx, which forwards /api/* to the server
+# Used by docker-compose.yml: `docker compose up --build`.
+
+FROM node:24-slim AS deps
+WORKDIR /app
+# Manifests first: the slow `npm ci` layer is reused until a dependency changes
+COPY package.json package-lock.json ./
+COPY frontend/package.json frontend/
+COPY backend/package.json backend/
+COPY shared/package.json shared/
+RUN npm ci --no-audit --no-fund
+
+FROM deps AS server
+COPY shared shared
+COPY backend backend
+ENV NODE_ENV=production
+WORKDIR /app/backend
+USER node
+EXPOSE 3000
+# The backend has no compile step: tsx runs the TypeScript directly, as in development
+CMD ["node", "--import", "tsx", "src/main.ts"]
+
+FROM deps AS web-build
+COPY shared shared
+COPY frontend frontend
+RUN npm run build -w frontend
+
+FROM nginx:stable-alpine AS web
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=web-build /app/frontend/dist /usr/share/nginx/html

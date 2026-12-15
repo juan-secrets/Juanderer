@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+coverage
+.git
+.github
+docs
+*.pdf
+# Local secrets: the containers get their settings from docker-compose.yml
+backend/.env

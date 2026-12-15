@@ -43,6 +43,25 @@ npm run db:migrate                     # creates or updates the tables
 npm run dev                            # front: http://localhost:5173, gateway: http://localhost:3000, services: 3001+
 ```
 
+## Running it as in production (Docker)
+
+Needs only Docker. Builds the frontend and the server, creates the database, applies the migrations and starts everything:
+
+```bash
+docker compose up --build -d   # then open http://localhost:8080
+docker compose logs -f server  # follow the server's logs
+docker compose down            # stop (add -v to also delete the database)
+```
+
+| Container | What it runs                                                                   |
+| --------- | ------------------------------------------------------------------------------ |
+| `web`     | nginx: the built frontend, and `/api/*` forwarded to `server` (port 8080)      |
+| `server`  | the gateway and every service in one Node process (`backend/src/main.ts`)      |
+| `setup`   | runs once before `server`: `npm run db:migrate` (later: SRD import, demo data) |
+| `db`      | PostgreSQL 17, data kept in the `db-data` volume                               |
+
+To look inside the database: `docker compose exec db psql -U juanderer -d juanderer`.
+
 ## Checks
 
 The CI runs these from the repository root on every push and pull request:

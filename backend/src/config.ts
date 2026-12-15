@@ -9,11 +9,21 @@ export const services = {
   auth: { port: 3001 },
 };
 
-export const gatewayPort = 3000;
+// Where the gateway forwards each service's requests: the services run on the same machine
+export const serviceTargets: Record<string, string> = Object.fromEntries(
+  Object.entries(services).map(([name, { port }]) => [name, `http://127.0.0.1:${port}`]),
+);
+
+// Hosts like Render choose the public port through PORT
+export const gatewayPort = Number(process.env.PORT ?? 3000);
 
 export const isProduction = process.env.NODE_ENV === 'production';
 
 export const databaseUrl = process.env.DATABASE_URL;
+
+// Cookies only sent over HTTPS. On by default in production; COOKIE_SECURE=false turns it off
+// for a production build served over plain HTTP on a local machine (docker compose)
+export const secureCookies = (process.env.COOKIE_SECURE ?? String(isProduction)) === 'true';
 
 // Secrets: required in production, a fixed value is enough on a developer's machine
 function secret(name: string, developmentValue: string): string {
