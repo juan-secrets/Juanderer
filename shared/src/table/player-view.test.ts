@@ -27,6 +27,18 @@ describe('PlayerScene', () => {
     expect(issuesOf({ ...scene, tokens })).toContain('Unrecognized key: "source"');
   });
 
+  it('accepts a token without a name for the players', () => {
+    const scene = samplePlayerScene();
+    const tokens = [{ ...scene.tokens[0], name: null }];
+    expect(PlayerScene.safeParse({ ...scene, tokens }).success).toBe(true);
+  });
+
+  it('rejects a token that still carries its player name field', () => {
+    const scene = samplePlayerScene();
+    const tokens = [{ ...scene.tokens[0], playerName: 'Old woman' }];
+    expect(issuesOf({ ...scene, tokens })).toContain('Unrecognized key: "playerName"');
+  });
+
   it('rejects a token that tells whether it gives vision', () => {
     const scene = samplePlayerScene();
     const tokens = [{ ...scene.tokens[0], providesVision: true }];

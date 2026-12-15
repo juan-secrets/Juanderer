@@ -23,10 +23,13 @@ export const PlayerMap = z.strictObject({
 });
 export type PlayerMap = z.infer<typeof PlayerMap>;
 
-// No source (a character or monster id), no hidden flag, no vision flag
-export const PlayerToken = z.strictObject(
-  Token.pick({ id: true, name: true, imageUrl: true, side: true, size: true, cell: true }).shape,
-);
+// No source (a character or monster id), no hidden flag, no vision flag, no GM name
+export const PlayerToken = z.strictObject({
+  ...Token.pick({ id: true, imageUrl: true, side: true, size: true, cell: true }).shape,
+  // Filled from playerName (or the character's name), never from the GM name.
+  // null: the players view shows the side only ("Enemy")
+  name: z.string().nullable(),
+});
 export type PlayerToken = z.infer<typeof PlayerToken>;
 
 export const PlayerFog = z.strictObject({

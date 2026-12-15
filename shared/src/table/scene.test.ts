@@ -3,6 +3,10 @@ import { sampleScene, sampleToken } from '../testing/fixtures';
 import { Scene, Token } from './index';
 
 describe('Token', () => {
+  it('has no name for the players by default', () => {
+    expect(Token.parse(sampleToken()).playerName).toBeNull();
+  });
+
   it('fills the defaults: medium size, visible, no vision', () => {
     expect(Token.parse(sampleToken())).toMatchObject({
       size: 'medium',

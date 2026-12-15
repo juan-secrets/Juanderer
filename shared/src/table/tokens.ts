@@ -21,7 +21,11 @@ export type TokenSource = z.infer<typeof TokenSource>;
 
 export const Token = z.object({
   id: z.uuid(),
+  // GM label, can give the monster away ("Vampire (disguised)"): never sent to the players
   name: z.string().trim().min(1).max(100),
+  // What the players read under the token. null: they only see its side.
+  // Player characters need none: the projection uses the character's own name.
+  playerName: z.string().trim().min(1).max(100).nullable().default(null),
   imageUrl: z.string().min(1).max(2048).nullable(),
   source: TokenSource,
   side: TokenSide,
