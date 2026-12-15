@@ -3,15 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n gateway,example -c magenta,yellow \"npm run dev:gateway\" \"npm run dev:example\"",
+    "dev": "concurrently -n gateway,auth -c magenta,yellow \"npm run dev:gateway\" \"npm run dev:auth\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
-    "dev:example": "tsx watch src/services/example/index.ts",
+    "dev:auth": "tsx watch src/services/auth/index.ts",
     "db:migrate": "tsx src/db/migrate.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
+    "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "http-proxy-middleware": "^4.2.2",
     "jose": "^6.3.1",
     "juanderer-shared": "*",
