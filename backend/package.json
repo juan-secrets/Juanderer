@@ -6,6 +6,7 @@
     "dev": "concurrently -n gateway,example -c magenta,yellow \"npm run dev:gateway\" \"npm run dev:example\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
     "dev:example": "tsx watch src/services/example/index.ts",
+    "db:migrate": "tsx src/db/migrate.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -13,6 +14,7 @@
     "http-proxy-middleware": "^4.2.2",
     "jose": "^6.3.1",
     "juanderer-shared": "*",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
