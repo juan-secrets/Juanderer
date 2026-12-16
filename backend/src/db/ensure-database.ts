@@ -45,14 +45,19 @@ async function askAdminPassword(): Promise<string> {
   return askHidden('Password of the "postgres" user (chosen when installing PostgreSQL): ');
 }
 
-async function canConnect(): Promise<boolean> {
+// Why the app could not log in: `ok`, the password of its user was refused, or its database
+// does not exist yet
+type Connection = 'ok' | 'wrong-password' | 'no-database';
+
+async function tryConnect(): Promise<Connection> {
   const client = new pg.Client({ connectionString: databaseUrl });
   try {
     await client.connect();
-    return true;
+    return 'ok';
   } catch (err) {
     const code = errorCode(err);
-    if (code === AUTH_FAILED || code === UNKNOWN_DATABASE) return false;
+    if (code === AUTH_FAILED) return 'wrong-password';
+    if (code === UNKNOWN_DATABASE) return 'no-database';
     if (code === 'ECONNREFUSED') {
       throw new Error('cannot reach PostgreSQL on localhost:5432: is it installed and running?', {
         cause: err,
@@ -64,10 +69,12 @@ async function canConnect(): Promise<boolean> {
   }
 }
 
-// Creates the juanderer user and database, logged in as the `postgres` superuser
-async function createDefaultDatabase(): Promise<void> {
+// Creates the juanderer user and database, logged in as the `postgres` superuser.
+// `connection` says why the app could not log in, so an existing user is changed only when
+// its password was the problem.
+async function createDefaultDatabase(connection: Connection): Promise<void> {
   const { user, password, database } = defaultDatabase;
-  console.log(`First run: creating the "${database}" database. This is asked only once.`);
+  console.log(`Setting up the "${database}" database. This is asked only once.`);
   const adminPassword = process.env.POSTGRES_PASSWORD ?? (await askAdminPassword());
   if (!adminPassword) throw new Error('no password given for the "postgres" user');
 
@@ -80,23 +87,39 @@ async function createDefaultDatabase(): Promise<void> {
   });
   await admin.connect();
   try {
-    const role = await admin.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [user]);
-    // Also resets the password, in case the user existed with another one
-    const verb = role.rowCount === 0 ? 'CREATE' : 'ALTER';
-    await admin.query(`${verb} ROLE ${user} LOGIN PASSWORD '${password}'`);
+    // CREATE ROLE and CREATE DATABASE take no bind parameters: names and password are quoted
+    // instead, so this stays safe even if they ever come from user input
+    const role = pg.escapeIdentifier(user);
+    const login = `LOGIN PASSWORD ${pg.escapeLiteral(password)}`;
+    const exists = await admin.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [user]);
+    if (exists.rowCount === 0) {
+      await admin.query(`CREATE ROLE ${role} ${login}`);
+      console.log(`created user "${user}"`);
+    } else if (connection === 'wrong-password') {
+      // A "juanderer" user already exists with another password: this project's local user,
+      // made by an earlier setup. Say so before changing it, never silently.
+      console.warn(
+        `The "${user}" user already exists with another password: resetting it to the default ` +
+          'one from backend/src/config.ts. If another project uses this user, set DATABASE_URL instead.',
+      );
+      await admin.query(`ALTER ROLE ${role} ${login}`);
+    }
 
     const db = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [database]);
-    if (db.rowCount === 0) await admin.query(`CREATE DATABASE ${database} OWNER ${user}`);
+    if (db.rowCount === 0) {
+      await admin.query(`CREATE DATABASE ${pg.escapeIdentifier(database)} OWNER ${role}`);
+      console.log(`created database "${database}"`);
+    }
   } finally {
     await admin.end();
   }
-  console.log(`created user "${user}" and database "${database}"`);
 }
 
 export async function ensureDatabase(): Promise<void> {
-  if (await canConnect()) return;
+  const connection = await tryConnect();
+  if (connection === 'ok') return;
   if (process.env.DATABASE_URL) {
     throw new Error('cannot log in with DATABASE_URL from backend/.env: check it or delete it');
   }
-  await createDefaultDatabase();
+  await createDefaultDatabase(connection);
 }
