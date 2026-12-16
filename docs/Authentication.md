@@ -40,6 +40,8 @@ Each sign-in starts a _family_ of refresh tokens (one per device). Presenting a 
 
 `createServiceApp()` (`backend/src/lib/service-app.ts`) sets `req.userId` only when the request carries the right internal token, which only the gateway and the other services know. A route that needs a user calls `requireUserId(req)`, which answers 401 otherwise.
 
+The services listen on `127.0.0.1` only, in development too: the development internal token is public, so nobody else on the network may reach them. Docker Compose publishes the site on `127.0.0.1:8080` for the same reason, since its secrets are written in `docker-compose.yml`.
+
 ## Options considered
 
 | Option                                        | Verdict                                                                                                                                |
