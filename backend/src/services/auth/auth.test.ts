@@ -171,6 +171,17 @@ describe('POST /login', () => {
     expect(res.status).toBe(200);
   });
 
+  it('does not use the email limit for a body without a text email', async () => {
+    for (const email of [{}, ['a'], 42, null]) {
+      for (let i = 0; i < 11; i++) {
+        const res = await request(gateway)
+          .post('/api/auth/login')
+          .send({ email, password: 'whatever' });
+        expect(res.status).toBe(400);
+      }
+    }
+  });
+
   it('does not count successful sign-ins as attempts', async () => {
     const { account } = await registered();
     for (let i = 0; i < 12; i++) {

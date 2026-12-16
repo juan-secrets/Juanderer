@@ -114,10 +114,10 @@ export function authRoutes({ pool, jwtSecret, secureCookies }: AuthRoutesOptions
     // Behind a proxy (nginx, Render) requests carry X-Forwarded-For. The library warns about it
     // because it would count per IP; this limiter counts per email, so the IP does not matter.
     validate: { xForwardedForHeader: false },
-    keyGenerator: (req) =>
-      String(req.body?.email ?? '')
-        .trim()
-        .toLowerCase(),
+    // A body without a text email gets a 400 before any password check. Counting those would
+    // put them all in one bucket, which anyone could fill to block the others.
+    skip: (req) => typeof req.body?.email !== 'string',
+    keyGenerator: (req) => (req.body.email as string).trim().toLowerCase(),
     handler: (_req, _res, next) => {
       const message = `Too many failed attempts for this email. Wait ${LOGIN_WINDOW_MINUTES} minutes, then try again.`;
       next(new HttpError(429, 'too_many_attempts', message));
