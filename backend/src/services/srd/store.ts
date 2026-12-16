@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type pg from 'pg';
-import type { SrdEntry } from './categories';
-import type { Scope } from './scope';
+import type { Scope, SrdEntry } from 'juanderer-shared';
 
 const schemaFile = path.join(import.meta.dirname, 'schema.sql');
 

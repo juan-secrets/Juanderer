@@ -1,26 +1,8 @@
 // Species page: its traits written out, then the lineages to choose from
 import LinkedText from '../LinkedText';
 import { useCategory } from '../data';
-import type { Entry } from '../types';
+import type { Species, Subspecies, Trait } from '../types';
 import { Fact } from './MonsterView';
-
-interface Rule {
-  title: string;
-  text: string;
-}
-interface Trait extends Entry {
-  rules: Rule[];
-}
-interface Subspecies extends Entry {
-  species: string;
-  traits: { index: string; level: number }[];
-}
-export interface Species extends Entry {
-  sizes: string[];
-  speed: number;
-  creatureType: string;
-  traits: string[];
-}
 
 export default function SpeciesView({ species }: { species: Species }) {
   const traits = useCategory<Trait>('traits').data ?? [];

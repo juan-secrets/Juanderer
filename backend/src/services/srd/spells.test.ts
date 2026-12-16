@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Spell } from 'juanderer-shared';
 import { readDataFile } from './importer';
 import { scope } from './scope';
-import { parseSpells, type Spell } from './spells';
+import { parseSpells } from './spells';
 
 const raw = readDataFile('spells.json');
 const overrides = readDataFile('spell-actions.json');
@@ -106,6 +107,6 @@ describe('SRD spells (levels 1 to 5)', () => {
     );
     expect(() =>
       parseSpells(raw, { fireball: { areas: [{ shape: 'star', size: 5 }] } }, scope),
-    ).toThrow('fireball: invalid action (area)');
+    ).toThrow('fireball: invalid action (areas.0.shape)');
   });
 });

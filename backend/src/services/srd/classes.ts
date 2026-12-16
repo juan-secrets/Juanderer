@@ -1,68 +1,18 @@
 // Classes, subclasses, class level tables and class features, from the 5e-bits format.
 // Feature effects and player choices come from data/class-feature-effects.json (ours).
 // Pure functions only.
-import {
-  abilityScoreIndexes,
-  toPackage,
-  type AbilityScore,
-  type EquipmentPackage,
-  type RawEquipmentOption,
-} from './backgrounds';
-import { validateEffects, type Effect } from './effects';
-import type { Scope } from './scope';
-import { cleanText, parseRules, type Rule } from './text';
-
-export interface ClassEntry {
-  index: string;
-  name: string;
-  hitDie: number; // 12 for d12
-  // `all`: every listed ability matters (Monk: Dexterity and Wisdom); `one`: either (Fighter)
-  primaryAbilities: { abilities: AbilityScore[]; need: 'all' | 'one' };
-  savingThrows: AbilityScore[];
-  proficiencies: string[]; // proficiency indexes, saving throws excluded
-  proficiencyChoices: { choose: number; description: string; from: string[] }[];
-  startingEquipment: { description: string; packages: EquipmentPackage[] };
-  multiclass: {
-    prerequisites: { ability: AbilityScore; min: number }[];
-    need: 'all' | 'one';
-    proficiencies: string[];
-    proficiencyChoices: { choose: number; description: string; from: string[] }[];
-  };
-  // full: Wizard, Cleric...; half: Paladin, Ranger; pact: Warlock (Pact Magic)
-  spellcasting?: { ability: AbilityScore; kind: 'full' | 'half' | 'pact'; fromLevel: number };
-  subclasses: string[];
-}
-
-export interface Subclass {
-  index: string;
-  name: string;
-  class: string;
-  summary: string;
-  description: string;
-}
-
-export interface ClassLevel {
-  index: string; // "wizard-3", or "champion-3" for subclass levels
-  name: string; // "Wizard 3"
-  class: string;
-  subclass?: string;
-  level: number;
-  proficiencyBonus?: number; // absent on subclass levels
-  features: string[];
-  spellcasting?: { cantrips: number; prepared: number; slots: number[] }; // slots[0]: level 1 slots
-  // Class columns: { rageCount: 3, sneakAttack: "2d6", martialArtsDie: "1d6", ... }
-  columns: Record<string, number | string>;
-}
-
-export interface ClassFeature {
-  index: string;
-  name: string;
-  class: string;
-  subclass?: string;
-  level: number;
-  rules: Rule[];
-  effects: Effect[];
-}
+import type {
+  AbilityScore,
+  ClassEntry,
+  ClassFeature,
+  ClassLevel,
+  Effect,
+  Scope,
+  Subclass,
+} from 'juanderer-shared';
+import { abilityScoreIndexes, toPackage, type RawEquipmentOption } from './backgrounds';
+import { validateEffects } from './effects';
+import { cleanText, parseRules } from './text';
 
 interface RawRef {
   index: string;
@@ -302,14 +252,19 @@ export function parseClassLevels(raw: unknown, _extra: unknown, scope: Scope): C
 type EffectsFile = Record<string, { effects: unknown }>;
 
 // Spells prepared from a level above the scope point to spells that are not imported
+function preparedInScope<E extends Effect>(effects: E[], scope: Scope): E[] {
+  return effects.filter((e) => e.type !== 'always-prepared' || e.level <= scope.maxCharacterLevel);
+}
+
 function inScope(effects: Effect[], scope: Scope): Effect[] {
-  return effects
-    .filter((e) => e.type !== 'always-prepared' || e.level <= scope.maxCharacterLevel)
-    .map((e) =>
-      e.type === 'option-choice'
-        ? { ...e, options: e.options.map((o) => ({ ...o, effects: inScope(o.effects, scope) })) }
-        : e,
-    );
+  return preparedInScope(effects, scope).map((e) =>
+    e.type === 'option-choice'
+      ? {
+          ...e,
+          options: e.options.map((o) => ({ ...o, effects: preparedInScope(o.effects, scope) })),
+        }
+      : e,
+  );
 }
 
 export function parseClassFeatures(

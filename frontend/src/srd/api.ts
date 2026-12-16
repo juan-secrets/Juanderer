@@ -1,24 +1,10 @@
 // Calls to the srd service, through the gateway (/api/srd/...)
+import type { SrdCategory, SrdVersion } from 'juanderer-shared';
 
-export interface SrdVersion {
-  srdVersion: string;
-  source: string;
-  sourceCommit: string;
-  counts: Record<string, number>;
-  scope: {
-    maxCharacterLevel: number;
-    maxMagicItemRarity?: string;
-    maxChallengeRating?: number;
-  } | null;
-  importedAt: string;
-}
+// Response shapes come from juanderer-shared, the same contracts the srd service follows
+export type { SrdCategory, SrdVersion } from 'juanderer-shared';
 
-export interface SrdCategory {
-  name: string;
-  label: string;
-  count: number;
-}
-
+// Any entry, for pages that show every category as raw data
 export interface SrdEntry {
   index: string;
   name: string;

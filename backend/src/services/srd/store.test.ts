@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Background } from './backgrounds';
+import type { Background } from 'juanderer-shared';
 import { importSrd } from './importer';
 import { scope } from './scope';
 import { countEntries, getEntry, latestImport, listEntries } from './store';

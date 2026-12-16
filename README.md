@@ -18,6 +18,10 @@ juanderer/
 │       ├── App.tsx           # home page and hash routes
 │       ├── glossary/         # SRD glossary for players: #/glossary/<category>/<entry>
 │       └── srd/              # raw view of the imported SRD: #/srd
+├── shared/                   # Zod schemas and types used by both sides (juanderer-shared)
+│   └── src/
+│       ├── maps/, table/     # maps and table contracts
+│       └── srd/              # SRD entries, effect and action formats, srd API responses
 └── backend/
     ├── .env.example          # template for backend/.env (database credentials)
     └── src/

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Monster } from 'juanderer-shared';
 import { readDataFile } from './importer';
-import { parseMonsters, spellsCastByMonsters, type Monster } from './monsters';
+import { parseMonsters, spellsCastByMonsters } from './monsters';
 import { scope } from './scope';
 
 const raw = readDataFile('monsters.json');
@@ -78,6 +79,14 @@ describe('SRD monsters (up to CR 8)', () => {
         [{ action: 'Hurl Flame', count: 2 }],
       ],
     });
+  });
+
+  it('reads attacks counted per head, and saves whose DC changes', () => {
+    expect(monster.hydra.actions[0].multiattack).toEqual({
+      attacks: [{ action: 'Bite', count: 'heads' }],
+    });
+    // Undead Fortitude: DC 5 plus the damage taken
+    expect(monster.zombie.traits[0].save).toEqual({ ability: 'con', onSuccess: 'none' });
   });
 
   it('reads swarms, flying and senses with notes', () => {

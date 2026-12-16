@@ -1,24 +1,18 @@
 // What part of the SRD Juanderer imports. Change a value and re-run `npm run srd:import`.
 // Levels 6 to 20 are a bonus in the subject: raise maxCharacterLevel to support them.
-export const scope = {
+// The Scope type and the list of rarities come from juanderer-shared.
+import { Rarity, type Scope } from 'juanderer-shared';
+
+export const scope: Scope = {
   maxCharacterLevel: 5,
   // Common, Uncommon and Rare items fit characters up to level 5
-  maxMagicItemRarity: 'rare' as Rarity,
+  maxMagicItemRarity: 'rare',
   // Up to CR 8: room for boss fights against a level 5 party
   maxChallengeRating: 8,
 };
 
-export type Scope = typeof scope;
-
-export const rarities = [
-  'common',
-  'uncommon',
-  'rare',
-  'very-rare',
-  'legendary',
-  'artifact',
-] as const;
-export type Rarity = (typeof rarities)[number];
+// From the most common to the rarest
+export const rarities = Rarity.options;
 
 export function rarityInScope(rarity: Rarity, s: Scope): boolean {
   return rarities.indexOf(rarity) <= rarities.indexOf(s.maxMagicItemRarity);

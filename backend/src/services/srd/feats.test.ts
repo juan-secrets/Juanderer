@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseFeats, type Feat } from './feats';
+import type { Feat } from 'juanderer-shared';
+import { parseFeats } from './feats';
 import { readDataFile } from './importer';
 import { scope } from './scope';
 

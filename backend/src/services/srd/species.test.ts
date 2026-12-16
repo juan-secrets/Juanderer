@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Species, Trait } from 'juanderer-shared';
 import { readDataFile } from './importer';
-import { parseSpecies, parseSubspecies, parseTraits, type Species, type Trait } from './species';
+import { parseSpecies, parseSubspecies, parseTraits } from './species';
 
 const species = parseSpecies(readDataFile('species.json'));
 const subspecies = parseSubspecies(readDataFile('subspecies.json'));

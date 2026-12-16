@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  parseClasses,
-  parseClassFeatures,
-  parseClassLevels,
-  type ClassEntry,
-  type ClassFeature,
-  type ClassLevel,
-} from './classes';
+import type { ClassEntry, ClassFeature, ClassLevel } from 'juanderer-shared';
+import { parseClasses, parseClassFeatures, parseClassLevels } from './classes';
 import { readDataFile } from './importer';
 import { scope } from './scope';
 

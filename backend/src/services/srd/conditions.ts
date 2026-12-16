@@ -1,17 +1,8 @@
 // Conditions: the SRD text (5e-bits format) plus their mechanical effects, written by us in
 // data/condition-effects.json so the rules engine can apply them. Pure functions only.
-import { validateEffects, type Effect } from './effects';
-import { parseRules, type Rule } from './text';
-
-export interface Condition {
-  index: string;
-  name: string;
-  // SRD text, one paragraph per rule: { title: "Speed 0", text: "Your Speed is 0..." }
-  rules: Rule[];
-  effects: Effect[];
-  // Only for conditions that stack (Exhaustion)
-  levels?: { max: number; deathAt: number; longRestRemoves: number };
-}
+import type { Condition } from 'juanderer-shared';
+import { validateEffects } from './effects';
+import { parseRules } from './text';
 
 // --- Parsing ---
 

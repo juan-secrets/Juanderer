@@ -1,44 +1,19 @@
 // Spells, from the 5e-bits format. The source only gives damage dice as data, so the mechanics
 // (save, area, healing, conditions, scaling) are read from the SRD text with fixed patterns, then
 // corrected by data/spell-actions.json (ours). Pure functions only.
-import {
-  validateAction,
-  type Action,
-  type ActionDamage,
-  type Area,
-  type AreaShape,
-  type Scaling,
-} from './actions';
-import type { AbilityScore } from './backgrounds';
-import type { Scope } from './scope';
+import type {
+  AbilityScore,
+  Action,
+  ActionDamage,
+  Area,
+  AreaShape,
+  Scaling,
+  Scope,
+  Spell,
+} from 'juanderer-shared';
+import { validateAction } from './actions';
 import { cleanText } from './text';
 import { maxSpellLevel } from './scope';
-
-export interface Spell {
-  index: string;
-  name: string;
-  level: number; // 0 for cantrips
-  school: string;
-  classes: string[];
-  castingTime: {
-    unit: 'action' | 'bonus-action' | 'reaction' | 'minute' | 'hour';
-    amount: number;
-    trigger?: string; // reactions: "which you take when you are hit by an attack roll..."
-    text: string;
-  };
-  ritual: boolean;
-  concentration: boolean;
-  range: { kind: 'self' | 'touch' | 'distance' | 'sight' | 'unlimited' | 'special'; feet?: number };
-  components: { verbal: boolean; somatic: boolean; material?: string };
-  duration: string; // "Instantaneous", "1 minute", "Until dispelled"...
-  description: string[]; // paragraphs
-  higherLevels?: string; // "Using a Higher-Level Spell Slot" text
-  cantripUpgrade?: string;
-  // Mechanics the rules engine can resolve; absent for spells only described in text
-  action?: Action;
-  // Above the spell level characters reach in the scope: imported because a monster casts it
-  monsterOnly?: boolean;
-}
 
 interface RawSpell {
   index: string;

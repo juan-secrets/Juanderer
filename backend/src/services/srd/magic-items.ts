@@ -3,39 +3,19 @@
 // their types differ (Ioun Stone), so their text is left to the GM. items that come in several forms with
 // different rarities (Potions of Healing) are described in data/magic-item-effects.json (ours).
 // Pure functions only.
-import { validateAction, type Action } from './actions';
-import type { AbilityScore } from './backgrounds';
-import { validateEffects, type Effect } from './effects';
-import { rarities, rarityInScope, type Rarity, type Scope } from './scope';
+import type {
+  AbilityScore,
+  Effect,
+  MagicItem,
+  MagicItemForm,
+  MagicItemKind,
+  Rarity,
+  Scope,
+} from 'juanderer-shared';
+import { validateAction } from './actions';
+import { validateEffects } from './effects';
+import { rarities, rarityInScope } from './scope';
 import { cleanText } from './text';
-
-export type MagicItemKind =
-  'armor' | 'potion' | 'ring' | 'rod' | 'scroll' | 'staff' | 'wand' | 'weapon' | 'wondrous-item';
-
-export interface MagicItemForm {
-  name: string;
-  rarity: Rarity;
-  effects?: Effect[];
-  action?: Action;
-}
-
-export interface MagicItem {
-  index: string;
-  name: string;
-  kind: MagicItemKind;
-  // Which mundane items it can be: "Any Simple or Martial", "Shield", "Plate Armor"
-  appliesTo?: string;
-  // `varies`: the item comes in forms of different rarities (see `forms`)
-  rarity: Rarity | 'varies';
-  attunement: boolean;
-  attunementBy?: string; // "Paladin", "Spellcaster"
-  // +1/+2/+3 items: the generic item lists its variants, each variant points back to it
-  variants?: string[];
-  variantOf?: string;
-  description: string[];
-  effects: Effect[];
-  forms?: MagicItemForm[];
-}
 
 interface RawItem {
   index: string;

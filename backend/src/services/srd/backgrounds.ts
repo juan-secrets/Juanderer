@@ -1,34 +1,11 @@
 // Turns the raw SRD 5.2 backgrounds (5e-bits/5e-database format) into Juanderer's own shape.
 // Pure functions only: no file or database access, so it is easy to test.
-
-export type AbilityScore = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
-
-// One thing in an equipment package
-export type EquipmentEntry =
-  | { kind: 'item'; index: string; name: string; count: number; note?: string }
-  // "any Holy Symbol", "one Gaming Set": the player picks one item of the category
-  | { kind: 'category'; index: string; name: string; count: number }
-  // One item from any of these categories (Monk: an Artisan's Tool or a Musical Instrument)
-  | { kind: 'any-category'; categories: { index: string; name: string }[]; count: number };
-
-export interface EquipmentPackage {
-  items: EquipmentEntry[];
-  gp: number;
-}
-
-export interface Background {
-  index: string;
-  name: string;
-  // The three abilities the player can raise (+2/+1 or +1/+1/+1)
-  abilityScores: AbilityScore[];
-  feat: { index: string; name: string; note?: string };
-  skillProficiencies: string[];
-  toolProficiencies: string[];
-  // Tool proficiency the player chooses, for example Soldier's gaming set
-  toolProficiencyChoices: { choose: number; description: string; options: string[] }[];
-  // "Choose A or B": the player takes exactly one package
-  equipment: { description: string; packages: EquipmentPackage[] };
-}
+import {
+  AbilityScore as AbilityScoreSchema,
+  type AbilityScore,
+  type Background,
+  type EquipmentPackage,
+} from 'juanderer-shared';
 
 // --- Raw format, only the fields we read ---
 
@@ -76,7 +53,7 @@ const featNoteFixes: Record<string, string> = {
   sage: 'Wizard', // "Magic Initiate (Wizard)", the source only has the note on Acolyte
 };
 
-export const abilityScoreIndexes: AbilityScore[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+export const abilityScoreIndexes: readonly AbilityScore[] = AbilityScoreSchema.options;
 
 function toAbilityScore(ref: RawRef): AbilityScore {
   const value = ref.index as AbilityScore;

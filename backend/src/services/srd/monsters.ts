@@ -1,94 +1,10 @@
 // Monsters, from the 5e-bits format: stat blocks and their actions. Attack bonuses, damage, save
 // DCs and uses are data in the source; areas and conditions are read from the action text.
 // Pure functions only.
-import type { Area } from './actions';
-import { abilityScoreIndexes, type AbilityScore } from './backgrounds';
-import type { Scope } from './scope';
+import type { AbilityScore, Monster, MonsterAction, MonsterSize, Scope } from 'juanderer-shared';
+import { abilityScoreIndexes } from './backgrounds';
 import { findArea, findConditions } from './spells';
 import { cleanText } from './text';
-
-export type MonsterSize = 'Tiny' | 'Small' | 'Medium' | 'Large' | 'Huge' | 'Gargantuan';
-
-export interface AttackCount {
-  action: string;
-  count: number;
-}
-
-export interface MonsterAction {
-  name: string;
-  text: string;
-  attack?: {
-    kind: 'melee' | 'ranged' | 'melee-or-ranged';
-    bonus: number;
-    reach?: number; // feet
-    range?: { normal: number; long?: number };
-  };
-  save?: { ability: AbilityScore; dc: number; onSuccess: 'half' | 'none' };
-  escapeDc?: number; // grapples: DC to escape
-  damage?: { dice: string; type: string }[];
-  areas?: Area[];
-  conditions?: string[];
-  // Recharge 5–6: { recharge: 5 }; 2/Day: { perDay: 2 }; after a Short or Long Rest
-  uses?: { recharge: number } | { perDay: number } | { rest: 'short-or-long' };
-  // Multiattack: one fixed routine, a total to split freely between actions ("three attacks,
-  // using Shortsword or Light Crossbow in any combination"), or one routine among several
-  multiattack?:
-    { attacks: AttackCount[] } | { choose: number; from: string[] } | { routines: AttackCount[][] };
-  spellcasting?: {
-    ability: AbilityScore;
-    dc?: number;
-    attackBonus?: number;
-    // `usage` absent: as often as the action itself allows
-    spells: { spell: string; usage?: 'at-will' | { perDay: number }; note?: string }[];
-  };
-}
-
-export interface Monster {
-  index: string;
-  name: string;
-  sizes: MonsterSize[]; // more than one: the GM picks
-  creatureType: string; // "beast", "fiend"...
-  swarmOf?: MonsterSize; // swarms: size of the creatures in it
-  alignment: string;
-  armorClass: number;
-  armor?: string[]; // equipment indexes
-  hitPoints: number;
-  hitDice: string; // "6d8+6"
-  speed: {
-    walk: number;
-    fly?: number;
-    swim?: number;
-    climb?: number;
-    burrow?: number;
-    hover?: boolean;
-  };
-  abilities: Record<AbilityScore, number>;
-  savingThrows: Partial<Record<AbilityScore, number>>; // only the proficient ones
-  skills: Record<string, number>;
-  damageResistances: string[];
-  damageVulnerabilities: string[];
-  damageImmunities: string[];
-  conditionImmunities: string[];
-  senses: {
-    passivePerception: number;
-    darkvision?: number;
-    blindsight?: number;
-    tremorsense?: number;
-    truesight?: number;
-    notes?: string[]; // "unimpeded by magical darkness"
-  };
-  languages: string;
-  challengeRating: number; // 0.125 for CR 1/8
-  xp: number;
-  proficiencyBonus: number;
-  gear?: string;
-  traits: MonsterAction[];
-  actions: MonsterAction[];
-  bonusActions: MonsterAction[];
-  reactions: MonsterAction[];
-  legendaryActions: MonsterAction[];
-  forms?: string[]; // other stat blocks of the same creature (Werebear)
-}
 
 interface RawRef {
   index: string;
@@ -106,7 +22,8 @@ interface RawAction {
   damage?: { damage_dice: string; damage_type: RawRef }[];
   usage?: { type: string; times?: number; min_value?: number };
   multiattack_type?: 'actions' | 'action_options';
-  actions?: { action_name: string; count: number }[];
+  // A number, or "Number of Heads" (Hydra)
+  actions?: { action_name: string; count: number | string }[];
   action_options?: { choose: number; from: { options: RawMultiattackOption[] } };
   spellcasting?: {
     ability: RawRef;
@@ -152,6 +69,13 @@ interface RawMonster {
 }
 
 const sizes: MonsterSize[] = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+
+// How many times an attack is made: a number, or one per head (Hydra)
+function attackCount(count: number | string, where: string): number | 'heads' {
+  if (typeof count === 'number') return count;
+  if (count === 'Number of Heads') return 'heads';
+  throw new Error(`${where}: unknown attack count "${count}"`);
+}
 
 function toSize(text: string, where: string): MonsterSize {
   const size = (text.charAt(0).toUpperCase() + text.slice(1).toLowerCase()) as MonsterSize;
@@ -227,7 +151,10 @@ export function parseAction(raw: RawAction, where: string): MonsterAction {
 
   if (raw.multiattack_type === 'actions') {
     action.multiattack = {
-      attacks: raw.actions!.map((a) => ({ action: a.action_name, count: a.count })),
+      attacks: raw.actions!.map((a) => ({
+        action: a.action_name,
+        count: attackCount(a.count, `${where} ${raw.name}`),
+      })),
     };
   } else if (raw.multiattack_type === 'action_options') {
     const { choose, from } = raw.action_options!;

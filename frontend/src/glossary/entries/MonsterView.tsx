@@ -131,7 +131,8 @@ function ActionList({ title, actions }: { title: string; actions: MonsterAction[
             )}
             {a.save && (
               <span className="tag">
-                {abilityNames[a.save.ability]} save DC {a.save.dc}
+                {abilityNames[a.save.ability]} save
+                {a.save.dc !== undefined && ` DC ${a.save.dc}`}
               </span>
             )}
             {a.damage?.map((d, i) => (

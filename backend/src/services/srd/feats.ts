@@ -1,30 +1,9 @@
 // Feats: the SRD text (5e-bits format) plus their mechanical effects and player choices, written
 // by us in data/feat-effects.json. Pure functions only.
-import { abilityScoreIndexes, type AbilityScore } from './backgrounds';
-import { validateEffects, type Effect } from './effects';
-import type { Scope } from './scope';
-import { parseRules, type Rule } from './text';
-
-export type FeatCategory = 'origin' | 'general' | 'fighting-style' | 'epic-boon';
-
-export interface Feat {
-  index: string;
-  name: string;
-  // origin: from a background at level 1; general: from level 4; fighting-style: from a class
-  // feature; epic-boon: level 19
-  category: FeatCategory;
-  prerequisites: {
-    minLevel?: number;
-    // At least one of these scores must be reached ("Strength or Dexterity 13+")
-    abilityScores?: { ability: AbilityScore; min: number }[];
-    // A class feature the character must have ("Fighting Style")
-    feature?: string;
-  };
-  repeatable: boolean;
-  repeatableRule?: string; // "...you must choose a different spell list each time."
-  rules: Rule[];
-  effects: Effect[];
-}
+import type { AbilityScore, Feat, FeatCategory, Scope } from 'juanderer-shared';
+import { abilityScoreIndexes } from './backgrounds';
+import { validateEffects } from './effects';
+import { parseRules } from './text';
 
 interface RawFeat {
   index: string;

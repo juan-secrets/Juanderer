@@ -1,78 +1,17 @@
 // Equipment: items, their categories, weapon properties and masteries, and proficiencies.
 // From the 5e-bits format. Pure functions only.
-import { abilityScoreIndexes, type AbilityScore } from './backgrounds';
-
-export type CoinUnit = 'cp' | 'sp' | 'gp';
-
-export interface EquipmentCategory {
-  index: string;
-  name: string;
-  items: string[];
-}
-
-export interface Proficiency {
-  index: string;
-  name: string;
-  type: 'armor' | 'weapon' | 'tool' | 'skill' | 'saving-throw';
-  // What the proficiency covers: an item, a whole category, a skill or a saving throw
-  grants: {
-    category: 'equipment' | 'equipment-categories' | 'skills' | 'ability-scores';
-    index: string;
-  };
-}
-
-export interface Damage {
-  dice: string; // "1d8", or a flat number like "1" (Blowgun)
-  type: string; // damage type index
-}
-
-export interface Weapon {
-  category: 'simple' | 'martial';
-  kind: 'melee' | 'ranged';
-  damage: Damage;
-  versatileDamage?: Damage; // held in two hands
-  range?: { normal: number; long?: number }; // ranged weapons, in feet
-  throwRange?: { normal: number; long: number }; // Thrown property
-  properties: string[];
-  mastery: string;
-  ammunition?: string; // equipment index ("arrows")
-  note?: string; // "Two-handed unless mounted"
-}
-
-export interface Armor {
-  category: 'light' | 'medium' | 'heavy' | 'shield';
-  // Armor Class: base, plus the Dexterity modifier when addDex (capped by maxDex). A shield adds
-  // its base to the AC instead
-  baseAc: number;
-  addDex: boolean;
-  maxDex?: number;
-  strengthMinimum?: number;
-  stealthDisadvantage: boolean;
-  donTime?: string;
-  doffTime?: string;
-}
-
-export interface Tool {
-  ability: AbilityScore;
-  uses: { action: string; dc: number }[];
-  crafts: string[]; // equipment indexes
-}
-
-export interface Equipment {
-  index: string;
-  name: string;
-  categories: string[];
-  cost: { amount: number; unit: CoinUnit };
-  costInCp: number; // to compare and add prices
-  weight?: number; // pounds
-  description?: string;
-  weapon?: Weapon;
-  armor?: Armor;
-  tool?: Tool;
-  contents?: { item: string; quantity: number }[]; // equipment packs
-  bundleSize?: number; // sold by 20 (arrows)
-  storage?: string; // equipment index ("quiver")
-}
+import type {
+  AbilityScore,
+  Armor,
+  CoinUnit,
+  Damage,
+  Equipment,
+  EquipmentCategory,
+  Proficiency,
+  Tool,
+  Weapon,
+} from 'juanderer-shared';
+import { abilityScoreIndexes } from './backgrounds';
 
 interface RawRef {
   index: string;

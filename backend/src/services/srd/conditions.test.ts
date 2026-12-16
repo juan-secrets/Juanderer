@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseConditions, type Condition } from './conditions';
+import type { Condition } from 'juanderer-shared';
+import { parseConditions } from './conditions';
 import { readDataFile } from './importer';
 
 const raw = readDataFile('conditions.json');

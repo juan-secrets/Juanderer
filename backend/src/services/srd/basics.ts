@@ -1,43 +1,14 @@
 // Parsers for the small SRD 5.2 reference lists, from the 5e-bits/5e-database format.
 // Pure functions only: no file or database access.
-import { abilityScoreIndexes, type AbilityScore } from './backgrounds';
-
-export interface AbilityScoreEntry {
-  index: AbilityScore;
-  name: string; // "Strength"
-  abbreviation: string; // "STR"
-  description: string;
-  skills: string[]; // skill indexes using this ability
-}
-
-export interface Skill {
-  index: string;
-  name: string;
-  ability: AbilityScore;
-  description: string;
-}
-
-// Damage types and magic schools share this shape
-export interface DescribedEntry {
-  index: string;
-  name: string;
-  description: string;
-}
-
-export interface Language {
-  index: string;
-  name: string;
-  // Standard languages can be picked at character creation; rare ones need a feature
-  rare: boolean;
-  note?: string;
-}
-
-export interface Alignment {
-  index: string;
-  name: string;
-  abbreviation: string;
-  description: string;
-}
+import type {
+  AbilityScore,
+  AbilityScoreEntry,
+  Alignment,
+  DescribedEntry,
+  Language,
+  Skill,
+} from 'juanderer-shared';
+import { abilityScoreIndexes } from './backgrounds';
 
 interface RawRef {
   index: string;

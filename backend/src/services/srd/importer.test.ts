@@ -1,17 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import type { Background, EquipmentPackage } from './backgrounds';
-import type { AbilityScoreEntry, Skill } from './basics';
+import type {
+  AbilityScoreEntry,
+  Action,
+  Background,
+  ClassEntry,
+  ClassFeature,
+  ClassLevel,
+  Effect,
+  Equipment,
+  EquipmentCategory,
+  EquipmentPackage,
+  Feat,
+  MagicItem,
+  Monster,
+  MonsterAction,
+  Proficiency,
+  Skill,
+  Species,
+  Spell,
+  Subclass,
+  Subspecies,
+} from 'juanderer-shared';
 import { categories } from './categories';
-import type { Action } from './actions';
-import type { Effect } from './effects';
-import type { Equipment, EquipmentCategory, Proficiency } from './equipment';
-import type { Feat } from './feats';
-import type { Species, Subspecies } from './species';
-import type { Spell } from './spells';
-import type { MagicItem } from './magic-items';
-import type { Monster, MonsterAction } from './monsters';
-import type { ClassEntry, ClassFeature, ClassLevel, Subclass } from './classes';
-import { parseAll } from './importer';
+import { checkEntries, parseAll } from './importer';
 
 const all = parseAll();
 const parsed = Object.fromEntries(all.map((c) => [c.name, c.entries]));
@@ -331,5 +342,18 @@ describe('every SRD data file', () => {
     );
     for (const s of spells.filter((x) => x.monsterOnly)) expect(monsterSpells).toContain(s.index);
     expect(spells.filter((x) => x.monsterOnly)).toHaveLength(14);
+  });
+});
+
+describe('shared schemas', () => {
+  it('checks every entry against the shape the API promises', () => {
+    const goblin = parsed.monsters.find((m) => m.index === 'goblin-warrior')!;
+    expect(() => checkEntries('monsters', [goblin])).not.toThrow();
+    expect(() => checkEntries('monsters', [{ ...goblin, hitPoints: '7' } as never])).toThrow(
+      'monsters: "goblin-warrior" does not match its shared schema (hitPoints)',
+    );
+    expect(() =>
+      checkEntries('skills', [{ index: 'luck', name: 'Luck', extra: 1 } as never]),
+    ).toThrow(/"luck" does not match its shared schema/);
   });
 });

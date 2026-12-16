@@ -1,42 +1,10 @@
 // Species, subspecies (lineages, ancestries, legacies) and their traits, from the 5e-bits format.
 // Trait effects come from data/trait-effects.json (ours); lineage spells come from the source.
 // Pure functions only.
-import { validateAction, type Action } from './actions';
-import { validateEffects, type Effect } from './effects';
-import { parseRules, type Rule } from './text';
-
-export type Size = 'Small' | 'Medium';
-
-export interface Species {
-  index: string;
-  name: string;
-  creatureType: string; // "Humanoid"
-  // More than one: the player chooses (Human, Tiefling)
-  sizes: Size[];
-  speed: number;
-  traits: string[];
-  subspecies: string[];
-}
-
-export interface Subspecies {
-  index: string;
-  name: string;
-  species: string;
-  // Dragonborn ancestors: damage type of the Breath Weapon and resistance
-  damageType?: string;
-  // `level`: character level at which the trait is gained (lineage spells at 3 and 5)
-  traits: { index: string; level: number }[];
-}
-
-export interface Trait {
-  index: string;
-  name: string;
-  rules: Rule[];
-  // Passive mechanics; empty for traits only described in text
-  effects: Effect[];
-  // Something the character does that needs rolls (Breath Weapon)
-  action?: Action;
-}
+import type { Effect, Size, Species, Subspecies, Trait } from 'juanderer-shared';
+import { validateAction } from './actions';
+import { validateEffects } from './effects';
+import { parseRules } from './text';
 
 interface RawRef {
   index: string;

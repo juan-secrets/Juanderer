@@ -1,5 +1,6 @@
 // Every SRD category the import knows, in import order.
 // To add one: add its source file to data/manifest.json, write its parser, and add it here.
+import type { Scope, SrdCategoryName, SrdEntry } from 'juanderer-shared';
 import { parseBackgrounds } from './backgrounds';
 import {
   parseAbilityScores,
@@ -15,18 +16,12 @@ import { parseMagicItems } from './magic-items';
 import { parseMonsters, spellsCastByMonsters } from './monsters';
 import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { parseFeats } from './feats';
-import type { Scope } from './scope';
 import { parseSpecies, parseSubspecies, parseTraits } from './species';
 import { parseSpells } from './spells';
 
-// Every parsed entry has at least these two fields
-export interface SrdEntry {
-  index: string;
-  name: string;
-}
-
 export interface Category {
-  name: string; // used in the database and the API: /api/srd/<name>
+  // Used in the database and the API (/api/srd/<name>); its entry schema is in juanderer-shared
+  name: SrdCategoryName;
   label: string; // shown in the interface
   file: string; // a source file of data/manifest.json
   // Our own file completing the source one (for example condition effects), also in data/

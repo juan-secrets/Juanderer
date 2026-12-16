@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { MagicItem } from 'juanderer-shared';
 import { readDataFile } from './importer';
-import { parseMagicItems, type MagicItem } from './magic-items';
+import { parseMagicItems } from './magic-items';
 import { scope } from './scope';
 
 const raw = readDataFile('magic-items.json');

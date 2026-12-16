@@ -1,20 +1,23 @@
-// Shapes of the SRD entries served by /api/srd, taken from the backend parsers.
-// Type-only imports: nothing from the backend ends up in the browser bundle.
-// To move to the planned `shared` workspace once it exists.
-export type { Action } from '../../../backend/src/services/srd/actions';
-export type { AbilityScore } from '../../../backend/src/services/srd/backgrounds';
+// Shapes of the SRD entries served by /api/srd: the contracts of juanderer-shared.
+// Type-only imports: no schema code ends up in the browser bundle.
 export type {
+  AbilityScore,
+  Action,
   ClassEntry,
   ClassFeature,
   ClassLevel,
+  Equipment,
+  MagicItem,
+  Monster,
+  MonsterAction,
+  Species,
+  Spell,
   Subclass,
-} from '../../../backend/src/services/srd/classes';
-export type { Equipment } from '../../../backend/src/services/srd/equipment';
-export type { MagicItem } from '../../../backend/src/services/srd/magic-items';
-export type { Monster, MonsterAction } from '../../../backend/src/services/srd/monsters';
-export type { Spell } from '../../../backend/src/services/srd/spells';
+  Subspecies,
+  Trait,
+} from 'juanderer-shared';
 
-// Fields every entry has
+// Fields every entry has, for pages that show any category
 export interface Entry {
   index: string;
   name: string;

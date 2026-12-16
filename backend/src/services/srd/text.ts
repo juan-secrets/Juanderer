@@ -1,9 +1,5 @@
 // Splits SRD descriptions into titled rules.
-
-export interface Rule {
-  title: string;
-  text: string;
-}
+import type { Rule } from 'juanderer-shared';
 
 // "**Speed 0.** Your Speed is 0." -> { title: "Speed 0", text: "Your Speed is 0." }
 const rulePattern = /^\*\*(.+?)\.\*\*\s*(.*)$/;

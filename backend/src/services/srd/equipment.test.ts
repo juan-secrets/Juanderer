@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  parseEquipment,
-  parseEquipmentCategories,
-  parseProficiencies,
-  type Equipment,
-} from './equipment';
+import type { Equipment } from 'juanderer-shared';
+import { parseEquipment, parseEquipmentCategories, parseProficiencies } from './equipment';
 import { readDataFile } from './importer';
 
 const equipment = parseEquipment(readDataFile('equipment.json'));

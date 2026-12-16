@@ -2,7 +2,8 @@
 // Replayable: every run replaces all SRD entries and adds a row to srd_imports.
 // Works offline: the source files are downloaded once (see data.ts), then read from the cache.
 import type pg from 'pg';
-import { categories, type SrdEntry } from './categories';
+import { srdSchemas, type SrdCategoryName, type SrdEntry } from 'juanderer-shared';
+import { categories } from './categories';
 import { ensureSourceData, manifest, readDataFile } from './data';
 import { scope } from './scope';
 import { clearEntries, ensureSchema, insertEntries, recordImport } from './store';
@@ -18,12 +19,25 @@ export interface ParsedCategory {
   skipped: number;
 }
 
-// Reads and parses every category; throws on the first bad file
+// Throws when an entry does not match its schema in juanderer-shared, the shape the API
+// promises to the frontend; the brackets list the fields at fault
+export function checkEntries(category: SrdCategoryName, entries: SrdEntry[]): void {
+  for (const entry of entries) {
+    const result = srdSchemas[category].safeParse(entry);
+    if (!result.success) {
+      const fields = result.error.issues.map((i) => i.path.join('.') || i.message).join(', ');
+      throw new Error(`${category}: "${entry.index}" does not match its shared schema (${fields})`);
+    }
+  }
+}
+
+// Reads and parses every category; throws on the first bad file or entry
 export function parseAll(): ParsedCategory[] {
   return categories.map((category) => {
     const raw = readDataFile(category.file) as { index: string }[];
     const extra = category.extraFile ? readDataFile(category.extraFile) : undefined;
     const entries = category.parse(raw, extra, scope);
+    checkEntries(category.name, entries);
     const duplicate = entries.find((e, i) => entries.findIndex((o) => o.index === e.index) !== i);
     if (duplicate) throw new Error(`${category.name}: "${duplicate.index}" appears twice`);
     return {
