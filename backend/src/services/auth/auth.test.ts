@@ -11,9 +11,9 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from '../../lib/access-tokens';
 import { createPool } from '../../lib/db';
 import { createApp } from './app';
 
-// Runs against a real PostgreSQL: the one of DATABASE_URL (set by the CI, or in backend/.env)
-if (!databaseUrl) throw new Error('auth tests need DATABASE_URL (see backend/.env.example)');
-const testDatabaseUrl: string = databaseUrl;
+// Runs against a real PostgreSQL: the one of DATABASE_URL (set by the CI, or in backend/.env),
+// otherwise the local database of `npm run setup`
+const testDatabaseUrl = databaseUrl;
 
 const jwtSecret = 'test-jwt-secret';
 const internalToken = 'test-internal-token';

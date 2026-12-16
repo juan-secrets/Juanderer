@@ -27,3 +27,14 @@ export async function migrate(
     log,
   });
 }
+
+// Applies the pending migrations of every service: `npm run db:migrate` and `npm run setup`
+export async function migrateAll(
+  databaseUrl: string,
+  log: (message: string) => void = console.log,
+): Promise<void> {
+  for (const service of servicesWithMigrations) {
+    log(`migrating ${service}...`);
+    await migrate(service, databaseUrl, () => {});
+  }
+}
