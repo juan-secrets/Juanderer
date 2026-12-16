@@ -18,17 +18,19 @@ An `auth` service owns the accounts and the sessions. The gateway checks who is 
 | Web transport       | Both tokens in `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production). The refresh cookie only goes to `/api/auth`       |
 | Mobile transport    | `X-Auth-Transport: bearer` on auth calls: tokens come back in the body, then `Authorization: Bearer <access token>`           |
 | Identity downstream | The gateway drops any `x-user-id` sent by the client, sets the verified one and adds `x-internal-token`                       |
+| Caller's IP         | The gateway sets `x-client-ip`, read from `X-Forwarded-For` only as many hops deep as `TRUST_PROXY` says                      |
 | Brute force         | 10 failed sign-ins per email per 15 minutes, then 429. Unknown emails take as long as wrong passwords and get the same answer |
+| Flooding            | 100 sign-ins and registrations per IP per 15 minutes, successful or not, then 429: each one costs a password hash             |
 
 ### Routes (`/api/auth/*`)
 
-| Route            | Does                                                                      |
-| ---------------- | ------------------------------------------------------------------------- |
-| `POST /register` | Creates the account and signs it in (201). `409 email_taken` if it exists |
-| `POST /login`    | Signs in (200). `401 invalid_credentials`, `429 too_many_attempts`        |
-| `POST /refresh`  | Swaps the refresh token for new tokens. `401 session_expired`             |
-| `POST /logout`   | Revokes the session of this device and clears the cookies (204)           |
-| `GET /me`        | The signed-in user. `401 not_signed_in`                                   |
+| Route            | Does                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `POST /register` | Creates the account and signs it in (201). `409 email_taken`, `429 too_many_requests`     |
+| `POST /login`    | Signs in (200). `401 invalid_credentials`, `429 too_many_attempts` or `too_many_requests` |
+| `POST /refresh`  | Swaps the refresh token for new tokens. `401 session_expired`                             |
+| `POST /logout`   | Revokes the session of this device and clears the cookies (204)                           |
+| `GET /me`        | The signed-in user. `401 not_signed_in`                                                   |
 
 Bodies and answers are the Zod schemas of `shared/src/auth`. Every error has the shape `{ error: { code, message, fields? } }` (`shared/src/errors.ts`): `fields` holds one message per invalid input, which the forms show next to each field.
 
@@ -38,7 +40,7 @@ Each sign-in starts a _family_ of refresh tokens (one per device). Presenting a 
 
 ### Using the identity in a service
 
-`createServiceApp()` (`backend/src/lib/service-app.ts`) sets `req.userId` only when the request carries the right internal token, which only the gateway and the other services know. A route that needs a user calls `requireUserId(req)`, which answers 401 otherwise.
+`createServiceApp()` (`backend/src/lib/service-app.ts`) sets `req.userId` only when the request carries the right internal token, which only the gateway and the other services know. A route that needs a user calls `requireUserId(req)`, which answers 401 otherwise. `req.clientIp` is the caller's IP the gateway saw, or the connection's IP when the internal token is missing.
 
 The services listen on `127.0.0.1` only, in development too: the development internal token is public, so nobody else on the network may reach them. Docker Compose publishes the site on `127.0.0.1:8080` for the same reason, since its secrets are written in `docker-compose.yml`.
 
@@ -55,4 +57,6 @@ The services listen on `127.0.0.1` only, in development too: the development int
 
 - Expired and revoked refresh tokens stay in `auth.refresh_tokens`; a cleanup job can come later.
 - The per-email limit lets someone lock an account out of password sign-in for 15 minutes. Accepted: it protects against guessing, which matters more here.
+- Everyone behind one network address (a school or office) shares the 100 requests per IP. Many IPs at once (a botnet) are not stopped, but only 4 passwords are hashed at a time (Node's thread pool), so memory use stays bounded.
+- `TRUST_PROXY` must match the real number of proxies. Too low, every caller shares the proxy's IP and one limit; too high, a client can pick its own IP with `X-Forwarded-For`.
 - In production the web host must forward `/api/*` to the server (Vercel or Netlify rewrite) so the cookies stay on the site's own domain with `SameSite=Lax`.

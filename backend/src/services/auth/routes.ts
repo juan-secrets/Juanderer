@@ -1,6 +1,6 @@
 import cookieParser from 'cookie-parser';
 import { type CookieOptions, type Request, type Response, Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import {
   type AuthResponse,
   BEARER_TRANSPORT,
@@ -40,6 +40,11 @@ export interface AuthRoutesOptions {
 // Failed sign-ins allowed per email in a window; a success does not count
 const LOGIN_ATTEMPTS = 10;
 const LOGIN_WINDOW_MINUTES = 15;
+
+// Sign-ins and registrations allowed per IP in a window, successful or not: each one costs a
+// password hash. High enough for a classroom sharing one network.
+const IP_REQUESTS = 100;
+const IP_WINDOW_MINUTES = 15;
 
 // The mobile app asks for its tokens in the body; the web gets HttpOnly cookies
 function wantsBearer(req: Request): boolean {
@@ -90,7 +95,24 @@ export function authRoutes({ pool, jwtSecret, secureCookies }: AuthRoutesOptions
     return typeof token === 'string' && token ? token : undefined;
   }
 
-  router.post('/register', async (req, res) => {
+  // Counted per IP, so sending many emails (or creating many accounts) does not get around the
+  // email limit and cannot keep the server busy hashing passwords
+  const ipLimiter = rateLimit({
+    windowMs: IP_WINDOW_MINUTES * 60 * 1000,
+    limit: IP_REQUESTS,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    // The IP comes from the gateway (req.clientIp), not from X-Forwarded-For or req.ip
+    validate: { xForwardedForHeader: false },
+    // IPv6 addresses are grouped by /56 network: one home connection gets a whole block of them
+    keyGenerator: (req) => ipKeyGenerator(req.clientIp ?? ''),
+    handler: (_req, _res, next) => {
+      const message = `Too many attempts from your network. Wait ${IP_WINDOW_MINUTES} minutes, then try again.`;
+      next(new HttpError(429, 'too_many_requests', message));
+    },
+  });
+
+  router.post('/register', ipLimiter, async (req, res) => {
     const input = parseBody(RegisterInput, req.body);
     const user = await insertUser(pool, {
       email: input.email,
@@ -124,7 +146,7 @@ export function authRoutes({ pool, jwtSecret, secureCookies }: AuthRoutesOptions
     },
   });
 
-  router.post('/login', loginLimiter, async (req, res) => {
+  router.post('/login', ipLimiter, loginLimiter, async (req, res) => {
     const input = parseBody(LoginInput, req.body);
     const account = await findUserByEmail(pool, input.email);
     const valid = await verifyPassword(account?.passwordHash ?? null, input.password);

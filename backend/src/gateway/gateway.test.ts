@@ -12,6 +12,7 @@ const userId = '00000000-0000-4000-8000-000000000001';
 
 // Stands in for a service: answers with the path and identity headers it received
 let upstream: Server;
+let upstreamUrl: string;
 let gateway: ReturnType<typeof createGateway>;
 
 beforeAll(async () => {
@@ -21,14 +22,16 @@ beforeAll(async () => {
       path: req.url,
       userId: req.get('x-user-id') ?? null,
       internalToken: req.get('x-internal-token') ?? null,
+      clientIp: req.get('x-client-ip') ?? null,
     });
   });
   upstream = await new Promise<Server>((resolve) => {
     const server = echo.listen(0, '127.0.0.1', () => resolve(server));
   });
   const { port } = upstream.address() as AddressInfo;
+  upstreamUrl = `http://127.0.0.1:${port}`;
   gateway = createGateway({
-    targets: { echo: `http://127.0.0.1:${port}` },
+    targets: { echo: upstreamUrl },
     jwtSecret,
     internalToken,
   });
@@ -93,6 +96,33 @@ describe('gateway', () => {
   it('ignores a malformed token', async () => {
     const res = await request(gateway).get('/api/echo/x').set('Cookie', `${ACCESS_COOKIE}=nope`);
     expect(res.body.userId).toBeNull();
+  });
+
+  it("passes the caller's IP to the service", async () => {
+    const res = await request(gateway).get('/api/echo/x');
+    expect(res.body.clientIp).toMatch(/127\.0\.0\.1$/);
+  });
+
+  it('ignores a client IP sent by the client when no proxy is trusted', async () => {
+    const res = await request(gateway)
+      .get('/api/echo/x')
+      .set('x-client-ip', '198.51.100.1')
+      .set('X-Forwarded-For', '198.51.100.2');
+    expect(res.body.clientIp).toMatch(/127\.0\.0\.1$/);
+  });
+
+  it('reads the client IP that the trusted proxy added', async () => {
+    const behindProxy = createGateway({
+      targets: { echo: upstreamUrl },
+      jwtSecret,
+      internalToken,
+      trustProxy: 1,
+    });
+    // The client wrote the first address, the proxy added the last one
+    const res = await request(behindProxy)
+      .get('/api/echo/x')
+      .set('X-Forwarded-For', '198.51.100.1, 203.0.113.9');
+    expect(res.body.clientIp).toBe('203.0.113.9');
   });
 
   it('never forwards /internal routes', async () => {

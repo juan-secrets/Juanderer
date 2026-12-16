@@ -20,7 +20,8 @@ const internalToken = 'test-internal-token';
 const pool = createPool(testDatabaseUrl);
 const authApp = createApp({ pool, jwtSecret, internalToken, secureCookies: false });
 
-// The gateway in front of the auth service, as the browser and the phone reach it
+// The gateway in front of the auth service, as the browser and the phone reach it. It trusts
+// one proxy, so a test can call from another IP with X-Forwarded-For.
 let authServer: Server | undefined;
 let gateway: ReturnType<typeof createGateway>;
 
@@ -35,6 +36,7 @@ beforeAll(async () => {
     targets: { auth: `http://127.0.0.1:${port}` },
     jwtSecret,
     internalToken,
+    trustProxy: 1,
   });
 });
 
@@ -172,14 +174,47 @@ describe('POST /login', () => {
   });
 
   it('does not use the email limit for a body without a text email', async () => {
+    const ip = '203.0.113.10';
     for (const email of [{}, ['a'], 42, null]) {
       for (let i = 0; i < 11; i++) {
         const res = await request(gateway)
           .post('/api/auth/login')
+          .set('X-Forwarded-For', ip)
           .send({ email, password: 'whatever' });
         expect(res.status).toBe(400);
       }
     }
+  });
+
+  it('blocks an IP after 100 sign-ins and registrations', async () => {
+    const { account } = await registered();
+    const ip = '203.0.113.20';
+    for (let i = 0; i < 100; i++) {
+      // Malformed, so the test does not wait for 100 password checks: they count all the same
+      const res = await request(gateway)
+        .post('/api/auth/login')
+        .set('X-Forwarded-For', ip)
+        .send({});
+      expect(res.status).toBe(400);
+    }
+    const login = await request(gateway)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', ip)
+      .send(account);
+    expect(login.status).toBe(429);
+    expect(login.body.error.code).toBe('too_many_requests');
+    const register = await request(gateway)
+      .post('/api/auth/register')
+      .set('X-Forwarded-For', ip)
+      .send(newAccount());
+    expect(register.status).toBe(429);
+
+    // The same account from another network is not blocked
+    const elsewhere = await request(gateway)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.21')
+      .send(account);
+    expect(elsewhere.status).toBe(200);
   });
 
   it('does not count successful sign-ins as attempts', async () => {

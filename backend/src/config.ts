@@ -17,6 +17,14 @@ export const serviceTargets: Record<string, string> = Object.fromEntries(
 // Hosts like Render choose the public port through PORT
 export const gatewayPort = Number(process.env.PORT ?? 3000);
 
+// Proxies in front of the gateway that add X-Forwarded-For: 1 behind nginx (docker compose) or
+// Render, 2 if a web host rewrite comes before Render. The gateway takes the caller's IP from
+// that header only this many hops deep; 0 ignores it (development, where Vite does not set it).
+export const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
+if (!Number.isInteger(trustProxy) || trustProxy < 0) {
+  throw new Error('TRUST_PROXY must be a number of proxies (0, 1, 2...)');
+}
+
 export const isProduction = process.env.NODE_ENV === 'production';
 
 export const databaseUrl = process.env.DATABASE_URL;

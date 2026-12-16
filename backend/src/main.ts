@@ -10,6 +10,7 @@ import {
   secureCookies,
   serviceTargets,
   services,
+  trustProxy,
 } from './config';
 import { createGateway } from './gateway/app';
 import { createPool } from './lib/db';
@@ -26,8 +27,11 @@ for (const [name, app] of Object.entries(apps)) {
   app.listen(services[name as keyof typeof services].port, '127.0.0.1');
 }
 
-createGateway({ targets: serviceTargets, jwtSecret, internalToken }).listen(gatewayPort, () => {
-  console.log(
-    `juanderer listening on port ${gatewayPort} (services: ${Object.keys(apps).join(', ')})`,
-  );
-});
+createGateway({ targets: serviceTargets, jwtSecret, internalToken, trustProxy }).listen(
+  gatewayPort,
+  () => {
+    console.log(
+      `juanderer listening on port ${gatewayPort} (services: ${Object.keys(apps).join(', ')})`,
+    );
+  },
+);

@@ -7,6 +7,9 @@ import { HttpError } from './errors';
 // proves the request went through the gateway (or comes from another service).
 export const USER_ID_HEADER = 'x-user-id';
 export const INTERNAL_TOKEN_HEADER = 'x-internal-token';
+// IP of the caller, as the gateway saw it: services are behind the gateway, so their own
+// req.ip is always the gateway's
+export const CLIENT_IP_HEADER = 'x-client-ip';
 
 // Constant-time comparison, so the answer time does not leak how much of a secret matched
 export function sameSecret(a: string, b: string): boolean {
@@ -15,11 +18,14 @@ export function sameSecret(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-// Sets req.userId when the gateway vouches for the user
+// Sets req.userId and req.clientIp from the headers the gateway vouches for
 export function identify(internalToken: string): RequestHandler {
   return (req, _res, next) => {
     const token = req.get(INTERNAL_TOKEN_HEADER);
-    req.userId = token && sameSecret(token, internalToken) ? req.get(USER_ID_HEADER) : undefined;
+    const trusted = Boolean(token && sameSecret(token, internalToken));
+    req.userId = trusted ? req.get(USER_ID_HEADER) : undefined;
+    // Without the gateway's word, the caller is whoever opened the connection
+    req.clientIp = (trusted && req.get(CLIENT_IP_HEADER)) || req.ip;
     next();
   };
 }
