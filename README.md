@@ -16,11 +16,18 @@ juanderer/
 ├── frontend/                 # React app
 │   └── src/
 │       ├── App.tsx           # routes, with the header and footer around them
+│       ├── in-app-links.ts   # plain <a href="/..."> links followed without reloading
 │       ├── api/client.ts     # calls /api/*, renews the session when it expires
 │       ├── auth/             # who is signed in: AuthProvider + useAuth()
 │       ├── components/       # pieces shared by several pages
-│       └── pages/            # one folder per page
-├── shared/                   # Zod schemas shared by the frontend and the backend
+│       ├── pages/            # one folder per page
+│       ├── glossary/         # SRD glossary for players: /glossary/<category>/<entry>
+│       └── srd/              # raw view of the imported SRD: /srd
+├── shared/                   # Zod schemas and types used by both sides (juanderer-shared)
+│   └── src/
+│       ├── auth/, errors.ts  # auth contracts, error body of every service
+│       ├── maps/, table/     # maps and table contracts
+│       └── srd/              # SRD entries, effect and action formats, srd API responses
 └── backend/
     ├── .env.example          # template for backend/.env (database URL, secrets)
     └── src/
@@ -29,19 +36,22 @@ juanderer/
         ├── lib/              # server kit: createServiceApp(), errors, validation, identity, tokens
         ├── gateway/          # single entry point: checks who is calling, forwards /api/<name>/*
         └── services/
-            └── auth/         # accounts and sessions (see docs/Authentication.md)
+            ├── auth/         # accounts and sessions (see docs/Authentication.md)
+            └── srd/          # SRD reference data, import script in import.ts
 ```
 
 ## Getting started
 
-Needs Node.js and a running PostgreSQL.
-
 ```bash
 npm install
-cp backend/.env.example backend/.env   # set DATABASE_URL
+npm run setup                          # creates the database (first run only) and imports the SRD
 npm run db:migrate                     # creates or updates the tables
 npm run dev                            # front: http://localhost:5173, gateway: http://localhost:3000, services: 3001+
 ```
+
+Needs [PostgreSQL](https://www.postgresql.org/download/) installed and running. The first `npm run setup` asks for the password of the `postgres` user (the one chosen during the PostgreSQL install) to create the `juanderer` user and database; later runs just re-import the SRD. In Git Bash, which cannot ask for passwords, pass it directly: `POSTGRES_PASSWORD='your-password' npm run setup`. `npm run srd:import` re-imports the SRD alone.
+
+The SRD data is not stored in the repository: the first `npm run setup` (or `npm test`) downloads it once from a pinned commit of [5e-bits/5e-database](https://github.com/5e-bits/5e-database), checks it, and keeps it in `backend/.srd-cache/`. After that, everything works offline. `npm run srd:fetch` downloads it ahead of time. See `backend/src/services/srd/data/README.md`.
 
 ## Running it as in production (Docker)
 
@@ -80,3 +90,7 @@ npm run build          # production build of every workspace
 2. In `backend/src/config.ts`, add `<name>: { port: <port> }` to `services`. It is then reachable at `/api/<name>/...`.
 3. In `backend/package.json`, add `"dev:<name>": "tsx watch src/services/<name>/index.ts"` and append it to the `dev` script.
 4. If it stores data: put its SQL migrations in `services/<name>/db/migrations/` and add `<name>` to `servicesWithMigrations` in `backend/src/db/migrations.ts`. Its tables live in the `<name>` schema.
+
+## SRD attribution
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

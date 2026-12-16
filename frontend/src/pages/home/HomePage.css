@@ -132,6 +132,16 @@
   font-size: 1.5rem;
 }
 
+.home-card__link {
+  justify-self: start;
+  color: var(--color-crimson);
+  font-weight: 700;
+}
+
+.home-card__link::after {
+  content: ' →';
+}
+
 /* Numbered steps: the number is drawn from the list counter */
 .home-steps {
   counter-reset: step;

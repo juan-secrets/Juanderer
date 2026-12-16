@@ -33,6 +33,13 @@
   text-decoration: none;
 }
 
+.app-header__nav a[aria-current='page'] {
+  color: var(--color-gold-light);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-underline-offset: 0.3em;
+}
+
 .app-header__nav a:hover {
   color: var(--color-gold-light);
   text-decoration: underline;

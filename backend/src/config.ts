@@ -7,6 +7,7 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 // Each service listens on its own port; the gateway forwards /api/<name>/* to it
 export const services = {
   auth: { port: 3001 },
+  srd: { port: 3002 },
 };
 
 // Where the gateway forwards each service's requests: the services run on the same machine
@@ -27,7 +28,16 @@ if (!Number.isInteger(trustProxy) || trustProxy < 0) {
 
 export const isProduction = process.env.NODE_ENV === 'production';
 
-export const databaseUrl = process.env.DATABASE_URL;
+// Local development database, created by `npm run setup`. Not a secret: it only exists on
+// each developer's machine. Production sets DATABASE_URL instead.
+export const defaultDatabase = { user: 'juanderer', password: 'juanderer', database: 'juanderer' };
+
+if (isProduction && !process.env.DATABASE_URL)
+  throw new Error('DATABASE_URL must be set in production');
+
+export const databaseUrl: string =
+  process.env.DATABASE_URL ??
+  `postgres://${defaultDatabase.user}:${defaultDatabase.password}@localhost:5432/${defaultDatabase.database}`;
 
 // Cookies only sent over HTTPS. On by default in production; COOKIE_SECURE=false turns it off
 // for a production build served over plain HTTP on a local machine (docker compose)

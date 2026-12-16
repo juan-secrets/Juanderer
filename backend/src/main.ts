@@ -15,12 +15,14 @@ import {
 import { createGateway } from './gateway/app';
 import { createPool } from './lib/db';
 import { createApp as createAuthApp } from './services/auth/app';
+import { createApp as createSrdApp } from './services/srd/app';
 
 const pool = createPool(databaseUrl);
 
 // Services only listen on the loopback interface: from outside, the gateway is the only door
 const apps = {
   auth: createAuthApp({ pool, jwtSecret, internalToken, secureCookies }),
+  srd: createSrdApp({ pool, internalToken }),
 } satisfies Record<keyof typeof services, unknown>;
 
 for (const [name, app] of Object.entries(apps)) {

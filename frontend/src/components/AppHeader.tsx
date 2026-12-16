@@ -1,7 +1,8 @@
+import { Link, NavLink } from 'react-router';
 import ProfileMenu from './ProfileMenu';
 import './AppHeader.css';
 
-// Main sections of the app: the routes do not exist yet
+// Main sections of the app: only the glossary exists yet
 const NAV_LINKS = [
   { label: 'Play', href: '/play' },
   { label: 'Join a game', href: '/join' },
@@ -13,14 +14,15 @@ const NAV_LINKS = [
 export default function AppHeader() {
   return (
     <header className="app-header">
-      <a className="app-header__brand" href="/">
+      <Link className="app-header__brand" to="/">
         Juanderer
-      </a>
+      </Link>
       <nav className="app-header__nav" aria-label="Main">
         <ul>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
+              {/* Marked as the current page in its whole section: /glossary/spells is in Glossary */}
+              <NavLink to={link.href}>{link.label}</NavLink>
             </li>
           ))}
         </ul>
