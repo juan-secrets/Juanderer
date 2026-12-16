@@ -1,0 +1,48 @@
+.profile-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.profile-menu__name {
+  color: var(--color-gold-light);
+}
+
+.profile-menu__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-crimson);
+  color: var(--color-parchment-light);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+.profile-menu__sign-in,
+.profile-menu__register {
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.profile-menu__sign-in {
+  color: var(--color-gold-light);
+}
+
+.profile-menu__sign-in:hover {
+  background: var(--color-leather-light);
+}
+
+/* Main call to action of the bar: filled, unlike sign in */
+.profile-menu__register {
+  background: var(--color-crimson);
+  color: var(--color-parchment-light);
+}
+
+.profile-menu__register:hover {
+  background: var(--color-crimson-dark);
+}

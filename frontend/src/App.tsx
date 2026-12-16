@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
+import AppFooter from './components/AppFooter';
+import AppHeader from './components/AppHeader';
 import GlossaryPage from './glossary/GlossaryPage';
+import HomePage from './pages/home/HomePage';
 import SrdPage from './srd/SrdPage';
-
-// Calls the example service and returns the counter value it answers with
-async function fetchCounter(method: 'GET' | 'POST', path: string): Promise<number> {
-  const res = await fetch(`/api/example${path}`, { method });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data: { value: number } = await res.json();
-  return data.value;
-}
 
 // Current hash, for example "#/srd/skills"; updates when it changes
 function useHash(): string {
@@ -28,42 +23,15 @@ export default function App() {
     return <GlossaryPage category={category || undefined} entry={entry || undefined} />;
   }
   if (hash.startsWith('#/srd')) return <SrdPage category={hash.split('/')[2] || undefined} />;
-  return <Home />;
-}
-
-function Home() {
-  const [count, setCount] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  // State is only updated once the response arrives, never synchronously
-  function request(method: 'GET' | 'POST', path: string) {
-    fetchCounter(method, path).then(
-      (value) => {
-        setCount(value);
-        setError(null);
-      },
-      (err: Error) => setError(err.message),
-    );
-  }
-
-  // Loads the current value from the backend when the page opens
-  useEffect(() => {
-    request('GET', '/counter');
-  }, []);
-
   return (
-    <main>
-      <h1>juanderer</h1>
-      <button onClick={() => request('POST', '/counter/increment')} disabled={count === null}>
-        {count ?? '...'}
-      </button>
-      {error && <p>Error: {error}</p>}
-      <p>
-        <a href="#/glossary">Open the glossary</a>
-      </p>
-      <p>
-        <a href="#/srd">See the imported SRD</a>
-      </p>
-    </main>
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      {/* No authentication yet: every visitor is a guest */}
+      <AppHeader user={null} />
+      <HomePage />
+      <AppFooter />
+    </>
   );
 }
