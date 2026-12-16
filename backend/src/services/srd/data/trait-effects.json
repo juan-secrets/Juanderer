@@ -1,0 +1,415 @@
+{
+  "darkvision-60": {
+    "effects": [
+      {
+        "type": "sense",
+        "sense": "darkvision",
+        "range": 60
+      }
+    ]
+  },
+  "darkvision-120": {
+    "effects": [
+      {
+        "type": "sense",
+        "sense": "darkvision",
+        "range": 120
+      }
+    ]
+  },
+  "draconic-damage-resistance-acid": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "acid"
+      }
+    ]
+  },
+  "draconic-damage-resistance-lightning": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "lightning"
+      }
+    ]
+  },
+  "draconic-damage-resistance-fire": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "fire"
+      }
+    ]
+  },
+  "draconic-damage-resistance-poison": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "poison"
+      }
+    ]
+  },
+  "draconic-damage-resistance-cold": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "cold"
+      }
+    ]
+  },
+  "lineage-resistance-poison": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "poison"
+      }
+    ]
+  },
+  "lineage-resistance-necrotic": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "necrotic"
+      }
+    ]
+  },
+  "lineage-resistance-fire": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "fire"
+      }
+    ]
+  },
+  "dwarven-resilience": {
+    "effects": [
+      {
+        "type": "resistance",
+        "damage": "poison"
+      },
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "advantage",
+        "who": "self",
+        "condition": "poisoned"
+      }
+    ]
+  },
+  "dwarven-toughness": {
+    "effects": [
+      {
+        "type": "hit-points",
+        "perLevel": 1
+      }
+    ]
+  },
+  "fey-ancestry": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "advantage",
+        "who": "self",
+        "condition": "charmed"
+      }
+    ]
+  },
+  "brave": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "advantage",
+        "who": "self",
+        "condition": "frightened"
+      }
+    ]
+  },
+  "gnomish-cunning": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "saving-throw",
+        "mode": "advantage",
+        "who": "self",
+        "abilities": ["int", "wis", "cha"]
+      }
+    ]
+  },
+  "powerful-build": {
+    "effects": [
+      {
+        "type": "roll-mode",
+        "roll": "ability-check",
+        "mode": "advantage",
+        "who": "self",
+        "condition": "grappled"
+      }
+    ]
+  },
+  "keen-senses": {
+    "effects": [
+      {
+        "type": "proficiency-choice",
+        "count": 1,
+        "kinds": ["skill"],
+        "from": ["insight", "perception", "survival"]
+      }
+    ]
+  },
+  "skillful": {
+    "effects": [
+      {
+        "type": "proficiency-choice",
+        "count": 1,
+        "kinds": ["skill"]
+      }
+    ]
+  },
+  "versatile": {
+    "effects": [
+      {
+        "type": "feat-choice",
+        "category": "origin"
+      }
+    ]
+  },
+  "luck": {
+    "effects": [
+      {
+        "type": "reroll",
+        "roll": "d20-test",
+        "on": 1
+      }
+    ]
+  },
+  "resourceful": {
+    "effects": [
+      {
+        "type": "heroic-inspiration",
+        "on": "long-rest"
+      }
+    ]
+  },
+  "wood-elf-speed-increase": {
+    "effects": [
+      {
+        "type": "speed",
+        "value": 35
+      }
+    ]
+  },
+  "otherworldly-presence": {
+    "effects": [
+      {
+        "type": "innate-spell",
+        "spell": "thaumaturgy"
+      }
+    ]
+  },
+  "elven-lineage": {
+    "effects": [
+      {
+        "type": "spellcasting-ability-choice",
+        "abilities": ["int", "wis", "cha"]
+      }
+    ]
+  },
+  "gnomish-lineage": {
+    "effects": [
+      {
+        "type": "spellcasting-ability-choice",
+        "abilities": ["int", "wis", "cha"]
+      }
+    ]
+  },
+  "fiendish-legacy": {
+    "effects": [
+      {
+        "type": "spellcasting-ability-choice",
+        "abilities": ["int", "wis", "cha"]
+      }
+    ]
+  },
+  "draconic-breath-weapon-acid": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "acid"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-lightning": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "lightning"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-fire": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "fire"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-poison": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "poison"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  },
+  "draconic-breath-weapon-cold": {
+    "effects": [],
+    "action": {
+      "save": {
+        "ability": "dex",
+        "dcAbility": "con",
+        "onSuccess": "half"
+      },
+      "areas": [
+        {
+          "shape": "cone",
+          "size": 15
+        },
+        {
+          "shape": "line",
+          "size": 30,
+          "width": 5
+        }
+      ],
+      "damage": [
+        {
+          "dice": "1d10",
+          "type": "cold"
+        }
+      ],
+      "scaling": {
+        "by": "character-level",
+        "levels": [5, 11, 17],
+        "damage": "1d10"
+      },
+      "uses": {
+        "count": "proficiency-bonus",
+        "per": "long-rest"
+      }
+    }
+  }
+}

@@ -7,7 +7,8 @@ const HIGHLIGHTS = [
   'A Game Master screen and a player screen, always in sync',
 ];
 
-const FEATURES = [
+// `link`: where the feature can already be tried
+const FEATURES: { title: string; text: string; link?: { label: string; href: string } }[] = [
   {
     title: 'Two screens, one table',
     text: 'The Game Master sees everything. Players only see what their characters see.',
@@ -23,6 +24,7 @@ const FEATURES = [
   {
     title: 'Rules at hand',
     text: 'Spells, monsters and conditions in a glossary that stays open next to the map.',
+    link: { label: 'Open the glossary', href: '/glossary' },
   },
 ];
 
@@ -73,6 +75,11 @@ export default function HomePage() {
               <li key={feature.title} className="home-card">
                 <h3 className="home-card__title">{feature.title}</h3>
                 <p>{feature.text}</p>
+                {feature.link && (
+                  <a className="home-card__link" href={feature.link.href}>
+                    {feature.link.label}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
