@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Background } from './backgrounds';
@@ -7,14 +8,17 @@ import { countEntries, getEntry, latestImport, listEntries } from './store';
 
 const databaseUrl = process.env.DATABASE_URL;
 
-// Needs a real PostgreSQL (the CI provides one); skipped when DATABASE_URL is not set
+// Needs a real PostgreSQL (the CI provides one); skipped when DATABASE_URL is not set.
+// Runs in a throwaway schema of its own, dropped at the end: the SRD tables of the
+// database DATABASE_URL points to (your local one, for example) are never touched.
 describe.skipIf(!databaseUrl)('SRD import into PostgreSQL', () => {
-  const db = new pg.Pool({ connectionString: databaseUrl });
+  const schema = `srd_test_${randomUUID().replaceAll('-', '')}`;
+  // Unqualified table names (srd_entries...) resolve to the test schema only
+  const db = new pg.Pool({ connectionString: databaseUrl, options: `-c search_path=${schema}` });
 
-  const dropTables = () => db.query('DROP TABLE IF EXISTS srd_entries, srd_imports');
-  beforeAll(dropTables);
+  beforeAll(() => db.query(`CREATE SCHEMA ${schema}`));
   afterAll(async () => {
-    await dropTables();
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();
   });
 
