@@ -7,6 +7,7 @@ if (fs.existsSync('.env')) process.loadEnvFile('.env');
 export const services = {
   example: { port: 3001 },
   maps: { port: 3003 },
+  table: { port: 3004 },
 };
 
 export const gatewayPort = 3000;
