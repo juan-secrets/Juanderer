@@ -66,7 +66,7 @@ export default function SpellView({ spell: s }: { spell: Spell }) {
       </div>
       <aside className="facts-card" aria-label="Spell facts">
         <div className="facts-card-head">
-          <span>Spell facts</span>
+          <span>Facts</span>
           <small>{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</small>
         </div>
         <dl className="facts facts-stacked">
