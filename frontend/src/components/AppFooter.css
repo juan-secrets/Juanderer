@@ -1,0 +1,60 @@
+.app-footer {
+  padding: 2.5rem 1.5rem 1.5rem;
+  background: var(--color-leather);
+  border-top: 3px solid var(--color-gold);
+  color: var(--color-parchment);
+}
+
+.app-footer__inner {
+  display: grid;
+  grid-template-columns: 2fr repeat(2, 1fr);
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.app-footer__brand a {
+  color: var(--color-parchment-light);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  text-decoration: none;
+}
+
+.app-footer__title {
+  margin-bottom: 0.5rem;
+  color: var(--color-gold-light);
+  font-size: 1.25rem;
+}
+
+.app-footer ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-footer nav a {
+  color: var(--color-parchment);
+}
+
+.app-footer__legal {
+  max-width: 72rem;
+  margin: 2rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-leather-light);
+  color: var(--color-border);
+  font-size: 0.875rem;
+}
+
+/* Long URLs: keep the footer color and let them wrap on narrow screens */
+.app-footer__legal a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .app-footer__inner {
+    grid-template-columns: 1fr;
+  }
+}
