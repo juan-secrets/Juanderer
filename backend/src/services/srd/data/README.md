@@ -19,7 +19,7 @@ Entries outside the scope set in `../scope.ts` (for now: levels 1 to 5) are left
 
 Every parsed entry is also checked against its schema in `shared/src/srd/` (see `srdSchemas`), so the API always serves exactly the shapes the frontend expects.
 
-`manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd_imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
+`manifest.json` records the SRD version and the exact source commit. Every import stores it in the `srd.imports` table (served at `/api/srd/version`), so you can tell which data a database holds.
 
 To update the data: change `sourceCommit` (and `srdVersion` if it changed) in `manifest.json`, update each file's `sha256` (`sha256sum` of the file at the new commit), run `npm test`, then `npm run srd:import`.
 
