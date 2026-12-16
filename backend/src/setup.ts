@@ -3,7 +3,7 @@
 // 2. creates or updates the tables of every service (the migrations)
 // 3. imports the SRD
 // Safe to re-run at any time.
-import { databaseUrl } from './config';
+import { databaseUrl, isProduction } from './config';
 import { ensureDatabase } from './db/ensure-database';
 import { migrateAll } from './db/migrations';
 import { pool } from './services/srd/db';
@@ -16,7 +16,8 @@ try {
   console.log(`imported SRD ${version}:`, counts);
   if (Object.keys(skipped).length > 0)
     console.log('left out (outside the scope, or imported in a later step):', skipped);
-  console.log('setup done: run `npm run dev`');
+  // In production (the docker compose setup container), the server starts next on its own
+  console.log(isProduction ? 'setup done' : 'setup done: run `npm run dev`');
 } catch (err) {
   console.error('setup failed:', err instanceof Error ? err.message : err);
   process.exitCode = 1;

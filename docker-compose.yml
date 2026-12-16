@@ -7,7 +7,7 @@ x-server: &server
     context: .
     target: server
   image: juanderer-server
-  environment:
+  environment: &server-environment
     NODE_ENV: production
     DATABASE_URL: postgres://juanderer:juanderer@db:5432/juanderer
     # Values for this machine only. A real deployment sets its own (see backend/.env.example)
@@ -33,11 +33,17 @@ services:
       timeout: 5s
       retries: 30
 
-  # Prepares the database, then exits. Runs the migrations; the SRD import and the demo
-  # campaign will be added here.
+  # Prepares the database, then exits: runs the migrations, then imports the SRD (`npm run
+  # setup`). The first run downloads the SRD files (needs internet); the srd-cache volume keeps
+  # them for the next runs. The demo campaign will be added here.
   setup:
     <<: *server
-    command: ['node', '--import', 'tsx', 'src/db/migrate.ts']
+    command: ['node', '--import', 'tsx', 'src/setup.ts']
+    environment:
+      <<: *server-environment
+      SRD_CACHE_DIR: /srd-cache
+    volumes:
+      - srd-cache:/srd-cache
     depends_on:
       db:
         condition: service_healthy
@@ -74,3 +80,4 @@ services:
 
 volumes:
   db-data:
+  srd-cache:

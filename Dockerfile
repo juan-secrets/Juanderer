@@ -16,6 +16,9 @@ FROM deps AS server
 COPY shared shared
 COPY backend backend
 ENV NODE_ENV=production
+# Where the setup container keeps the downloaded SRD files (a volume in docker-compose.yml).
+# Created here so that the volume belongs to the node user, who can write the download.
+RUN mkdir /srd-cache && chown node:node /srd-cache
 WORKDIR /app/backend
 USER node
 EXPOSE 3000
