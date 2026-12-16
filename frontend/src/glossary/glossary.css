@@ -1,38 +1,35 @@
-/* Glossary page, in the look of the table POC: dark wood, parchment, blackletter titles */
-body:has(.glossary) {
-  margin: 0;
-}
+/* Glossary page, inside the site layout (header and footer from components/). Colors and fonts
+   come from styles/theme.css; the short names below keep this file readable. */
 .glossary {
-  --wood: #3a2414;
-  --gold: #b8862f;
-  --gold-light: #e8c98a;
-  --parchment: #efe2c2;
-  --paper: #fbf3de;
+  --wood: var(--color-leather);
+  --gold: var(--color-gold);
+  --gold-light: var(--color-gold-light);
+  --parchment: var(--color-parchment);
+  --paper: var(--color-parchment-light);
   --paper-dim: #f3e8cd;
-  --line: #c9ae78;
+  --line: var(--color-border);
   --line-soft: #d6bf8e;
-  --ink: #2f2216;
-  --ink-soft: #6b5440;
-  --red: #8f2a1b;
-  --green: #2f6b50;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-muted);
+  --red: var(--color-crimson);
+  --green: var(--color-teal);
+  /* The toolbar stays at the top of the screen; the side columns stay right under it */
+  --toolbar-height: 64px;
   background: var(--parchment);
   color: var(--ink);
-  font-family: Alegreya, Georgia, serif;
+  font-family: var(--font-body);
 }
 .glossary h1,
 .glossary h2,
-.glossary-brand,
+.glossary h3,
 .glossary-title,
 .facts-card-head span,
 .side-card-title,
 .key-fact span,
 .stat-tile span,
 .class-table-level {
-  font-family: 'Pirata One', Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .glossary a {
   color: var(--red);
@@ -53,24 +50,22 @@ body:has(.glossary) {
   clip-path: inset(50%);
 }
 
-/* Header */
+/* Toolbar: title and search, under the site header */
 .glossary-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px 24px;
-  padding: 12px 28px;
-  background: var(--wood);
-  border-bottom: 3px solid var(--gold);
-}
-.glossary .glossary-brand {
-  font-size: 36px;
-  color: #f3e3bd;
-  text-decoration: none;
+  min-height: var(--toolbar-height);
+  padding: 0 24px;
+  background: var(--color-parchment-dark);
+  border-bottom: 1px solid var(--line);
 }
 .glossary-title {
-  font-size: 24px;
-  color: var(--gold-light);
+  font-size: 30px;
+  color: var(--red);
 }
 .glossary-spacer {
   flex: 1;
@@ -82,10 +77,9 @@ body:has(.glossary) {
   width: min(420px, 100%);
   height: 42px;
   padding: 0 14px;
-  box-sizing: border-box;
-  background: #f6ead0;
-  border: 1px solid var(--gold);
-  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   color: var(--ink-soft);
 }
 .glossary-search input {
@@ -98,25 +92,24 @@ body:has(.glossary) {
   outline: none;
 }
 .glossary-search:focus-within {
-  outline: 2px solid var(--gold-light);
+  box-shadow: var(--focus-ring);
 }
 
-/* Columns */
+/* Columns: the page scrolls with the entry; categories and results stay in view */
 .glossary-body {
-  flex: 1;
-  min-height: 0;
   display: flex;
+  align-items: flex-start;
 }
-/* Each column scrolls on its own */
 .glossary-nav,
-.glossary-results,
-.glossary-entry {
+.glossary-results {
+  position: sticky;
+  top: var(--toolbar-height);
+  height: calc(100vh - var(--toolbar-height));
   overflow-y: auto;
 }
 .glossary-nav {
   flex: 0 0 220px;
   padding: 16px 12px;
-  box-sizing: border-box;
   background: #e4d3ab;
   border-right: 1px solid var(--line);
 }
@@ -153,7 +146,6 @@ body:has(.glossary) {
 .glossary-results {
   flex: 0 0 270px;
   padding: 16px 14px;
-  box-sizing: border-box;
   background: var(--paper-dim);
   border-right: 1px solid var(--line);
 }
@@ -214,8 +206,9 @@ body:has(.glossary) {
 .glossary-entry {
   flex: 1;
   min-width: 0;
+  /* Keeps the footer off screen while an entry is short */
+  min-height: calc(100vh - var(--toolbar-height));
   padding: 20px 24px 40px;
-  box-sizing: border-box;
 }
 
 /* Entries */
@@ -676,19 +669,26 @@ a.side-card-title {
 
 /* Small screens: one column, the page scrolls as a whole */
 @media (max-width: 900px) {
-  .glossary {
-    height: auto;
-    min-height: 100vh;
+  .glossary-header {
+    position: static;
+    flex-wrap: wrap;
+    padding: 10px 16px;
   }
   .glossary-body {
     flex-direction: column;
+    align-items: stretch;
   }
   .glossary-nav,
   .glossary-results {
+    position: static;
     flex: none;
+    height: auto;
     max-height: 40vh;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+  }
+  .glossary-entry {
+    min-height: 0;
   }
   .entry h1 {
     font-size: 40px;

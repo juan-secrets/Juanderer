@@ -49,7 +49,7 @@ describe('glossary numbers and labels', () => {
     expect(spellLevel(0)).toBe('Cantrip');
     expect(spellLevel(3)).toBe('3rd level');
     expect(humanize('simple-weapons')).toBe('Simple weapons');
-    expect(entryLink('spells', 'fireball')).toBe('#/glossary/spells/fireball');
+    expect(entryLink('spells', 'fireball')).toBe('/glossary/spells/fireball');
   });
 
   it('keeps the first sentence of a feature', () => {

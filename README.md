@@ -15,9 +15,12 @@ juanderer/
 ├── package.json              # runs everything with `npm run dev`
 ├── frontend/                 # React app
 │   └── src/
-│       ├── App.tsx           # home page and hash routes
-│       ├── glossary/         # SRD glossary for players: #/glossary/<category>/<entry>
-│       └── srd/              # raw view of the imported SRD: #/srd
+│       ├── App.tsx           # site layout (header, page, footer) and pages by path
+│       ├── router.ts         # paths like /glossary/spells, followed without reloading
+│       ├── components/       # site header and footer
+│       ├── pages/home/       # home page
+│       ├── glossary/         # SRD glossary for players: /glossary/<category>/<entry>
+│       └── srd/              # raw view of the imported SRD: /srd
 ├── shared/                   # Zod schemas and types used by both sides (juanderer-shared)
 │   └── src/
 │       ├── maps/, table/     # maps and table contracts

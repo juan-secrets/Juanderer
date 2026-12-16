@@ -1,7 +1,7 @@
-// The glossary: every SRD entry, browsable by category. #/glossary/<category>/<entry>
-import { CurrentEntry } from './current-entry';
+// The glossary: every SRD entry, browsable by category. /glossary/<category>/<entry>
 import { useState } from 'react';
 import { findGlossaryCategory, groups } from './categories';
+import { CurrentEntry } from './current-entry';
 import { entryLink } from './format';
 import { useCategory, useCategoryCounts } from './data';
 import ClassView from './entries/ClassView';
@@ -39,10 +39,8 @@ export default function GlossaryPage({ category: categoryName, entry: entryIndex
 
   return (
     <div className="glossary">
-      <header className="glossary-header">
-        <a href="#/" className="glossary-brand">
-          Juanderer
-        </a>
+      {/* Under the site header: the glossary's own title and search */}
+      <div className="glossary-header">
         <span className="glossary-title">Glossary</span>
         <div className="glossary-spacer" />
         <label className="glossary-search">
@@ -66,7 +64,7 @@ export default function GlossaryPage({ category: categoryName, entry: entryIndex
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-      </header>
+      </div>
 
       <div className="glossary-body">
         <nav aria-label="Categories" className="glossary-nav">
@@ -76,7 +74,7 @@ export default function GlossaryPage({ category: categoryName, entry: entryIndex
               {group.categories.map((c) => (
                 <a
                   key={c.name}
-                  href={`#/glossary/${c.name}`}
+                  href={`/glossary/${c.name}`}
                   aria-current={c.name === category.name ? 'page' : undefined}
                   onClick={() => setSearch('')}
                 >
@@ -128,7 +126,7 @@ export default function GlossaryPage({ category: categoryName, entry: entryIndex
         </section>
 
         {/* Keyed so a new entry opens scrolled to the top */}
-        <main className="glossary-entry" key={`${category.name}/${selected?.index}`}>
+        <main id="main" className="glossary-entry" key={`${category.name}/${selected?.index}`}>
           {error && <p role="alert">Could not load the glossary: {error}</p>}
           {!error && !entries && <p>Loading…</p>}
           {selected && (

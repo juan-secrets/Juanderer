@@ -11,10 +11,17 @@ const NAV_LINKS = [
 
 interface AppHeaderProps {
   user: Profile | null;
+  // Current path, to show which section is open
+  path: string;
+}
+
+// The section a path belongs to: /glossary/spells is in Glossary
+function isCurrent(href: string, path: string): boolean {
+  return path === href || path.startsWith(`${href}/`);
 }
 
 // Top bar shared by every page: brand, main navigation, then the profile on the right
-export default function AppHeader({ user }: AppHeaderProps) {
+export default function AppHeader({ user, path }: AppHeaderProps) {
   return (
     <header className="app-header">
       <a className="app-header__brand" href="/">
@@ -24,7 +31,9 @@ export default function AppHeader({ user }: AppHeaderProps) {
         <ul>
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
+              <a href={link.href} aria-current={isCurrent(link.href, path) ? 'page' : undefined}>
+                {link.label}
+              </a>
             </li>
           ))}
         </ul>

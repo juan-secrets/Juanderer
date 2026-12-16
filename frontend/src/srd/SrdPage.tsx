@@ -1,4 +1,4 @@
-// Developer page to check what the SRD import put in the database: #/srd
+// Developer page to check what the SRD import put in the database: /srd
 import { useEffect, useState } from 'react';
 import {
   fetchCategories,
@@ -11,7 +11,7 @@ import {
 import './srd.css';
 
 interface Props {
-  // Category shown, from the URL (#/srd/<category>); undefined shows the first one
+  // Category shown, from the URL (/srd/<category>); undefined shows the first one
   category?: string;
 }
 
@@ -78,7 +78,7 @@ export default function SrdPage({ category }: Props) {
           <ul>
             {categories.map((c) => (
               <li key={c.name}>
-                <a href={`#/srd/${c.name}`} aria-current={c.name === selected ? 'page' : undefined}>
+                <a href={`/srd/${c.name}`} aria-current={c.name === selected ? 'page' : undefined}>
                   {c.label} <span className="srd-count">{c.count}</span>
                 </a>
               </li>

@@ -186,5 +186,5 @@ function namesIn(list: string): string[] {
 }
 
 export function entryLink(category: string, index: string): string {
-  return `#/glossary/${category}/${index}`;
+  return `/glossary/${category}/${index}`;
 }
