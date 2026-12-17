@@ -1,0 +1,28 @@
+{
+  "call-lightning": { "areas": [{ "shape": "sphere", "size": 5 }] },
+  "eldritch-blast": {
+    "projectiles": 1,
+    "scaling": { "by": "character-level", "levels": [5, 11, 17], "projectiles": 1 }
+  },
+  "find-steed": null,
+  "glyph-of-warding": {
+    "damage": [{ "dice": "5d8", "typeChoices": ["acid", "cold", "fire", "lightning", "thunder"] }]
+  },
+  "heat-metal": { "save": null },
+  "ice-knife": {
+    "save": null,
+    "damage": [{ "dice": "1d10", "type": "piercing" }],
+    "scaling": null
+  },
+  "magic-missile": {
+    "projectiles": 3,
+    "scaling": { "by": "slot-level", "projectiles": 1 }
+  },
+  "meld-into-stone": null,
+  "scorching-ray": {
+    "projectiles": 3,
+    "scaling": { "by": "slot-level", "projectiles": 1 }
+  },
+  "spirit-guardians": { "damage": [{ "dice": "3d8", "typeChoices": ["radiant", "necrotic"] }] },
+  "web": { "damage": null }
+}

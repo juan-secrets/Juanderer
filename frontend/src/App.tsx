@@ -1,40 +1,45 @@
-import { useEffect, useState } from 'react';
+import { Route, Routes, useParams } from 'react-router';
+import AppFooter from './components/AppFooter';
+import AppHeader from './components/AppHeader';
+import GlossaryPage from './glossary/GlossaryPage';
+import { useInAppLinks } from './in-app-links';
+import RegisterPage from './pages/auth/RegisterPage';
+import SignInPage from './pages/auth/SignInPage';
+import HomePage from './pages/home/HomePage';
+import NotFoundPage from './pages/not-found/NotFoundPage';
+import SrdPage from './srd/SrdPage';
 
-// Calls the example service and returns the counter value it answers with
-async function fetchCounter(method: 'GET' | 'POST', path: string): Promise<number> {
-  const res = await fetch(`/api/example${path}`, { method });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data: { value: number } = await res.json();
-  return data.value;
+// /glossary/<category>/<entry>, both optional
+function GlossaryRoute() {
+  const { category, entry } = useParams();
+  return <GlossaryPage category={category} entry={entry} />;
 }
 
+// Developer view of the raw import: /srd/<category>
+function SrdRoute() {
+  const { category } = useParams();
+  return <SrdPage category={category} />;
+}
+
+// Layout shared by every page: header and footer around the page of the current address
 export default function App() {
-  const [count, setCount] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  // State is only updated once the response arrives, never synchronously
-  function request(method: 'GET' | 'POST', path: string) {
-    fetchCounter(method, path).then(
-      (value) => {
-        setCount(value);
-        setError(null);
-      },
-      (err: Error) => setError(err.message),
-    );
-  }
-
-  // Loads the current value from the backend when the page opens
-  useEffect(() => {
-    request('GET', '/counter');
-  }, []);
+  useInAppLinks();
 
   return (
-    <main>
-      <h1>juanderer</h1>
-      <button onClick={() => request('POST', '/counter/increment')} disabled={count === null}>
-        {count ?? '...'}
-      </button>
-      {error && <p>Error: {error}</p>}
-    </main>
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <AppHeader />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/glossary/:category?/:entry?" element={<GlossaryRoute />} />
+        <Route path="/srd/:category?" element={<SrdRoute />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      <AppFooter />
+    </>
   );
 }

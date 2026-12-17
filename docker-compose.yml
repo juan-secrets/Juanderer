@@ -1,0 +1,83 @@
+# The whole of Juanderer on your machine, built and run as in production:
+#   docker compose up --build -d     then open http://localhost:8080
+# The database is kept in the db-data volume between runs; `docker compose down -v` deletes it.
+
+x-server: &server
+  build:
+    context: .
+    target: server
+  image: juanderer-server
+  environment: &server-environment
+    NODE_ENV: production
+    DATABASE_URL: postgres://juanderer:juanderer@db:5432/juanderer
+    # Values for this machine only. A real deployment sets its own (see backend/.env.example)
+    JWT_SECRET: ${JWT_SECRET:-local-docker-jwt-secret-not-for-a-real-deployment}
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:-local-docker-internal-token-not-for-a-real-deployment}
+    # Served over plain http://localhost, so cookies cannot require HTTPS here
+    COOKIE_SECURE: 'false'
+    # nginx (web) is in front of the server: the caller's IP is the one it adds
+    TRUST_PROXY: '1'
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: juanderer
+      POSTGRES_PASSWORD: juanderer
+      POSTGRES_DB: juanderer
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'juanderer', '-d', 'juanderer']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Prepares the database, then exits: runs the migrations, then imports the SRD (`npm run
+  # setup`). The first run downloads the SRD files (needs internet); the srd-cache volume keeps
+  # them for the next runs. The demo campaign will be added here.
+  setup:
+    <<: *server
+    command: ['node', '--import', 'tsx', 'src/setup.ts']
+    environment:
+      <<: *server-environment
+      SRD_CACHE_DIR: /srd-cache
+    volumes:
+      - srd-cache:/srd-cache
+    depends_on:
+      db:
+        condition: service_healthy
+
+  server:
+    <<: *server
+    # Forwards `docker compose stop` to Node, which ignores it when it is process 1
+    init: true
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    # This machine only: the secrets above are public, so nobody else on the network may reach it
+    ports:
+      - '127.0.0.1:8080:80'
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  srd-cache:

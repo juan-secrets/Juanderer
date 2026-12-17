@@ -1,0 +1,57 @@
+{
+  "alert": {
+    "effects": [{ "type": "bonus", "to": "initiative", "value": "proficiency-bonus" }]
+  },
+  "magic-initiate": {
+    "effects": [
+      {
+        "type": "learn-spells",
+        "lists": ["cleric", "druid", "wizard"],
+        "cantrips": 2,
+        "level1": 1,
+        "abilityChoices": ["int", "wis", "cha"],
+        "freeCastsPerLongRest": 1
+      }
+    ]
+  },
+  "savage-attacker": {
+    "effects": [{ "type": "roll-damage-twice", "per": "turn" }]
+  },
+  "skilled": {
+    "effects": [{ "type": "proficiency-choice", "count": 3, "kinds": ["skill", "tool"] }]
+  },
+  "ability-score-improvement": {
+    "effects": [{ "type": "ability-increase", "amounts": [[2], [1, 1]], "max": 20 }]
+  },
+  "grappler": {
+    "effects": [
+      { "type": "ability-increase", "amounts": [[1]], "abilities": ["str", "dex"], "max": 20 },
+      {
+        "type": "roll-mode",
+        "roll": "attack",
+        "mode": "advantage",
+        "who": "self",
+        "when": "target-grappled-by-self"
+      }
+    ]
+  },
+  "archery": {
+    "effects": [{ "type": "bonus", "to": "attack", "value": 2, "when": "ranged-weapon" }]
+  },
+  "defense": {
+    "effects": [{ "type": "bonus", "to": "armor-class", "value": 1, "when": "wearing-armor" }]
+  },
+  "great-weapon-fighting": {
+    "effects": [{ "type": "damage-die-minimum", "value": 3, "when": "two-handed-melee-weapon" }]
+  },
+  "two-weapon-fighting": {
+    "effects": [
+      {
+        "type": "bonus",
+        "to": "damage",
+        "value": "ability-modifier",
+        "when": "light-weapon-extra-attack"
+      }
+    ]
+  }
+}

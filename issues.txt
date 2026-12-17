@@ -1,0 +1,53 @@
+60	OPEN	Signed-in home page		2026-12-15T02:54:33Z
+58	OPEN	Signed-out home page		2026-12-15T02:54:39Z
+56	OPEN	Shared contracts for maps and table		2026-12-08T15:39:03Z
+51	OPEN	AI usage section in the README	documentation	2026-10-26T15:25:06Z
+50	OPEN	Onboarding guide and newcomer test under 15 minutes	documentation	2026-10-26T15:24:46Z
+49	OPEN	Technical documentation (architecture, ADRs, data model, sync, CI/CD)	documentation	2026-10-26T15:24:28Z
+48	OPEN	User documentation (GM, player, dice cheat sheet, FAQ)	documentation	2026-10-26T15:24:04Z
+47	OPEN	Mobile accessibility: screen reader, dynamic text, touch targets		2026-10-26T15:22:50Z
+46	OPEN	Mobile character sheet and dice roller		2026-10-26T15:22:35Z
+45	OPEN	Mobile character creation with the shared rules engine		2026-10-26T15:22:22Z
+44	OPEN	Mobile app scaffold on chosen platform		2026-10-26T15:22:08Z
+43	OPEN	Demo campaign: 4 characters, 3 maps, 3 encounters		2026-10-26T15:21:45Z
+42	OPEN	Handouts revealed on the player view		2026-10-26T15:21:30Z
+41	OPEN	GM notes, NPCs, locations, quests		2026-10-26T15:21:15Z
+40	OPEN	Character life: HP, rests, slots, inventory, money, notes		2026-10-26T15:20:51Z
+39	OPEN	Level-up 1→5 for all SRD classes		2026-10-26T15:20:27Z
+38	OPEN	Approximate health on player view, not by color alone		2026-10-26T15:20:13Z
+37	OPEN	Screen-reader announcements for turns, rolls and damage		2026-10-26T15:19:58Z
+36	OPEN	Conditions with duration, concentration, death saves, temporary HP		2026-10-26T15:19:11Z
+35	OPEN	GM "Add effect" tool (condition, damage/heal, modifier, free effect)		2026-10-26T15:18:54Z
+34	OPEN	Preview, edit and undo results; combat log		2026-10-26T15:18:35Z
+33	OPEN	Area-of-effect targeting and spell slot consumption		2026-10-26T15:18:18Z
+32	OPEN	Damage types, resistances, vulnerabilities, immunities, healing		2026-10-26T15:17:26Z
+31	OPEN	Resolve attacks vs AC and saves vs DC		2026-10-26T15:17:08Z
+30	OPEN	Initiative and turn order		2026-10-26T15:16:51Z
+29	OPEN	Place an encounter on a map in one click		2026-10-26T15:16:39Z
+28	OPEN	Encounter builder with 5e difficulty		2026-10-26T15:16:22Z
+27	OPEN	Bestiary: search, filters (type, CR, size), monster sheet		2026-10-26T15:16:05Z
+26	OPEN	Keyboard token movement and text alternative of the map		2026-10-26T15:15:47Z
+25	OPEN	Never send hidden data to the player view		2026-10-26T15:15:14Z
+24	OPEN	Player view window for a second screen		2026-10-26T15:14:47Z
+23	OPEN	Real-time sync between GM view and player view		2026-10-26T15:14:24Z
+22	OPEN	Distance measurement and area templates		2026-10-26T15:13:49Z
+21	OPEN	Line of sight and fog of war (manual + automatic)		2026-10-26T15:13:24Z
+20	OPEN	Walls and doors blocking movement and sight		2026-10-26T15:12:47Z
+19	OPEN	Map editor: square/hex grid, background, decor, layers		2026-10-26T15:12:28Z
+18	OPEN	Interactive character sheet: click a skill to roll		2026-10-26T15:12:06Z
+17	OPEN	Character builder: skills, proficiencies, equipment, spells		2026-10-26T15:11:45Z
+16	OPEN	Character builder: ability scores (point buy, standard array, 4d6)		2026-10-26T15:11:27Z
+15	OPEN	Character builder: species, class, background		2026-10-26T15:11:05Z
+14	OPEN	Reference characters test suite		2026-10-26T15:10:29Z
+13	OPEN	Derived stats engine: modifiers, proficiency, AC, HP, saves, slots, weight		2026-10-26T15:10:05Z
+12	OPEN	Rules data format for actions and effects		2026-10-26T15:09:42Z
+11	OPEN	Dice tests, including statistical distribution		2026-10-26T15:09:18Z
+10	OPEN	Dice probabilities: min, max, mean, distribution		2026-10-26T15:08:45Z
+9	OPEN	Server-side dice roller with secure RNG; public, private and hidden rolls; history		2026-10-26T15:08:18Z
+8	OPEN	Dice notation parser with explained errors		2026-10-26T15:07:36Z
+7	OPEN	Server-side permission checks (GM, player, campaign)		2026-10-26T15:06:41Z
+6	OPEN	Campaigns: create, invite by link or code, GM/player roles		2026-10-26T15:05:59Z
+5	OPEN	Accounts and auth: hashed passwords, secure sessions		2026-12-15T16:10:29Z
+4	OPEN	Replayable, versioned SRD 5e import		2026-12-11T10:23:28Z
+3	OPEN	Add README, CONTRIBUTING, LICENSE, CHANGELOG, CODE_OF_CONDUCT and SRD attribution	documentation	2026-10-26T15:02:56Z
+2	OPEN	Set up repo structure		2026-10-26T15:01:53Z

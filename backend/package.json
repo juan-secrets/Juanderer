@@ -3,23 +3,38 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n gateway,example,maps,table -c magenta,yellow,green,blue \"npm run dev:gateway\" \"npm run dev:example\" \"npm run dev:maps\" \"npm run dev:table\"",
+    "dev": "concurrently -n gateway,auth,srd,maps,table -c magenta,yellow,green,cyan,blue \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:srd\" \"npm run dev:maps\" \"npm run dev:table\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
-    "dev:example": "tsx watch src/services/example/index.ts",
+    "dev:auth": "tsx watch src/services/auth/index.ts",
+    "dev:srd": "tsx watch src/services/srd/index.ts",
     "dev:maps": "tsx watch src/services/maps/index.ts",
     "dev:table": "tsx watch src/services/table/index.ts",
+    "setup": "tsx src/setup.ts",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "srd:import": "tsx src/services/srd/import.ts",
+    "srd:fetch": "tsx src/services/srd/fetch.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "http-proxy-middleware": "^4.2.2",
-    "pg": "^8.23.1"
+    "jose": "^6.3.1",
+    "juanderer-shared": "*",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "concurrently": "^10.0.7",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

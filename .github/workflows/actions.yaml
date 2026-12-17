@@ -118,7 +118,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # ORM not chosen yet: skipped until a `db:migrate` script exists.
+      # Creates the tables of every service (one PostgreSQL schema each) in the test database.
       - name: Apply database migrations
         run: npm run db:migrate --if-present
 

@@ -1,0 +1,55 @@
+{
+  "potions-of-healing": {
+    "forms": [
+      {
+        "name": "Potion of Healing",
+        "rarity": "common",
+        "action": { "healing": { "dice": "2d4+2", "addModifier": false } }
+      },
+      {
+        "name": "Potion of Healing (Greater)",
+        "rarity": "uncommon",
+        "action": { "healing": { "dice": "4d4+4", "addModifier": false } }
+      },
+      {
+        "name": "Potion of Healing (Superior)",
+        "rarity": "rare",
+        "action": { "healing": { "dice": "8d4+8", "addModifier": false } }
+      },
+      {
+        "name": "Potion of Healing (Supreme)",
+        "rarity": "very-rare",
+        "action": { "healing": { "dice": "10d4+20", "addModifier": false } }
+      }
+    ]
+  },
+  "belt-of-giant-strength": {
+    "forms": [
+      {
+        "name": "Belt of Giant Strength (Hill)",
+        "rarity": "rare",
+        "effects": [{ "type": "set-ability-score", "ability": "str", "value": 21 }]
+      },
+      {
+        "name": "Belt of Giant Strength (Frost or Stone)",
+        "rarity": "very-rare",
+        "effects": [{ "type": "set-ability-score", "ability": "str", "value": 23 }]
+      },
+      {
+        "name": "Belt of Giant Strength (Fire)",
+        "rarity": "very-rare",
+        "effects": [{ "type": "set-ability-score", "ability": "str", "value": 25 }]
+      },
+      {
+        "name": "Belt of Giant Strength (Cloud)",
+        "rarity": "legendary",
+        "effects": [{ "type": "set-ability-score", "ability": "str", "value": 27 }]
+      },
+      {
+        "name": "Belt of Giant Strength (Storm)",
+        "rarity": "legendary",
+        "effects": [{ "type": "set-ability-score", "ability": "str", "value": 29 }]
+      }
+    ]
+  }
+}
