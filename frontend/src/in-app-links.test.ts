@@ -1,25 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { isInAppClick, pathFromLegacyHash, routeOf } from './router';
+import { isInAppClick, pathFromLegacyHash } from './in-app-links';
 
-describe('routes', () => {
-  it('reads the page and its parts from the path', () => {
-    expect(routeOf('/')).toEqual({ page: 'home' });
-    expect(routeOf('/glossary')).toEqual({ page: 'glossary' });
-    expect(routeOf('/glossary/spells')).toEqual({ page: 'glossary', category: 'spells' });
-    expect(routeOf('/glossary/spells/fireball/')).toEqual({
-      page: 'glossary',
-      category: 'spells',
-      entry: 'fireball',
-    });
-    expect(routeOf('/srd/skills')).toEqual({ page: 'srd', category: 'skills' });
-  });
-
-  it('shows the home page for sections that do not exist yet', () => {
-    expect(routeOf('/play')).toEqual({ page: 'home' });
-    expect(routeOf('/characters/new')).toEqual({ page: 'home' });
-  });
-
-  it('turns old #/ links into paths', () => {
+describe('old links', () => {
+  it('turns #/ links into paths', () => {
     expect(pathFromLegacyHash('#/glossary/monsters/goblin-boss')).toBe(
       '/glossary/monsters/goblin-boss',
     );

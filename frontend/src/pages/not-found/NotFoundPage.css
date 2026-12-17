@@ -1,0 +1,17 @@
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+.not-found__title {
+  color: var(--color-crimson);
+  font-size: 2.5rem;
+}
+
+.not-found__link {
+  color: var(--color-crimson);
+  font-weight: 700;
+}

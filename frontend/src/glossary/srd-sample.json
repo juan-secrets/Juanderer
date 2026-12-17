@@ -1,0 +1,444 @@
+{
+  "spells": [
+    {
+      "index": "fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "classes": ["sorcerer", "wizard"],
+      "castingTime": {
+        "unit": "action",
+        "amount": 1,
+        "text": "Action"
+      },
+      "ritual": false,
+      "concentration": false,
+      "range": {
+        "kind": "distance",
+        "feet": 150
+      },
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": "a ball of bat guano and sulfur"
+      },
+      "duration": "Instantaneous",
+      "description": [
+        "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a Dexterity saving throw, taking 8d6 Fire damage on a failed save or half as much damage on a successful one.",
+        "Flammable objects in the area that aren't being worn or carried start burning."
+      ],
+      "higherLevels": "The damage increases by 1d6 for each spell slot level above 3.",
+      "action": {
+        "save": {
+          "ability": "dex",
+          "onSuccess": "half"
+        },
+        "areas": [
+          {
+            "shape": "sphere",
+            "size": 20
+          }
+        ],
+        "damage": [
+          {
+            "dice": "8d6",
+            "type": "fire"
+          }
+        ],
+        "scaling": {
+          "by": "slot-level",
+          "damage": "1d6"
+        }
+      }
+    },
+    {
+      "index": "fire-bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "evocation",
+      "classes": ["sorcerer", "wizard"],
+      "castingTime": {
+        "unit": "action",
+        "amount": 1,
+        "text": "Action"
+      },
+      "ritual": false,
+      "concentration": false,
+      "range": {
+        "kind": "distance",
+        "feet": 120
+      },
+      "components": {
+        "verbal": true,
+        "somatic": true
+      },
+      "duration": "Instantaneous",
+      "description": [
+        "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn't being worn or carried."
+      ],
+      "cantripUpgrade": "The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+      "action": {
+        "attack": "ranged",
+        "damage": [
+          {
+            "dice": "1d10",
+            "type": "fire"
+          }
+        ],
+        "scaling": {
+          "by": "character-level",
+          "levels": [5, 11, 17],
+          "damage": "1d10"
+        }
+      }
+    },
+    {
+      "index": "magic-missile",
+      "name": "Magic Missile",
+      "level": 1,
+      "school": "evocation",
+      "classes": ["sorcerer", "wizard"],
+      "castingTime": {
+        "unit": "action",
+        "amount": 1,
+        "text": "Action"
+      },
+      "ritual": false,
+      "concentration": false,
+      "range": {
+        "kind": "distance",
+        "feet": 120
+      },
+      "components": {
+        "verbal": true,
+        "somatic": true
+      },
+      "duration": "Instantaneous",
+      "description": [
+        "You create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several."
+      ],
+      "higherLevels": "The spell creates one more dart for each spell slot level above 1.",
+      "action": {
+        "projectiles": 3,
+        "damage": [
+          {
+            "dice": "1d4+1",
+            "type": "force"
+          }
+        ],
+        "scaling": {
+          "by": "slot-level",
+          "projectiles": 1
+        }
+      }
+    },
+    {
+      "index": "cure-wounds",
+      "name": "Cure Wounds",
+      "level": 1,
+      "school": "abjuration",
+      "classes": ["bard", "cleric", "druid", "paladin", "ranger"],
+      "castingTime": {
+        "unit": "action",
+        "amount": 1,
+        "text": "Action"
+      },
+      "ritual": false,
+      "concentration": false,
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "verbal": true,
+        "somatic": true
+      },
+      "duration": "Instantaneous",
+      "description": [
+        "A creature you touch regains a number of Hit Points equal to 2d8 plus your spellcasting ability modifier."
+      ],
+      "higherLevels": "The healing increases by 2d8 for each spell slot level above 1.",
+      "action": {
+        "healing": {
+          "dice": "2d8",
+          "addModifier": true
+        },
+        "scaling": {
+          "by": "slot-level",
+          "healing": "2d8"
+        }
+      }
+    },
+    {
+      "index": "shield",
+      "name": "Shield",
+      "level": 1,
+      "school": "abjuration",
+      "classes": ["sorcerer", "wizard"],
+      "castingTime": {
+        "unit": "reaction",
+        "amount": 1,
+        "trigger": "which you take when you are hit by an attack roll or targeted by the Magic Missile spell",
+        "text": "Reaction, which you take when you are hit by an attack roll or targeted by the Magic Missile spell"
+      },
+      "ritual": false,
+      "concentration": false,
+      "range": {
+        "kind": "self"
+      },
+      "components": {
+        "verbal": true,
+        "somatic": true
+      },
+      "duration": "1 round",
+      "description": [
+        "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile."
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "index": "club",
+      "name": "Club",
+      "categories": ["melee-weapons", "simple-melee-weapons", "simple-weapons", "weapons"],
+      "cost": {
+        "amount": 1,
+        "unit": "sp"
+      },
+      "costInCp": 10,
+      "weight": 2,
+      "weapon": {
+        "category": "simple",
+        "kind": "melee",
+        "damage": {
+          "dice": "1d4",
+          "type": "bludgeoning"
+        },
+        "properties": ["light"],
+        "mastery": "slow"
+      }
+    },
+    {
+      "index": "longsword",
+      "name": "Longsword",
+      "categories": ["martial-melee-weapons", "martial-weapons", "melee-weapons", "weapons"],
+      "cost": {
+        "amount": 15,
+        "unit": "gp"
+      },
+      "costInCp": 1500,
+      "weight": 3,
+      "weapon": {
+        "category": "martial",
+        "kind": "melee",
+        "damage": {
+          "dice": "1d8",
+          "type": "slashing"
+        },
+        "versatileDamage": {
+          "dice": "1d10",
+          "type": "slashing"
+        },
+        "properties": ["versatile"],
+        "mastery": "sap"
+      }
+    },
+    {
+      "index": "glaive",
+      "name": "Glaive",
+      "categories": ["martial-melee-weapons", "martial-weapons", "melee-weapons", "weapons"],
+      "cost": {
+        "amount": 20,
+        "unit": "gp"
+      },
+      "costInCp": 2000,
+      "weight": 6,
+      "weapon": {
+        "category": "martial",
+        "kind": "melee",
+        "damage": {
+          "dice": "1d10",
+          "type": "slashing"
+        },
+        "properties": ["heavy", "reach", "two-handed"],
+        "mastery": "graze"
+      }
+    },
+    {
+      "index": "greatsword",
+      "name": "Greatsword",
+      "categories": ["martial-melee-weapons", "martial-weapons", "melee-weapons", "weapons"],
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "costInCp": 5000,
+      "weight": 6,
+      "weapon": {
+        "category": "martial",
+        "kind": "melee",
+        "damage": {
+          "dice": "2d6",
+          "type": "slashing"
+        },
+        "properties": ["heavy", "two-handed"],
+        "mastery": "graze"
+      }
+    },
+    {
+      "index": "scimitar",
+      "name": "Scimitar",
+      "categories": ["martial-melee-weapons", "martial-weapons", "melee-weapons", "weapons"],
+      "cost": {
+        "amount": 25,
+        "unit": "gp"
+      },
+      "costInCp": 2500,
+      "weight": 3,
+      "weapon": {
+        "category": "martial",
+        "kind": "melee",
+        "damage": {
+          "dice": "1d6",
+          "type": "slashing"
+        },
+        "properties": ["finesse", "light"],
+        "mastery": "nick"
+      }
+    },
+    {
+      "index": "longbow",
+      "name": "Longbow",
+      "categories": ["martial-ranged-weapons", "martial-weapons", "ranged-weapons", "weapons"],
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "costInCp": 500,
+      "weight": 2,
+      "weapon": {
+        "category": "martial",
+        "kind": "ranged",
+        "damage": {
+          "dice": "1d8",
+          "type": "piercing"
+        },
+        "range": {
+          "normal": 150,
+          "long": 600
+        },
+        "properties": ["ammunition", "heavy", "two-handed"],
+        "mastery": "slow",
+        "ammunition": "arrows"
+      }
+    },
+    {
+      "index": "arrows",
+      "name": "Arrows",
+      "categories": ["ammunition"],
+      "cost": {
+        "amount": 1,
+        "unit": "gp"
+      },
+      "costInCp": 100,
+      "weight": 1,
+      "bundleSize": 20,
+      "storage": "quiver"
+    },
+    {
+      "index": "leather-armor",
+      "name": "Leather Armor",
+      "categories": ["armor", "light-armor"],
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "costInCp": 1000,
+      "weight": 10,
+      "armor": {
+        "category": "light",
+        "baseAc": 11,
+        "addDex": true,
+        "stealthDisadvantage": false,
+        "donTime": "1 minute",
+        "doffTime": "1 minute"
+      }
+    },
+    {
+      "index": "hide-armor",
+      "name": "Hide Armor",
+      "categories": ["armor", "medium-armor"],
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "costInCp": 1000,
+      "weight": 12,
+      "armor": {
+        "category": "medium",
+        "baseAc": 12,
+        "addDex": true,
+        "maxDex": 2,
+        "stealthDisadvantage": false,
+        "donTime": "5 minutes",
+        "doffTime": "1 minute"
+      }
+    },
+    {
+      "index": "chain-shirt",
+      "name": "Chain Shirt",
+      "categories": ["armor", "medium-armor"],
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "costInCp": 5000,
+      "weight": 14,
+      "armor": {
+        "category": "medium",
+        "baseAc": 13,
+        "addDex": true,
+        "maxDex": 2,
+        "stealthDisadvantage": false,
+        "donTime": "5 minutes",
+        "doffTime": "1 minute"
+      }
+    },
+    {
+      "index": "plate-armor",
+      "name": "Plate Armor",
+      "categories": ["armor", "heavy-armor"],
+      "cost": {
+        "amount": 1500,
+        "unit": "gp"
+      },
+      "costInCp": 150000,
+      "weight": 65,
+      "armor": {
+        "category": "heavy",
+        "baseAc": 18,
+        "addDex": false,
+        "strengthMinimum": 15,
+        "stealthDisadvantage": true,
+        "donTime": "10 minutes",
+        "doffTime": "5 minutes"
+      }
+    },
+    {
+      "index": "shield",
+      "name": "Shield",
+      "categories": ["armor", "shields"],
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "costInCp": 1000,
+      "weight": 6,
+      "armor": {
+        "category": "shield",
+        "baseAc": 2,
+        "addDex": false,
+        "stealthDisadvantage": false
+      }
+    }
+  ]
+}

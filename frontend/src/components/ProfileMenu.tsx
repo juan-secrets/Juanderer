@@ -1,28 +1,31 @@
+import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
 import './ProfileMenu.css';
 
-// Minimal shape of the signed-in user: will come from the auth service later
-export interface Profile {
-  displayName: string;
-}
+// Signed in: name, avatar and sign out. Guest: links to sign in or to create an account
+export default function ProfileMenu() {
+  const { user, loading, signOut } = useAuth();
+  const navigate = useNavigate();
 
-interface ProfileMenuProps {
-  // null until authentication exists: the menu then shows the account links
-  user: Profile | null;
-}
+  // Empty while the session is checked, so a returning user does not see the guest links flash
+  if (loading) return <div className="profile-menu" />;
 
-// Signed in: avatar and name. Guest: links to sign in or to create an account
-export default function ProfileMenu({ user }: ProfileMenuProps) {
   if (!user) {
     return (
       <div className="profile-menu">
-        <a className="profile-menu__sign-in" href="/sign-in">
+        <Link className="profile-menu__sign-in" to="/sign-in">
           Sign in
-        </a>
-        <a className="profile-menu__register" href="/register">
+        </Link>
+        <Link className="profile-menu__register" to="/register">
           Register
-        </a>
+        </Link>
       </div>
     );
+  }
+
+  async function handleSignOut() {
+    await signOut();
+    navigate('/');
   }
 
   return (
@@ -31,6 +34,9 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
       <span className="profile-menu__avatar" aria-hidden="true">
         {user.displayName.charAt(0).toUpperCase()}
       </span>
+      <button className="profile-menu__sign-out" type="button" onClick={handleSignOut}>
+        Sign out
+      </button>
     </div>
   );
 }

@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+coverage
+.git
+.github
+docs
+*.pdf
+# Downloaded by the setup container into its own volume, not copied from this machine
+backend/.srd-cache
+# Local secrets: the containers get their settings from docker-compose.yml
+backend/.env

@@ -1,8 +1,5 @@
-import pg from 'pg';
 import { databaseUrl } from '../../config';
+import { createPool } from '../../lib/db';
 
-// Connection pool to PostgreSQL; connects lazily on the first query
-export const pool = new pg.Pool({ connectionString: databaseUrl });
-
-// Prevents a dropped idle connection from crashing the service
-pool.on('error', (err) => console.error('postgres error:', err.message));
+// Connection pool of the srd service and its import scripts; connects on the first query
+export const pool = createPool(databaseUrl);

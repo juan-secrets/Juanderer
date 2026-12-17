@@ -1,9 +1,5 @@
+import { srdSchemas } from 'juanderer-shared';
 import { describe, expect, it } from 'vitest';
-// The real parsed SRD data, so the wording is checked against what the glossary shows
-import { parseEquipment } from '../../../backend/src/services/srd/equipment';
-import { readDataFile } from '../../../backend/src/services/srd/importer';
-import { scope } from '../../../backend/src/services/srd/scope';
-import { parseSpells } from '../../../backend/src/services/srd/spells';
 import {
   castingTime,
   challengeRating,
@@ -19,15 +15,14 @@ import {
   spellLevel,
   spellRange,
 } from './format';
+import sample from './srd-sample.json';
 
-const spells = parseSpells(
-  readDataFile('spells.json'),
-  readDataFile('spell-actions.json'),
-  scope,
-  new Set(['fireball']),
-);
+// A few real SRD entries, as the srd service serves them: copied from the import's output, so
+// the wording is checked against what the glossary shows. Checked against the shared schemas,
+// so the test fails if the entry format changes and the sample is not updated with it.
+const spells = sample.spells.map((s) => srdSchemas.spells.parse(s));
 const spell = (index: string) => spells.find((s) => s.index === index)!;
-const equipment = parseEquipment(readDataFile('equipment.json'));
+const equipment = sample.equipment.map((e) => srdSchemas.equipment.parse(e));
 const names = (items: { name: string }[]) => items.map((i) => i.name);
 
 describe('glossary numbers and labels', () => {

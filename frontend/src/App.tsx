@@ -1,25 +1,44 @@
+import { Route, Routes, useParams } from 'react-router';
 import AppFooter from './components/AppFooter';
 import AppHeader from './components/AppHeader';
 import GlossaryPage from './glossary/GlossaryPage';
+import { useInAppLinks } from './in-app-links';
+import RegisterPage from './pages/auth/RegisterPage';
+import SignInPage from './pages/auth/SignInPage';
 import HomePage from './pages/home/HomePage';
-import { routeOf, useInAppLinks, usePath } from './router';
+import NotFoundPage from './pages/not-found/NotFoundPage';
 import SrdPage from './srd/SrdPage';
 
+// /glossary/<category>/<entry>, both optional
+function GlossaryRoute() {
+  const { category, entry } = useParams();
+  return <GlossaryPage category={category} entry={entry} />;
+}
+
+// Developer view of the raw import: /srd/<category>
+function SrdRoute() {
+  const { category } = useParams();
+  return <SrdPage category={category} />;
+}
+
+// Layout shared by every page: header and footer around the page of the current address
 export default function App() {
   useInAppLinks();
-  const path = usePath();
-  const route = routeOf(path);
 
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {/* No authentication yet: every visitor is a guest */}
-      <AppHeader user={null} path={path} />
-      {route.page === 'glossary' && <GlossaryPage category={route.category} entry={route.entry} />}
-      {route.page === 'srd' && <SrdPage category={route.category} />}
-      {route.page === 'home' && <HomePage />}
+      <AppHeader />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/glossary/:category?/:entry?" element={<GlossaryRoute />} />
+        <Route path="/srd/:category?" element={<SrdRoute />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
       <AppFooter />
     </>
   );

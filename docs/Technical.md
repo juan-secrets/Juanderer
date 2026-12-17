@@ -34,20 +34,20 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Web front-end   | React 19 + Vite                                                                                                     | Yes                            |
 | Web state       | TanStack Query (server data) + Zustand (live table state)                                                           | Planned                        |
 | Map rendering   | PixiJS 8 (WebGL), with an accessible DOM token list alongside                                                       | Planned                        |
-| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (`example` service)        |
+| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (`auth`, `srd`)            |
 | API entry point | Gateway (Express + `http-proxy-middleware`) forwarding `/api/<service>/*` to each service                           | Yes                            |
 | Database        | PostgreSQL (relational + JSONB for raw SRD entries)                                                                 | Yes                            |
 | Database access | `pg` connection pool, SQL queries                                                                                   | Yes                            |
-| Migrations      | To decide: a SQL migration tool (for example `node-pg-migrate`)                                                     | No                             |
+| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (`auth`, `srd`)            |
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
 | Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Planned                        |
 | Mobile          | React Native with Expo, **Android** target                                                                          | Planned                        |
-| Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile                           | Planned                        |
+| Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
 | Tests           | Vitest (unit) · Playwright (web E2E) · Jest + React Native Testing Library (mobile UI)                              | Planned                        |
 | CI/CD           | GitHub Actions: typecheck, tests, build on every PR; deploy on merge to `main`; Android APK artifact on every merge | Planned                        |
-| Local setup     | `npm install`, copy `backend/.env.example` to `backend/.env`, `npm run dev`                                         | Yes (needs a local PostgreSQL) |
+| Local setup     | `npm install`, `npm run setup` (database, migrations, SRD import), `npm run dev`                                    | Yes (needs a local PostgreSQL) |
 
 ### Repository layout
 
@@ -58,16 +58,20 @@ juanderer/
 │   ├── vite.config.ts        # dev server proxies /api to the gateway (port 3000)
 │   └── src/
 ├── backend/
-│   ├── .env.example          # DATABASE_URL template
+│   ├── .env.example          # optional settings: DATABASE_URL, secrets
 │   └── src/
-│       ├── config.ts         # service ports, gateway port, database URL
+│       ├── config.ts         # service ports, gateway port, database URL, secrets
+│       ├── setup.ts          # `npm run setup`: database, migrations, SRD import
+│       ├── main.ts           # production: the gateway and every service in one process
+│       ├── lib/              # server kit shared by the services
 │       ├── gateway/          # single entry point on port 3000
 │       └── services/
-│           └── example/      # template service (port 3001), `db.ts` holds the pg pool
+│           ├── auth/         # accounts and sessions (port 3001)
+│           └── srd/          # SRD reference data (port 3002)
 └── docs/
 ```
 
-Planned workspaces: `rules/` (shared rules engine), `shared/` (types and Zod schemas) and `mobile/` (Expo app), each added to the root `workspaces` list.
+`shared/` (Zod schemas and types for both sides) is a workspace too. Planned workspaces: `rules/` (shared rules engine) and `mobile/` (Expo app), each added to the root `workspaces` list.
 
 ### Ports in development
 
@@ -107,7 +111,7 @@ _Consequence:_ a canvas is invisible to screen readers, so the map ships with a 
 | Fastify, single server                              | Not chosen: built-in schema validation and faster routing, but a new framework to learn; validation will come from Zod instead.                                                                                                                                                                                                                    |
 | NestJS                                              | Rejected: strong structure, but decorators, modules and dependency injection are a lot to learn.                                                                                                                                                                                                                                                   |
 
-Adding a service: copy `backend/src/services/example/`, register its port in `backend/src/config.ts`, add a `dev:<name>` script in `backend/package.json`. It is then reachable at `/api/<name>/...`.
+Adding a service: the steps are in the README ("Adding a service"). In short, an `app.ts` built with the server kit (`backend/src/lib/`), its port in `backend/src/config.ts`, a `dev:<name>` script, and an entry in `backend/src/main.ts`. It is then reachable at `/api/<name>/...`.
 
 ### Database and access layer
 
@@ -123,7 +127,7 @@ Adding a service: copy `backend/src/services/example/`, register its port in `ba
 | Prisma                            | Not chosen for now: typed client and migrations, but adds a schema file and a generation step to every service.                                                         |
 | Drizzle                           | Possible later if typed queries become necessary; it works on top of the same `pg` driver.                                                                              |
 
-**Open point:** a migration tool is still needed so every developer and the hosted database share the same schema. Decide it before the first table is created.
+**Migrations:** `node-pg-migrate`, with plain SQL files in `backend/src/services/<name>/db/migrations/` (`0001_<what>.sql`, with an `-- Up Migration` and a `-- Down Migration` part). Each service owns a PostgreSQL schema named after it and keeps its migrations table there, so owners add migrations without touching each other: `auth.users`, `srd.entries`. `npm run db:migrate` applies them all; `npm run setup` and the CI run it too.
 
 ### Real-time transport
 
