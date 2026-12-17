@@ -1,20 +1,10 @@
-import express from 'express';
-import { services } from '../../config';
-import { pool } from './db';
+import { databaseUrl, internalToken, services } from '../../config';
+import { createPool } from '../../lib/db';
+import { createApp } from './app';
 
-// Maps as the GM draws them: grid, background, layers, walls, doors
-const app = express();
-app.use(express.json());
+const app = createApp({ pool: createPool(databaseUrl), internalToken });
 
-app.get('/health', async (_req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ service: 'maps', database: 'connected' });
-  } catch {
-    res.json({ service: 'maps', database: 'disconnected' });
-  }
-});
-
-app.listen(services.maps.port, () => {
-  console.log(`maps service listening on http://localhost:${services.maps.port}`);
+// Loopback only, as in main.ts: from outside, the gateway is the only door
+app.listen(services.maps.port, '127.0.0.1', () => {
+  console.log(`maps service listening on http://127.0.0.1:${services.maps.port}`);
 });
