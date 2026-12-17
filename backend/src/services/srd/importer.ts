@@ -4,6 +4,7 @@
 // Works offline: the source files are downloaded once (see data.ts), then read from the cache.
 import type pg from 'pg';
 import { srdSchemas, type SrdCategoryName, type SrdEntry } from 'juanderer-shared';
+import { transaction } from '../../lib/db';
 import { categories } from './categories';
 import { ensureSourceData, manifest, readDataFile } from './data';
 import { scope } from './scope';
@@ -64,21 +65,13 @@ export async function importSrd(
     parsed.filter((c) => c.skipped > 0).map((c) => [c.name, c.skipped]),
   );
 
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
+  await transaction(db, async (client) => {
     const importId = await recordImport(client, manifest, counts, scope, schema);
     await clearEntries(client, schema);
     for (const category of parsed) {
       const raw = category.entries.map((e) => category.raw.get(e.index));
       await insertEntries(client, importId, category.name, category.entries, raw, schema);
     }
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
   return { version: manifest.srdVersion, counts, skipped };
 }
