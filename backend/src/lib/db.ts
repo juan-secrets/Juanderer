@@ -14,15 +14,20 @@ export async function transaction<T>(
   work: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
   const client = await pool.connect();
+  let rollbackFailed = false;
   try {
     await client.query('BEGIN');
     const result = await work(client);
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    // Fails too when the connection dropped: `err` is the real cause, so it is the one thrown
+    await client.query('ROLLBACK').catch(() => {
+      rollbackFailed = true;
+    });
     throw err;
   } finally {
-    client.release();
+    // true: the pool closes this connection instead of lending it again mid-transaction
+    client.release(rollbackFailed);
   }
 }

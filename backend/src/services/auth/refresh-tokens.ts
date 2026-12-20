@@ -5,7 +5,9 @@ import { transaction } from '../../lib/db';
 export const REFRESH_TOKEN_TTL_DAYS = 30;
 
 // Two tabs sharing the cookie can refresh at the same moment: the second one presents a token
-// the first just replaced. Within this window that is not treated as theft.
+// the first just replaced. Within this window that is not treated as theft: the token is still
+// refused, but its session stays open. The trade-off: a stolen token replayed this soon does not
+// sign the thief or the user out.
 const CONCURRENT_REFRESH_SECONDS = 30;
 
 function hashToken(token: string): string {
