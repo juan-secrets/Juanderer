@@ -12,6 +12,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { HttpError } from '../../lib/errors';
 import { requireUserId } from '../../lib/identity';
+import { requireInternal } from '../../lib/internal';
 import { createServiceApp } from '../../lib/service-app';
 import type { UserDirectory } from '../../lib/users';
 import { parseBody } from '../../lib/validate';
@@ -101,6 +102,17 @@ export function createApp({ pool, internalToken, users }: CampaignsAppOptions): 
   }
 
   const routes = Router();
+
+  // For the other services: who is someone in a campaign? (see lib/campaign-access.ts)
+  const internal = Router();
+  internal.get('/:id/members/:userId', async (req, res) => {
+    const id = idParam(req.params.id);
+    const userId = idParam(req.params.userId);
+    const role = await findRole(pool, id, userId);
+    if (!role) throw new HttpError(404, 'not_member', 'Not in this campaign.');
+    res.json({ role });
+  });
+  routes.use('/internal', requireInternal(internalToken), internal);
 
   routes.get('/', async (req, res) => {
     const campaigns = await listCampaigns(pool, requireUserId(req));

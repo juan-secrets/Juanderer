@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { Campaign, CampaignList, formatJoinCode } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
 import { migrate } from '../../db/migrations';
+import { createCampaignAccess } from '../../lib/campaign-access';
 import { createPool } from '../../lib/db';
 import { INTERNAL_TOKEN_HEADER, USER_ID_HEADER } from '../../lib/identity';
 import { createApp } from './app';
@@ -20,11 +23,17 @@ const app = createApp({
   users: async (ids) => new Map(ids.flatMap((id) => (names.has(id) ? [[id, names.get(id)!]] : []))),
 });
 
+let server: Server | undefined;
+
 beforeAll(async () => {
   await migrate('campaigns', databaseUrl, () => {});
+  server = await new Promise<Server>((resolve) => {
+    const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+  });
 });
 
 afterAll(async () => {
+  server?.close();
   await pool.end();
 });
 
@@ -213,5 +222,29 @@ describe('leaving', () => {
     const res = await gm.removeMember(campaign.id, gm.id);
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('gm_cannot_leave');
+  });
+});
+
+describe('roles for the other services', () => {
+  function access() {
+    const { port } = server!.address() as AddressInfo;
+    return createCampaignAccess(`http://127.0.0.1:${port}`, internalToken);
+  }
+
+  it('tells the role of someone in a campaign, or null', async () => {
+    const { gm, player, campaign } = await party();
+    const roleOf = access();
+    expect(await roleOf(campaign.id, gm.id)).toBe('gm');
+    expect(await roleOf(campaign.id, player.id)).toBe('player');
+    expect(await roleOf(campaign.id, randomUUID())).toBeNull();
+    expect(await roleOf(randomUUID(), gm.id)).toBeNull();
+    expect(await roleOf('not-an-id', gm.id)).toBeNull();
+  });
+
+  it('only answers other services', async () => {
+    const { gm, campaign } = await party();
+    const res = await request(app).get(`/internal/${campaign.id}/members/${gm.id}`);
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('not_found');
   });
 });
