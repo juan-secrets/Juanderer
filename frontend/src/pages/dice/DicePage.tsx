@@ -18,14 +18,14 @@ function Dice() {
           <h2 id="tray-title" className="dice-page__panel-title">
             Roll
           </h2>
-          <DiceTray />
+          <DiceTray chancesOpen />
         </section>
       </div>
     </main>
   );
 }
 
-// /dice: a dice tray of your own
+// /dice: a dice tray of your own and its chances
 export default function DicePage() {
   usePageTitle('Dice');
   return (
