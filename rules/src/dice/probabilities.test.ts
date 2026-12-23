@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DiceError } from './errors';
 import { parseDice } from './parse';
 import { diceProbabilities } from './probabilities';
 
@@ -22,7 +21,7 @@ describe('dice probabilities', () => {
   });
 
   it('adds up to 1', () => {
-    for (const expression of ['3d6', '4d6kh3', '1d20 adv+5', '2d6ro<2', '(1d4+1)*3-1d6']) {
+    for (const expression of ['3d6', '4d6kh3', '1d20 adv+5', '2d6ro<2', '(1d4+1)*3-1d6', '3d6!']) {
       const sum = probabilities(expression).distribution.reduce((s, b) => s + b.probability, 0);
       expect(sum, expression).toBeCloseTo(1, 6);
     }
@@ -57,8 +56,28 @@ describe('dice probabilities', () => {
     expect(probabilities('10-1d6')).toMatchObject({ min: 4, max: 9 });
   });
 
-  it('refuses exploding dice and expressions with too many totals', () => {
-    expect(() => probabilities('3d6!')).toThrow(DiceError);
-    expect(() => probabilities('100d1000')).toThrow(DiceError);
+  it('estimates exploding dice from rolls, without a maximum', () => {
+    const result = probabilities('1d6!');
+    expect(result.exact).toBe(false);
+    expect(result.samples).toBe(100_000);
+    expect(result.min).toBe(1);
+    expect(result.max).toBeNull();
+    // Exact mean: 3.5 × 6/5
+    expect(result.mean).toBeCloseTo(4.2, 1);
+    expect(result.distribution.find((b) => b.from === 6)).toBeUndefined();
+  });
+
+  it('gives the same estimate every time', () => {
+    expect(probabilities('3d6!')).toEqual(probabilities('3d6!'));
+  });
+
+  it('falls back to rolls when the exact work is too large, and groups totals into ranges', () => {
+    const result = probabilities('100d1000');
+    expect(result.exact).toBe(false);
+    expect(result).toMatchObject({ min: 100, max: 100_000 });
+    expect(result.mean).toBeCloseTo(50_050, -2);
+    expect(result.distribution.length).toBeLessThanOrEqual(120);
+    const [first] = result.distribution;
+    expect(first.to).toBeGreaterThan(first.from);
   });
 });

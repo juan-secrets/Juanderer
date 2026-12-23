@@ -1,7 +1,8 @@
-// Minimum, maximum, average and distribution of an expression, computed exactly (convolution,
-// and order statistics for "kh"/"kl") when the work stays small
+// Minimum, maximum, average and distribution of an expression. Exact where the work stays small
+// (convolution, and order statistics for "kh"/"kl"); otherwise, and always for exploding dice,
+// estimated from many seeded rolls and marked as not exact.
 import { bounds } from './bounds';
-import { DiceError } from './errors';
+import { rollTotal, seededRandom } from './roll';
 import type { DiceGroup, DiceNode, ParsedDice } from './types';
 
 // One bar of the distribution: totals from `from` to `to` (the same number for a single total)
@@ -23,8 +24,14 @@ export interface DiceProbabilities {
   distribution: DistributionBar[];
 }
 
-// Operations allowed for the exact computation
+// Above this many bars, totals are grouped into ranges so a chart stays readable
+const MAX_BARS = 120;
+// Operations allowed for the exact computation before falling back to rolls
 const EXACT_BUDGET = 5_000_000;
+// Dice rolled in total by a simulation: fewer rolls for expressions with many dice
+const SIMULATION_DICE = 2_000_000;
+const MAX_SAMPLES = 100_000;
+const MIN_SAMPLES = 10_000;
 
 type Distribution = Map<number, number>;
 
@@ -126,29 +133,60 @@ function singleDie(group: DiceGroup): Distribution {
   return die;
 }
 
+function simulate(parsed: ParsedDice): { totals: Distribution; samples: number } {
+  const diceCount = parsed.groups.reduce((sum, g) => sum + g.count * (g.explode ? 2 : 1), 0);
+  const samples = Math.max(
+    MIN_SAMPLES,
+    Math.min(MAX_SAMPLES, Math.floor(SIMULATION_DICE / diceCount)),
+  );
+  // Seeded: the same expression always gets the same estimate
+  const random = seededRandom(20_270_125);
+  const totals: Distribution = new Map();
+  for (let i = 0; i < samples; i++) {
+    const total = rollTotal(parsed, random);
+    totals.set(total, (totals.get(total) ?? 0) + 1 / samples);
+  }
+  return { totals, samples };
+}
+
 function bars(distribution: Distribution): DistributionBar[] {
-  return [...distribution.keys()]
-    .sort((a, b) => a - b)
-    .map((total) => ({ from: total, to: total, probability: distribution.get(total)! }));
+  const totals = [...distribution.keys()].sort((a, b) => a - b);
+  if (totals.length <= MAX_BARS) {
+    return totals.map((total) => ({
+      from: total,
+      to: total,
+      probability: distribution.get(total)!,
+    }));
+  }
+  const first = totals[0];
+  const width = Math.ceil((totals[totals.length - 1] - first + 1) / (MAX_BARS - 20));
+  const grouped = new Map<number, number>();
+  for (const total of totals) {
+    const start = first + Math.floor((total - first) / width) * width;
+    grouped.set(start, (grouped.get(start) ?? 0) + distribution.get(total)!);
+  }
+  return [...grouped].map(([from, probability]) => ({ from, to: from + width - 1, probability }));
 }
 
 export function diceProbabilities(parsed: ParsedDice): DiceProbabilities {
   let totals: Distribution;
+  let samples: number | null = null;
   try {
     totals = new Exact().of(parsed.root);
   } catch (err) {
     if (!(err instanceof TooMuchWork)) throw err;
-    throw new DiceError('This expression has too many possible totals to compute its chances.');
+    ({ totals, samples } = simulate(parsed));
   }
   const mean = [...totals].reduce((sum, [total, p]) => sum + total * p, 0);
+  // Limits come from the expression itself: a simulation may never hit them
   const { min, max } = bounds(parsed.root);
   return {
     expression: parsed.expression,
     min: Number.isFinite(min) ? min : null,
     max: Number.isFinite(max) ? max : null,
     mean,
-    exact: true,
-    samples: null,
+    exact: samples === null,
+    samples,
     distribution: bars(totals),
   };
 }
