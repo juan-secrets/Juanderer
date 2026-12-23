@@ -3,6 +3,25 @@ import type { DiceProbabilities, RedactedRoll, RolledDie, RollVisibility } from 
 // One bar of the chances chart: the totals from `from` to `to`
 export type DistributionBar = DiceProbabilities['distribution'][number];
 
+export interface VisibilityChoice {
+  value: RollVisibility;
+  label: string;
+  hint: string;
+}
+
+// What a roll's visibility means for the person rolling. The GM's private roll would be seen by
+// the GM alone, like a hidden one, so the GM chooses between public and hidden only.
+export function visibilityChoices(isGm: boolean): VisibilityChoice[] {
+  const everyone = {
+    value: 'public',
+    label: 'Everyone',
+    hint: 'The whole table sees it.',
+  } as const;
+  return isGm
+    ? [everyone, { value: 'hidden', label: 'Hidden', hint: 'Only you see it.' }]
+    : [everyone, { value: 'private', label: 'Me and the GM', hint: 'The other players do not.' }];
+}
+
 // The badge next to a roll in the history
 export function visibilityLabel(visibility: RollVisibility): string {
   return { public: 'Public', private: 'Private', hidden: 'Hidden' }[visibility];

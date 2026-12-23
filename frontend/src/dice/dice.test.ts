@@ -2,9 +2,21 @@ import type { RedactedRoll, RollEntry } from 'juanderer-shared';
 import { describe, expect, it } from 'vitest';
 import { barIndexOf, labelEvery, percentTicks } from './chart-scale';
 import { withNewer, withOlder } from './history';
-import { barLabel, chance, dieDescription, redactedText, visibilityLabel } from './labels';
+import {
+  barLabel,
+  chance,
+  dieDescription,
+  redactedText,
+  visibilityChoices,
+  visibilityLabel,
+} from './labels';
 
 describe('dice labels', () => {
+  it('offers the GM public or hidden, and a player public or private', () => {
+    expect(visibilityChoices(true).map((c) => c.value)).toEqual(['public', 'hidden']);
+    expect(visibilityChoices(false).map((c) => c.value)).toEqual(['public', 'private']);
+  });
+
   it('says who rolled what they cannot see', () => {
     expect(visibilityLabel('hidden')).toBe('Hidden');
     const roll = { visibility: 'hidden' } as RedactedRoll;

@@ -1,5 +1,5 @@
 import { type Campaign, formatJoinCode, RenameCampaignInput } from 'juanderer-shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
@@ -13,6 +13,9 @@ import {
 import { playersLabel, roleLabel, spokenJoinCode } from '../../campaigns/labels';
 import FormField from '../../components/FormField';
 import SignInRequired from '../../components/SignInRequired';
+import DiceTray from '../../dice/DiceTray';
+import RollHistory from '../../dice/RollHistory';
+import { useRollHistory } from '../../dice/useRollHistory';
 import { useForm } from '../../hooks/useForm';
 import usePageTitle from '../../hooks/usePageTitle';
 import './campaigns.css';
@@ -50,6 +53,38 @@ function RenameForm({ campaign, onChange }: CampaignViewProps) {
         {pending ? 'Renaming…' : 'Rename'}
       </button>
     </form>
+  );
+}
+
+// Asks for the campaign's latest rolls this often: they are not pushed live until the table exists
+const ROLLS_REFRESH_MS = 5000;
+
+// The tray and the campaign's rolls. The GM sees every roll; a player, the public ones and theirs.
+function CampaignDice({ campaign, me }: { campaign: Campaign; me: string }) {
+  const history = useRollHistory(campaign.id, ROLLS_REFRESH_MS);
+  const names = useMemo(
+    () => new Map(campaign.members.map((member) => [member.userId, member.displayName])),
+    [campaign.members],
+  );
+
+  return (
+    <section className="campaign-panel" aria-labelledby="dice-title">
+      <h2 id="dice-title" className="campaign-panel__title">
+        Dice
+      </h2>
+      <div className="campaigns__layout">
+        <DiceTray campaignId={campaign.id} isGm={campaign.role === 'gm'} onRolled={history.add} />
+        <div className="campaign-dice__history">
+          <h3 className="campaign-dice__title">Rolls</h3>
+          <RollHistory
+            history={history}
+            me={me}
+            names={names}
+            empty="No rolls in this campaign yet."
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -207,6 +242,8 @@ function CampaignView({ campaign, onChange }: CampaignViewProps) {
           )}
         </div>
       </div>
+
+      {user && <CampaignDice campaign={campaign} me={user.id} />}
     </main>
   );
 }
