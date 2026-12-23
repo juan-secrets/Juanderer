@@ -76,6 +76,14 @@ export async function findCampaign(pool: pg.Pool, id: string): Promise<CampaignR
   return rows[0] ? toCampaign(rows[0]) : null;
 }
 
+export async function findCampaignByCode(pool: pg.Pool, code: string): Promise<CampaignRow | null> {
+  const { rows } = await pool.query<CampaignRecord>(
+    'SELECT * FROM campaigns.campaigns WHERE join_code = $1',
+    [code],
+  );
+  return rows[0] ? toCampaign(rows[0]) : null;
+}
+
 // The campaigns someone runs or plays in, newest first
 export async function listCampaigns(pool: pg.Pool, userId: string): Promise<CampaignSummary[]> {
   const { rows } = await pool.query<CampaignRecord & { role: CampaignRole; players: number }>(
@@ -121,4 +129,18 @@ export async function findRole(
     [campaignId, userId],
   );
   return rows[0]?.role ?? null;
+}
+
+// false: already in the campaign (as a player, or as its GM)
+export async function addPlayer(
+  pool: pg.Pool,
+  campaignId: string,
+  userId: string,
+): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    `INSERT INTO campaigns.members (campaign_id, user_id, role) VALUES ($1, $2, 'player')
+     ON CONFLICT (campaign_id, user_id) DO NOTHING`,
+    [campaignId, userId],
+  );
+  return rowCount === 1;
 }

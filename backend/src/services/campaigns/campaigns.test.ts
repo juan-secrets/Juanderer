@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Campaign, CampaignList } from 'juanderer-shared';
+import { Campaign, CampaignList, formatJoinCode } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
@@ -39,7 +39,17 @@ function person(name: string) {
     create: (body: object) => call('post', '/').send(body),
     list: () => call('get', '/'),
     get: (campaignId: string) => call('get', `/${campaignId}`),
+    join: (code: string) => call('post', '/join').send({ code }),
   };
+}
+
+// A GM with a campaign, and a player in it
+async function party() {
+  const gm = person('Mira');
+  const player = person('Lyra');
+  const created = Campaign.parse((await gm.create({ name: 'The Forgotten Crypt' })).body);
+  expect((await player.join(created.joinCode!)).status).toBe(201);
+  return { gm, player, campaign: created };
 }
 
 describe('creating a campaign', () => {
@@ -64,29 +74,90 @@ describe('creating a campaign', () => {
   it('needs a signed-in user', async () => {
     expect((await request(app).post('/').send({ name: 'Crypt' })).status).toBe(401);
     expect((await request(app).get('/')).status).toBe(401);
+    expect((await request(app).post('/join').send({ code: 'K7PQ2M' })).status).toBe(401);
+  });
+});
+
+describe('joining with the code', () => {
+  it('adds the player, whatever way the code is typed', async () => {
+    const gm = person('Mira');
+    const { joinCode } = Campaign.parse((await gm.create({ name: 'Crypt' })).body);
+    const lyra = person('Lyra');
+
+    const res = await lyra.join(` ${formatJoinCode(joinCode!).toLowerCase()} `);
+    expect(res.status).toBe(201);
+    const seen = Campaign.parse(res.body);
+    expect(seen).toMatchObject({ role: 'player', players: 1, joinCode: null });
+    expect(seen.members.map((m) => [m.displayName, m.role])).toEqual([
+      ['Mira', 'gm'],
+      ['Lyra', 'player'],
+    ]);
+  });
+
+  it('does nothing when already in the campaign', async () => {
+    const { gm, player, campaign } = await party();
+    expect((await player.join(campaign.joinCode!)).status).toBe(200);
+    // The GM typing their own code stays the GM
+    const asGm = await gm.join(campaign.joinCode!);
+    expect(asGm.status).toBe(200);
+    expect(asGm.body.role).toBe('gm');
+    expect(Campaign.parse((await gm.get(campaign.id)).body).players).toBe(1);
+  });
+
+  it('explains a wrong code', async () => {
+    const res = await person('Lyra').join('ZZZ-ZZZ');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toMatchObject({
+      code: 'unknown_code',
+      fields: { code: 'No campaign uses this code. Check it with your GM.' },
+    });
+    const typo = await person('Lyra').join('K7PQ2');
+    expect(typo.status).toBe(400);
+    expect(typo.body.error.fields.code).toBe('A code has 6 letters and digits, like K7P-Q2M.');
+  });
+
+  it('stops someone trying codes one after the other', async () => {
+    const guesser = person('Guesser');
+    for (let i = 0; i < 10; i++) expect((await guesser.join('ZZZZZZ')).status).toBe(404);
+    const blocked = await guesser.join('ZZZZZZ');
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('too_many_attempts');
+    // Counted per person: someone else can still join
+    const { joinCode } = Campaign.parse((await person('Mira').create({ name: 'Crypt' })).body);
+    expect((await person('Lyra').join(joinCode!)).status).toBe(201);
   });
 });
 
 describe('seeing campaigns', () => {
-  it('lists the campaigns you run, newest first', async () => {
-    const gm = person('Mira');
-    const first = Campaign.parse((await gm.create({ name: 'First' })).body);
-    await gm.create({ name: 'Second' });
-    const { campaigns } = CampaignList.parse((await gm.list()).body);
+  it('lists the campaigns you run or play in, newest first', async () => {
+    const { gm, player, campaign } = await party();
+    const second = Campaign.parse((await player.create({ name: 'Second' })).body);
+
+    const { campaigns } = CampaignList.parse((await player.list()).body);
     expect(campaigns.map((c) => [c.name, c.role, c.players])).toEqual([
       ['Second', 'gm', 0],
-      ['First', 'gm', 0],
+      ['The Forgotten Crypt', 'player', 1],
     ]);
-    expect(campaigns[1].id).toBe(first.id);
+    expect(CampaignList.parse((await gm.list()).body).campaigns.map((c) => c.id)).toEqual([
+      campaign.id,
+    ]);
+    expect(second.role).toBe('gm');
   });
 
   it("hides other people's campaigns as if they did not exist", async () => {
-    const campaign = Campaign.parse((await person('Mira').create({ name: 'Crypt' })).body);
+    const { campaign } = await party();
     const outsider = person('Outsider');
     for (const id of [campaign.id, randomUUID(), 'not-an-id']) {
       const res = await outsider.get(id);
       expect(res.status).toBe(404);
       expect(res.body.error.code).toBe('campaign_not_found');
     }
+  });
+
+  it('names a member whose account is gone', async () => {
+    const { gm, player, campaign } = await party();
+    names.delete(player.id);
+    const { members } = Campaign.parse((await gm.get(campaign.id)).body);
+    expect(members[1]).toMatchObject({ userId: player.id, displayName: 'Former member' });
   });
 });
