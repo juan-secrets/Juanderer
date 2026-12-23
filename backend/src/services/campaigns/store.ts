@@ -144,3 +144,37 @@ export async function addPlayer(
   );
   return rowCount === 1;
 }
+
+// Players only: the GM stays with the campaign
+export async function removePlayer(
+  pool: pg.Pool,
+  campaignId: string,
+  userId: string,
+): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    `DELETE FROM campaigns.members WHERE campaign_id = $1 AND user_id = $2 AND role = 'player'`,
+    [campaignId, userId],
+  );
+  return rowCount === 1;
+}
+
+export async function renameCampaign(pool: pg.Pool, id: string, name: string): Promise<void> {
+  await pool.query('UPDATE campaigns.campaigns SET name = $2 WHERE id = $1', [id, name]);
+}
+
+// The old code stops working at once
+export async function replaceJoinCode(pool: pg.Pool, id: string): Promise<void> {
+  await withFreshCode(async (code) => {
+    const { rowCount } = await pool.query(
+      `UPDATE campaigns.campaigns SET join_code = $2 WHERE id = $1
+       AND NOT EXISTS (SELECT 1 FROM campaigns.campaigns WHERE join_code = $2)`,
+      [id, code],
+    );
+    return rowCount === 1 ? true : undefined;
+  });
+}
+
+// Its members go with it
+export async function deleteCampaign(pool: pg.Pool, id: string): Promise<void> {
+  await pool.query('DELETE FROM campaigns.campaigns WHERE id = $1', [id]);
+}

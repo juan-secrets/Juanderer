@@ -33,13 +33,19 @@ function person(name: string) {
   const id = randomUUID();
   names.set(id, name);
   const headers = { [USER_ID_HEADER]: id, [INTERNAL_TOKEN_HEADER]: internalToken };
-  const call = (method: 'get' | 'post', path: string) => request(app)[method](path).set(headers);
+  const call = (method: 'get' | 'post' | 'patch' | 'delete', path: string) =>
+    request(app)[method](path).set(headers);
   return {
     id,
     create: (body: object) => call('post', '/').send(body),
     list: () => call('get', '/'),
     get: (campaignId: string) => call('get', `/${campaignId}`),
+    rename: (campaignId: string, body: object) => call('patch', `/${campaignId}`).send(body),
+    remove: (campaignId: string) => call('delete', `/${campaignId}`),
+    newCode: (campaignId: string) => call('post', `/${campaignId}/join-code`),
     join: (code: string) => call('post', '/join').send({ code }),
+    removeMember: (campaignId: string, userId: string) =>
+      call('delete', `/${campaignId}/members/${userId}`),
   };
 }
 
@@ -159,5 +165,53 @@ describe('seeing campaigns', () => {
     names.delete(player.id);
     const { members } = Campaign.parse((await gm.get(campaign.id)).body);
     expect(members[1]).toMatchObject({ userId: player.id, displayName: 'Former member' });
+  });
+});
+
+describe('what only the GM can do', () => {
+  it('renames the campaign', async () => {
+    const { gm, player, campaign } = await party();
+    expect((await player.rename(campaign.id, { name: 'Mine now' })).status).toBe(403);
+    const res = await gm.rename(campaign.id, { name: 'The Sunken Crypt' });
+    expect(res.status).toBe(200);
+    expect(Campaign.parse((await player.get(campaign.id)).body).name).toBe('The Sunken Crypt');
+  });
+
+  it('replaces the join code, and the old one stops working', async () => {
+    const { gm, player, campaign } = await party();
+    expect((await player.newCode(campaign.id)).status).toBe(403);
+    const { joinCode } = Campaign.parse((await gm.newCode(campaign.id)).body);
+    expect(joinCode).not.toBe(campaign.joinCode);
+    expect((await person('Late').join(campaign.joinCode!)).status).toBe(404);
+    expect((await person('Late').join(joinCode!)).status).toBe(201);
+  });
+
+  it('removes a player', async () => {
+    const { gm, player, campaign } = await party();
+    const other = person('Thorin');
+    await other.join(campaign.joinCode!);
+    expect((await player.removeMember(campaign.id, other.id)).status).toBe(403);
+    expect((await gm.removeMember(campaign.id, other.id)).status).toBe(204);
+    expect((await other.get(campaign.id)).status).toBe(404);
+    expect((await gm.removeMember(campaign.id, other.id)).status).toBe(404);
+  });
+
+  it('deletes the campaign', async () => {
+    const { gm, player, campaign } = await party();
+    expect((await player.remove(campaign.id)).status).toBe(403);
+    expect((await gm.remove(campaign.id)).status).toBe(204);
+    expect((await gm.get(campaign.id)).status).toBe(404);
+    expect(CampaignList.parse((await player.list()).body).campaigns).toEqual([]);
+  });
+});
+
+describe('leaving', () => {
+  it('lets a player leave, but not the GM', async () => {
+    const { gm, player, campaign } = await party();
+    expect((await player.removeMember(campaign.id, player.id)).status).toBe(204);
+    expect((await player.get(campaign.id)).status).toBe(404);
+    const res = await gm.removeMember(campaign.id, gm.id);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('gm_cannot_leave');
   });
 });

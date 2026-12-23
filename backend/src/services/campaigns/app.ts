@@ -6,6 +6,7 @@ import {
   type CampaignRole,
   CreateCampaignInput,
   JoinCampaignInput,
+  RenameCampaignInput,
 } from 'juanderer-shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -18,11 +19,15 @@ import {
   addPlayer,
   type CampaignRow,
   createCampaign,
+  deleteCampaign,
   findCampaign,
   findCampaignByCode,
   findRole,
   listCampaigns,
   listMembers,
+  removePlayer,
+  renameCampaign,
+  replaceJoinCode,
 } from './store';
 
 export interface CampaignsAppOptions {
@@ -66,6 +71,14 @@ export function createApp({ pool, internalToken, users }: CampaignsAppOptions): 
     ]);
     if (!campaign || !role) throw campaignNotFound();
     return { campaign, role };
+  }
+
+  async function gmOf(req: Request): Promise<CampaignRow> {
+    const { campaign, role } = await memberOf(req);
+    if (role !== 'gm') {
+      throw new HttpError(403, 'not_gm', 'Only the GM of this campaign can do this.');
+    }
+    return campaign;
   }
 
   // The campaign as `role` sees it
@@ -136,6 +149,47 @@ export function createApp({ pool, internalToken, users }: CampaignsAppOptions): 
   routes.get('/:id', async (req, res) => {
     const { campaign, role } = await memberOf(req);
     res.json(await view(campaign, role));
+  });
+
+  routes.patch('/:id', async (req, res) => {
+    const campaign = await gmOf(req);
+    const { name } = parseBody(RenameCampaignInput, req.body);
+    await renameCampaign(pool, campaign.id, name);
+    res.json(await view({ ...campaign, name }, 'gm'));
+  });
+
+  routes.delete('/:id', async (req, res) => {
+    const campaign = await gmOf(req);
+    await deleteCampaign(pool, campaign.id);
+    res.status(204).end();
+  });
+
+  // A new code, for example after it was shown to the wrong people: the old one stops working
+  routes.post('/:id/join-code', async (req, res) => {
+    const campaign = await gmOf(req);
+    await replaceJoinCode(pool, campaign.id);
+    res.json(await view((await findCampaign(pool, campaign.id))!, 'gm'));
+  });
+
+  // The GM removes a player, or a player leaves
+  routes.delete('/:id/members/:userId', async (req, res) => {
+    const { campaign, role } = await memberOf(req);
+    const target = idParam(req.params.userId);
+    const leaving = target === req.userId;
+    if (leaving && role === 'gm') {
+      throw new HttpError(
+        400,
+        'gm_cannot_leave',
+        'The GM cannot leave their campaign: delete it instead.',
+      );
+    }
+    if (!leaving && role !== 'gm') {
+      throw new HttpError(403, 'not_gm', 'Only the GM of this campaign can do this.');
+    }
+    if (!(await removePlayer(pool, campaign.id, target))) {
+      throw new HttpError(404, 'not_a_player', 'This person is not a player of this campaign.');
+    }
+    res.status(204).end();
   });
 
   return createServiceApp(routes, { internalToken });
