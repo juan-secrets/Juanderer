@@ -13,10 +13,12 @@ import {
   trustProxy,
 } from './config';
 import { createGateway } from './gateway/app';
+import { createCampaignAccess } from './lib/campaign-access';
 import { createPool } from './lib/db';
 import { createUserDirectory } from './lib/users';
 import { createApp as createAuthApp } from './services/auth/app';
 import { createApp as createCampaignsApp } from './services/campaigns/app';
+import { createApp as createDiceApp } from './services/dice/app';
 import { createApp as createMapsApp } from './services/maps/app';
 import { createApp as createSrdApp } from './services/srd/app';
 import { createApp as createTableApp } from './services/table/app';
@@ -33,6 +35,11 @@ const apps = {
     pool,
     internalToken,
     users: createUserDirectory(serviceTargets.auth, internalToken),
+  }),
+  dice: createDiceApp({
+    pool,
+    internalToken,
+    campaigns: createCampaignAccess(serviceTargets.campaigns, internalToken),
   }),
 } satisfies Record<keyof typeof services, unknown>;
 

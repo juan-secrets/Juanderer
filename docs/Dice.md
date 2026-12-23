@@ -1,0 +1,108 @@
+# Dice
+
+- **Date:** 2026-12-22
+
+## Context
+
+Every check, attack and damage roll goes through dice. Players must not be able to cheat, so the server rolls (issue #9). The notation must cover what D&D players type (issue #8), explain mistakes in plain words, and show the chances of an expression (issue #10). Web and mobile both need to understand an expression before sending it, to preview it and to show its probabilities.
+
+## Decision
+
+The dice logic lives in the `rules` workspace (`rules/src/dice`), pure TypeScript with no I/O: parser, roller and probabilities. The roller takes its random source as a parameter. The `dice` service (`backend/src/services/dice`) is the only place that rolls for real, with a cryptographically secure source, and it stores every roll.
+
+| Concern       | Decision                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Randomness    | `crypto.randomInt` (the operating system's secure generator). It draws again instead of using a modulo, so there is no bias     |
+| Who rolls     | Only the server. Clients send an expression and get the result; they can parse and preview, never roll for real                 |
+| Storage       | `dice.rolls`: who, campaign, label, visibility, normalized expression, every die, total, time                                   |
+| Visibility    | `public`: everyone. `private`: the roller and the GM. `hidden`: made and seen by the GM only, so it needs a campaign            |
+| Campaigns     | Only members roll in a campaign or read its history; their role comes from the campaigns service                                |
+| Others' rolls | Listed without their result (`shown: false`): the history shows that someone rolled, not what                                   |
+| Probabilities | Exact when the work stays small (convolution, order statistics for `kh`/`kl`), otherwise estimated from up to 100,000 rolls     |
+| Tests         | Seeded generator (mulberry32) for exact cases only; the secure source is checked with a chi-squared test over 100,000 d20 rolls |
+
+### Notation
+
+Case and spaces do not matter: `D20 + 5` is stored as `1d20+5`.
+
+| Example               | Meaning                                                                   |
+| --------------------- | ------------------------------------------------------------------------- |
+| `2d6+3`, `d20`        | two d6 plus 3; a missing count means 1                                    |
+| `4d6kh3`, `2d20kl1`   | keep the 3 highest, keep the lowest (`k3` is `kh3`)                       |
+| `1d20 adv`, `dis`     | advantage / disadvantage: 2d20, keep the highest / lowest                 |
+| `1d20+5 adv`          | `adv` or `dis` at the end applies to the only 1d20 of the expression      |
+| `3d6!`                | exploding: a die on its highest face adds one more die, which can explode |
+| `2d6r1`, `2d6r<2`     | reroll 1s (or results up to 2) until the die shows something else         |
+| `2d6ro1`, `2d6ro<2`   | reroll once, and keep the new result whatever it is                       |
+| `1d8+2d6+5`           | several dice groups                                                       |
+| `(1d4+1)*3`, `10-1d6` | parentheses, subtraction and multiplication (`*` before `+` and `-`)      |
+
+Errors say what is wrong and where (`position` counts from 1): `4d6kh5` gives "You can't keep 5 dice out of 4.", `2d` gives 'Missing number of faces after "d" (e.g. 2d6).', `1d20++3` gives 'Unexpected "+" at position 6.'
+
+**Limits**, so a roll stays quick and its total stays a normal integer: 100 dice per expression, 1000 faces per die, 100 extra dice per exploding group, numbers up to 999,999, totals within ±1,000,000,000, 100 characters. `r` on every face (`1d6r<6`) is refused because it would never end; `ro` on every face is allowed.
+
+### Routes (`/api/dice/*`)
+
+Every route needs a signed-in user (`401 not_signed_in`).
+
+| Route                             | Does                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `POST /rolls`                     | Rolls and stores (201). Body: `expression`, `visibility` (default `public`), `campaignId?`, `label?`                   |
+| `GET /rolls`                      | Your own rolls, newest first. `limit` (1 to 100, default 50), `before` (a roll id, for the next page)                  |
+| `GET /rolls?campaignId=…`         | The rolls of a campaign; players get others' private and hidden ones without their result. `userId`: one person        |
+| `GET /probabilities?expression=…` | `min`, `max` (`null` when exploding dice have no limit), `mean`, `exact`, `samples`, `distribution` (bars `from`–`to`) |
+
+An invalid expression answers `400 invalid_expression`, with the explanation in `message` and in `fields.expression`, so a form can show it under the input. In a campaign you are not part of, both `/rolls` routes answer `404 campaign_not_found`, as the campaigns service does. A player asking for a hidden roll gets `403 not_gm`, also in `fields.visibility`. Bodies and answers are the Zod schemas of `shared/src/dice`. In a URL, `+` must be written `%2B` (`encodeURIComponent` does it).
+
+A roll answer looks like this (`detail` writes dropped dice in parentheses):
+
+```json
+{
+  "shown": true,
+  "expression": "4d6kh3+2",
+  "total": 13,
+  "detail": "[4, 1, 6, (1)]+2",
+  "groups": [
+    {
+      "text": "4d6kh3",
+      "faces": 6,
+      "subtotal": 11,
+      "dice": [
+        { "value": 4, "kept": true },
+        { "value": 1, "kept": true },
+        { "value": 6, "kept": true },
+        { "value": 1, "kept": false }
+      ]
+    }
+  ],
+  "visibility": "public",
+  "label": "Strength"
+}
+```
+
+### Using the rules package
+
+```ts
+import { DiceError, diceProbabilities, parseDice, rollDice, seededRandom } from 'juanderer-rules';
+
+const parsed = parseDice('1d20+5 adv'); // throws DiceError with message and position
+diceProbabilities(parsed).mean; // 18.825
+rollDice(parsed, seededRandom(42)); // tests only: real rolls go through the dice service
+```
+
+## Options considered
+
+| Option                              | Verdict                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Rules package + dice service**    | **Chosen.** One parser for server, web and mobile; the server alone rolls; the logic is tested without a database.             |
+| Dice logic inside the service only  | Rejected: web and mobile would need a request for every keystroke to check an expression or show its chances.                  |
+| Rolling on the client               | Rejected: a player could send any result.                                                                                      |
+| An existing dice library            | Rejected: we would still write the explained errors, the exact probabilities and the visibility; the parser is the small part. |
+| Always simulating the probabilities | Rejected: simulated values are only approximate; exact values are cheap for nearly every expression a player types (a few ms). |
+
+## Limits
+
+- Rolls are not deleted with a deleted campaign yet (see `Campaigns.md`).
+- The service only knows user ids: showing names next to rolls is up to the web and mobile apps, from the campaign's members.
+- Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same `canSeeRoll()`.
+- Estimated probabilities are seeded, so the same expression always gets the same estimate. Expressions with many dice get fewer rolls (10,000 at least) to answer within about 0.3 seconds, so their estimate is rougher.
