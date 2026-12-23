@@ -34,11 +34,11 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Web front-end   | React 19 + Vite                                                                                                     | Yes                            |
 | Web state       | TanStack Query (server data) + Zustand (live table state)                                                           | Planned                        |
 | Map rendering   | PixiJS 8 (WebGL), with an accessible DOM token list alongside                                                       | Planned                        |
-| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (`auth`, `srd`)            |
+| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (see the layout below)     |
 | API entry point | Gateway (Express + `http-proxy-middleware`) forwarding `/api/<service>/*` to each service                           | Yes                            |
 | Database        | PostgreSQL (relational + JSONB for raw SRD entries)                                                                 | Yes                            |
 | Database access | `pg` connection pool, SQL queries                                                                                   | Yes                            |
-| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (`auth`, `srd`)            |
+| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (one per service)          |
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
 | Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Planned                        |
@@ -67,7 +67,10 @@ juanderer/
 │       ├── gateway/          # single entry point on port 3000
 │       └── services/
 │           ├── auth/         # accounts and sessions (port 3001)
-│           └── srd/          # SRD reference data (port 3002)
+│           ├── srd/          # SRD reference data (port 3002)
+│           ├── maps/         # maps as drawn in the editor (port 3003)
+│           ├── table/        # the live table during a session (port 3004)
+│           └── campaigns/    # campaigns, members and join codes (port 3005)
 └── docs/
 ```
 
