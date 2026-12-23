@@ -3,6 +3,7 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
+import { dieDescription } from './labels';
 import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
 import './dice.css';
 
@@ -16,7 +17,7 @@ const EMPTY = 'Enter a dice expression, like 1d20+5.';
 const sentence = (result: StoredRoll) =>
   `${result.label ? `${result.label}: ` : ''}${result.total}. ${result.expression}, rolled ${result.detail}.`;
 
-// Type an expression or tap dice, roll it on the server, see the total
+// Type an expression or tap dice, roll it on the server, see the dice
 export default function DiceTray({ onRolled }: DiceTrayProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -159,6 +160,23 @@ export default function DiceTray({ onRolled }: DiceTrayProps) {
           </h3>
           <p className="dice-result__total">{result.total}</p>
           <p className="dice-result__expression">{result.expression}</p>
+          {result.groups.map((group, g) => (
+            <div key={g} className="dice-result__group">
+              <span className="dice-result__group-name">{group.text}</span>
+              <ul className="dice-result__dice">
+                {group.dice.map((die, d) => (
+                  <li
+                    key={d}
+                    className={die.kept ? 'dice-face' : 'dice-face dice-face--dropped'}
+                    title={dieDescription(die)}
+                  >
+                    <span aria-hidden="true">{die.value}</span>
+                    <span className="dice-tray__spoken">{dieDescription(die)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <p className="dice-result__detail">{result.detail}</p>
         </section>
       )}
