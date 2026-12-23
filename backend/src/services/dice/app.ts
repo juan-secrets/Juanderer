@@ -1,0 +1,42 @@
+import { type Express, Router } from 'express';
+import { DiceError, parseDice, type RandomSource, rollDice } from 'juanderer-rules';
+import { RollInput } from 'juanderer-shared';
+import type pg from 'pg';
+import { HttpError } from '../../lib/errors';
+import { requireUserId } from '../../lib/identity';
+import { createServiceApp } from '../../lib/service-app';
+import { parseBody } from '../../lib/validate';
+import { secureRandom } from './random';
+import { insertRoll } from './rolls';
+
+export interface DiceAppOptions {
+  pool: pg.Pool;
+  internalToken: string;
+  // Tests pass a scripted or seeded source; real rolls use the secure one
+  random?: RandomSource;
+}
+
+// Reads an expression, or answers 400 with the rules package's explanation
+function parse(expression: string) {
+  try {
+    return parseDice(expression);
+  } catch (err) {
+    if (!(err instanceof DiceError)) throw err;
+    throw new HttpError(400, 'invalid_expression', err.message, { expression: err.message });
+  }
+}
+
+// Dice rolls made by the server
+export function createApp({ pool, internalToken, random = secureRandom }: DiceAppOptions): Express {
+  const routes = Router();
+
+  routes.post('/rolls', async (req, res) => {
+    const userId = requireUserId(req);
+    const input = parseBody(RollInput, req.body);
+    const result = rollDice(parse(input.expression), random);
+    const roll = await insertRoll(pool, { ...input, userId, result });
+    res.status(201).json(roll);
+  });
+
+  return createServiceApp(routes, { internalToken });
+}

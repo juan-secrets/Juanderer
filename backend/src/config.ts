@@ -8,6 +8,7 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 export const services = {
   auth: { port: 3001 },
   srd: { port: 3002 },
+  dice: { port: 3006 },
 };
 
 // Where the gateway forwards each service's requests: the services run on the same machine

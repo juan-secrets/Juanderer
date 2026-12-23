@@ -10,10 +10,12 @@ COPY package.json package-lock.json ./
 COPY frontend/package.json frontend/
 COPY backend/package.json backend/
 COPY shared/package.json shared/
+COPY rules/package.json rules/
 RUN npm ci --no-audit --no-fund
 
 FROM deps AS server
 COPY shared shared
+COPY rules rules
 COPY backend backend
 ENV NODE_ENV=production
 # Where the setup container keeps the downloaded SRD files (a volume in docker-compose.yml).

@@ -15,6 +15,7 @@ import {
 import { createGateway } from './gateway/app';
 import { createPool } from './lib/db';
 import { createApp as createAuthApp } from './services/auth/app';
+import { createApp as createDiceApp } from './services/dice/app';
 import { createApp as createSrdApp } from './services/srd/app';
 
 const pool = createPool(databaseUrl);
@@ -23,6 +24,7 @@ const pool = createPool(databaseUrl);
 const apps = {
   auth: createAuthApp({ pool, jwtSecret, internalToken, secureCookies }),
   srd: createSrdApp({ pool, internalToken }),
+  dice: createDiceApp({ pool, internalToken }),
 } satisfies Record<keyof typeof services, unknown>;
 
 for (const [name, app] of Object.entries(apps)) {
