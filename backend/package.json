@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n gateway,auth,srd,dice -c magenta,yellow,green,cyan \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:srd\" \"npm run dev:dice\"",
+    "dev": "concurrently -n gateway,auth,srd,maps,table,dice -c magenta,yellow,green,cyan,blue,white \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:srd\" \"npm run dev:maps\" \"npm run dev:table\" \"npm run dev:dice\"",
     "dev:gateway": "tsx watch src/gateway/index.ts",
     "dev:auth": "tsx watch src/services/auth/index.ts",
     "dev:srd": "tsx watch src/services/srd/index.ts",
+    "dev:maps": "tsx watch src/services/maps/index.ts",
+    "dev:table": "tsx watch src/services/table/index.ts",
     "dev:dice": "tsx watch src/services/dice/index.ts",
     "setup": "tsx src/setup.ts",
     "db:migrate": "tsx src/db/migrate.ts",

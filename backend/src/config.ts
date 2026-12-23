@@ -8,6 +8,8 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 export const services = {
   auth: { port: 3001 },
   srd: { port: 3002 },
+  maps: { port: 3003 },
+  table: { port: 3004 },
   dice: { port: 3006 },
 };
 
