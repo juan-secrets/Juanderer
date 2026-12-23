@@ -34,14 +34,14 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Web front-end   | React 19 + Vite                                                                                                     | Yes                            |
 | Web state       | TanStack Query (server data) + Zustand (live table state)                                                           | Planned                        |
 | Map rendering   | PixiJS 8 (WebGL), with an accessible DOM token list alongside                                                       | Planned                        |
-| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (`auth`, `srd`)            |
+| Server          | Express 5 services, one per domain, each on its own port                                                            | Yes (`auth`, `srd`, `dice`)    |
 | API entry point | Gateway (Express + `http-proxy-middleware`) forwarding `/api/<service>/*` to each service                           | Yes                            |
 | Database        | PostgreSQL (relational + JSONB for raw SRD entries)                                                                 | Yes                            |
 | Database access | `pg` connection pool, SQL queries                                                                                   | Yes                            |
-| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (`auth`, `srd`)            |
+| Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (`auth`, `srd`, `dice`)    |
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
-| Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Planned                        |
+| Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Started (dice, see `Dice.md`)  |
 | Mobile          | React Native with Expo, **Android** target                                                                          | Planned                        |
 | Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
@@ -67,11 +67,12 @@ juanderer/
 │       ├── gateway/          # single entry point on port 3000
 │       └── services/
 │           ├── auth/         # accounts and sessions (port 3001)
-│           └── srd/          # SRD reference data (port 3002)
+│           ├── srd/          # SRD reference data (port 3002)
+│           └── dice/         # server-side rolls and their history (port 3006)
 └── docs/
 ```
 
-`shared/` (Zod schemas and types for both sides) is a workspace too. Planned workspaces: `rules/` (shared rules engine) and `mobile/` (Expo app), each added to the root `workspaces` list.
+`shared/` (Zod schemas and types for both sides) and `rules/` (the rules engine, see below) are workspaces too. Planned workspace: `mobile/` (Expo app), added to the root `workspaces` list.
 
 ### Ports in development
 
