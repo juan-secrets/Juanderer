@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { seededRandom } from 'juanderer-rules';
-import { RollEntry, RollHistory, StoredRoll } from 'juanderer-shared';
+import { DiceProbabilities, RollEntry, RollHistory, StoredRoll } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
@@ -30,6 +30,8 @@ function as(userId: string) {
     roll: (body: object) => request(app).post('/rolls').set(headers).send(body),
     history: (query: Record<string, string | number> = {}) =>
       request(app).get('/rolls').set(headers).query(query),
+    probabilities: (expression: string) =>
+      request(app).get('/probabilities').set(headers).query({ expression }),
   };
 }
 
@@ -91,6 +93,7 @@ describe('rolling', () => {
   it('needs a signed-in user', async () => {
     expect((await request(app).post('/rolls').send({ expression: '1d6' })).status).toBe(401);
     expect((await request(app).get('/rolls')).status).toBe(401);
+    expect((await request(app).get('/probabilities?expression=1d6')).status).toBe(401);
     // The user id only counts next to the gateway's token
     const forged = await request(app)
       .post('/rolls')
@@ -181,5 +184,22 @@ describe('history', () => {
     const res = await as(newId()).history({ limit: 101 });
     expect(res.status).toBe(400);
     expect(res.body.error.fields).toHaveProperty('limit');
+  });
+});
+
+describe('probabilities', () => {
+  it('gives min, max, mean and the distribution', async () => {
+    const res = await as(newId()).probabilities('2d6+3');
+    expect(res.status).toBe(200);
+    const result = DiceProbabilities.parse(res.body);
+    expect(result).toMatchObject({ expression: '2d6+3', min: 5, max: 15, exact: true });
+    expect(result.mean).toBeCloseTo(10);
+    expect(result.distribution.find((b) => b.from === 10)?.probability).toBeCloseTo(6 / 36);
+  });
+
+  it('explains an invalid expression', async () => {
+    const res = await as(newId()).probabilities('2d');
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe('Missing number of faces after "d" (e.g. 2d6).');
   });
 });

@@ -1,6 +1,12 @@
 import { type Express, Router } from 'express';
-import { DiceError, parseDice, type RandomSource, rollDice } from 'juanderer-rules';
-import { RollHistoryQuery, RollInput } from 'juanderer-shared';
+import {
+  DiceError,
+  diceProbabilities,
+  parseDice,
+  type RandomSource,
+  rollDice,
+} from 'juanderer-rules';
+import { ProbabilitiesQuery, RollHistoryQuery, RollInput } from 'juanderer-shared';
 import type pg from 'pg';
 import { HttpError } from '../../lib/errors';
 import { requireUserId } from '../../lib/identity';
@@ -27,7 +33,7 @@ function parse(expression: string) {
   }
 }
 
-// Dice rolls made by the server, and their history
+// Dice rolls made by the server, their history, and the probabilities of an expression
 export function createApp({ pool, internalToken, random = secureRandom }: DiceAppOptions): Express {
   const routes = Router();
 
@@ -51,6 +57,12 @@ export function createApp({ pool, internalToken, random = secureRandom }: DiceAp
     });
     const viewer = { userId, isGm: false };
     res.json({ rolls: rolls.map((roll) => shownTo(roll, viewer)), nextBefore });
+  });
+
+  routes.get('/probabilities', (req, res) => {
+    requireUserId(req);
+    const { expression } = parseBody(ProbabilitiesQuery, req.query);
+    res.json(diceProbabilities(parse(expression)));
   });
 
   return createServiceApp(routes, { internalToken });
