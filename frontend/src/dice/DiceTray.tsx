@@ -1,15 +1,19 @@
-import type { StoredRoll } from 'juanderer-shared';
+import type { RollVisibility, StoredRoll } from 'juanderer-shared';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
-import { average, dieDescription } from './labels';
+import { average, dieDescription, visibilityChoices } from './labels';
 import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
 import ProbabilityChart from './ProbabilityChart';
 import { useProbabilities } from './useProbabilities';
 import './dice.css';
 
 interface DiceTrayProps {
+  // Rolls for this campaign; none: rolls of your own
+  campaignId?: string;
+  // The GM may roll hidden; a player rolls public or for the GM
+  isGm?: boolean;
   // A roll was made: a history next to the tray shows it at once
   onRolled?: (roll: StoredRoll) => void;
   // The chances start open on the dice page, folded on a campaign page
@@ -22,11 +26,17 @@ const sentence = (result: StoredRoll) =>
   `${result.label ? `${result.label}: ` : ''}${result.total}. ${result.expression}, rolled ${result.detail}.`;
 
 // Type an expression or tap dice, roll it on the server, see the dice and the chances
-export default function DiceTray({ onRolled, chancesOpen = false }: DiceTrayProps) {
+export default function DiceTray({
+  campaignId,
+  isGm = false,
+  onRolled,
+  chancesOpen = false,
+}: DiceTrayProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [text, setText] = useState('');
   const [label, setLabel] = useState('');
+  const [visibility, setVisibility] = useState<RollVisibility>('public');
   // The mistake shows once the person leaves the field or rolls, not at every keystroke
   const [showCheck, setShowCheck] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -68,6 +78,8 @@ export default function DiceTray({ onRolled, chancesOpen = false }: DiceTrayProp
       const rolled = await roll({
         expression: check.expression,
         label: label.trim() || undefined,
+        campaignId,
+        visibility: campaignId ? visibility : undefined,
       });
       setResult(rolled);
       onRolled?.(rolled);
@@ -85,6 +97,7 @@ export default function DiceTray({ onRolled, chancesOpen = false }: DiceTrayProp
     }
   }
 
+  const choices = visibilityChoices(isGm);
   const chancesData = chances.data;
   const rolledHere =
     result && chancesData?.expression === result.expression ? result.total : undefined;
@@ -152,6 +165,28 @@ export default function DiceTray({ onRolled, chancesOpen = false }: DiceTrayProp
           onChange={(event) => setLabel(event.target.value)}
           error={fields.label}
         />
+
+        {campaignId && (
+          <fieldset className="dice-tray__visibility">
+            <legend className="form-field__label">Who sees it</legend>
+            {choices.map((choice) => (
+              <label key={choice.value} className="dice-tray__choice">
+                <input
+                  type="radio"
+                  name={`${id}-visibility`}
+                  value={choice.value}
+                  checked={visibility === choice.value}
+                  onChange={() => setVisibility(choice.value)}
+                />
+                <span>
+                  <strong>{choice.label}</strong>{' '}
+                  <span className="dice-tray__hint">{choice.hint}</span>
+                </span>
+              </label>
+            ))}
+            {fields.visibility && <p className="form-field__error">{fields.visibility}</p>}
+          </fieldset>
+        )}
 
         <button className="dice-button" type="submit" aria-disabled={pending}>
           {pending ? 'Rolling…' : 'Roll'}
