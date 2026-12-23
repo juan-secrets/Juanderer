@@ -165,6 +165,38 @@
   color: var(--color-crimson-dark);
 }
 
+.campaign__back a,
+.campaign__back-link {
+  color: var(--color-crimson);
+  font-weight: 700;
+}
+
+.join-page {
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem;
+}
+
+.join-page__card {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-crimson);
+  border-radius: var(--radius-md);
+  background: var(--color-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+.join-page__input {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
 /* Narrow screens and 200% zoom: one column */
 @media (max-width: 48rem) {
   .campaigns__layout {
