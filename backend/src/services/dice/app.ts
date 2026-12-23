@@ -8,6 +8,7 @@ import { createServiceApp } from '../../lib/service-app';
 import { parseBody } from '../../lib/validate';
 import { secureRandom } from './random';
 import { insertRoll } from './rolls';
+import { shownTo } from './visibility';
 
 export interface DiceAppOptions {
   pool: pg.Pool;
@@ -35,7 +36,8 @@ export function createApp({ pool, internalToken, random = secureRandom }: DiceAp
     const input = parseBody(RollInput, req.body);
     const result = rollDice(parse(input.expression), random);
     const roll = await insertRoll(pool, { ...input, userId, result });
-    res.status(201).json(roll);
+    // A hidden roll is hidden from its roller too, unless they are the GM
+    res.status(201).json(shownTo(roll, { userId, isGm: false }));
   });
 
   return createServiceApp(routes, { internalToken });

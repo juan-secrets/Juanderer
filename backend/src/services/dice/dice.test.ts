@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { seededRandom } from 'juanderer-rules';
-import { StoredRoll } from 'juanderer-shared';
+import { RollEntry, StoredRoll } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
@@ -91,5 +91,17 @@ describe('rolling', () => {
       .set(USER_ID_HEADER, newId())
       .send({ expression: '1d6' });
     expect(forged.status).toBe(401);
+  });
+});
+
+describe('visibility', () => {
+  it('hides a hidden roll even from its roller, until they are the GM', async () => {
+    const campaignId = newId();
+    const lyra = newId();
+    const res = await as(lyra).roll({ expression: '1d20', campaignId, visibility: 'hidden' });
+    expect(res.status).toBe(201);
+    const entry = RollEntry.parse(res.body);
+    expect(entry).toMatchObject({ shown: false, visibility: 'hidden' });
+    expect(res.body).not.toHaveProperty('total');
   });
 });
