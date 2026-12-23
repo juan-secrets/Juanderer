@@ -3,13 +3,17 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
-import { dieDescription } from './labels';
+import { average, dieDescription } from './labels';
 import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
+import ProbabilityChart from './ProbabilityChart';
+import { useProbabilities } from './useProbabilities';
 import './dice.css';
 
 interface DiceTrayProps {
   // A roll was made: a history next to the tray shows it at once
   onRolled?: (roll: StoredRoll) => void;
+  // The chances start open on the dice page, folded on a campaign page
+  chancesOpen?: boolean;
 }
 
 const EMPTY = 'Enter a dice expression, like 1d20+5.';
@@ -17,8 +21,8 @@ const EMPTY = 'Enter a dice expression, like 1d20+5.';
 const sentence = (result: StoredRoll) =>
   `${result.label ? `${result.label}: ` : ''}${result.total}. ${result.expression}, rolled ${result.detail}.`;
 
-// Type an expression or tap dice, roll it on the server, see the dice
-export default function DiceTray({ onRolled }: DiceTrayProps) {
+// Type an expression or tap dice, roll it on the server, see the dice and the chances
+export default function DiceTray({ onRolled, chancesOpen = false }: DiceTrayProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [text, setText] = useState('');
@@ -32,6 +36,7 @@ export default function DiceTray({ onRolled }: DiceTrayProps) {
   const [spoken, setSpoken] = useState('');
 
   const check = checkExpression(text);
+  const chances = useProbabilities(check.state === 'valid' ? check.expression : null);
 
   let expressionError = fields.expression;
   if (!expressionError && showCheck && check.state === 'invalid') expressionError = check.message;
@@ -79,6 +84,10 @@ export default function DiceTray({ onRolled }: DiceTrayProps) {
       setPending(false);
     }
   }
+
+  const chancesData = chances.data;
+  const rolledHere =
+    result && chancesData?.expression === result.expression ? result.total : undefined;
 
   return (
     <div className="dice-tray">
@@ -180,6 +189,46 @@ export default function DiceTray({ onRolled }: DiceTrayProps) {
           <p className="dice-result__detail">{result.detail}</p>
         </section>
       )}
+
+      <details className="dice-tray__chances" open={chancesOpen}>
+        <summary>Chances</summary>
+        {check.state !== 'valid' ? (
+          <p className="dice-tray__hint">Type a valid expression to see its chances.</p>
+        ) : !chancesData ? (
+          <p className="dice-tray__hint" role="status">
+            {chances.failed
+              ? 'The chances could not be worked out. Try again.'
+              : 'Working out the chances…'}
+          </p>
+        ) : (
+          <>
+            <dl className="dice-stats">
+              <div>
+                <dt>Lowest</dt>
+                <dd>{chancesData.min ?? 'No limit'}</dd>
+              </div>
+              <div>
+                <dt>Average</dt>
+                <dd>{average(chancesData.mean)}</dd>
+              </div>
+              <div>
+                <dt>Highest</dt>
+                <dd>{chancesData.max ?? 'No limit'}</dd>
+              </div>
+            </dl>
+            {!chancesData.exact && chancesData.samples && (
+              <p className="dice-tray__hint">
+                Estimated from {chancesData.samples.toLocaleString('en')} rolls.
+              </p>
+            )}
+            <ProbabilityChart
+              probabilities={chancesData}
+              rolled={rolledHere}
+              stale={chances.stale}
+            />
+          </>
+        )}
+      </details>
     </div>
   );
 }
