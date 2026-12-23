@@ -1,0 +1,167 @@
+import type { StoredRoll } from 'juanderer-shared';
+import { type FormEvent, useId, useRef, useState } from 'react';
+import { ApiError } from '../api/client';
+import FormField from '../components/FormField';
+import { roll } from './api';
+import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
+import './dice.css';
+
+interface DiceTrayProps {
+  // A roll was made: a history next to the tray shows it at once
+  onRolled?: (roll: StoredRoll) => void;
+}
+
+const EMPTY = 'Enter a dice expression, like 1d20+5.';
+
+const sentence = (result: StoredRoll) =>
+  `${result.label ? `${result.label}: ` : ''}${result.total}. ${result.expression}, rolled ${result.detail}.`;
+
+// Type an expression or tap dice, roll it on the server, see the total
+export default function DiceTray({ onRolled }: DiceTrayProps) {
+  const id = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [text, setText] = useState('');
+  const [label, setLabel] = useState('');
+  // The mistake shows once the person leaves the field or rolls, not at every keystroke
+  const [showCheck, setShowCheck] = useState(false);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [alert, setAlert] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<StoredRoll | null>(null);
+  const [spoken, setSpoken] = useState('');
+
+  const check = checkExpression(text);
+
+  let expressionError = fields.expression;
+  if (!expressionError && showCheck && check.state === 'invalid') expressionError = check.message;
+  if (!expressionError && showCheck && check.state === 'empty') expressionError = EMPTY;
+
+  function edit(next: string) {
+    setText(next);
+    setShowCheck(false);
+    // A server error about the expression goes once it is edited
+    setFields((current) => {
+      const rest = { ...current };
+      delete rest.expression;
+      return rest;
+    });
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (pending) return;
+    setShowCheck(true);
+    if (check.state !== 'valid') {
+      formRef.current?.querySelector<HTMLInputElement>('input[name="expression"]')?.focus();
+      return;
+    }
+    setPending(true);
+    setAlert(null);
+    setFields({});
+    try {
+      const rolled = await roll({
+        expression: check.expression,
+        label: label.trim() || undefined,
+      });
+      setResult(rolled);
+      onRolled?.(rolled);
+      // Emptied first, so the same sentence twice is still announced
+      setSpoken('');
+      window.setTimeout(() => setSpoken(sentence(rolled)), 50);
+    } catch (err) {
+      if (err instanceof ApiError && Object.keys(err.fields).length > 0) {
+        setFields(err.fields);
+      } else {
+        setAlert(err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="dice-tray">
+      <form ref={formRef} className="dice-tray__form" noValidate onSubmit={onSubmit}>
+        {alert && (
+          <p className="dice-alert" role="alert">
+            {alert}
+          </p>
+        )}
+        <FormField
+          label="Dice"
+          name="expression"
+          hint="Like 1d20+5, 4d6kh3 (keep the 3 highest) or 1d20 adv"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="form-field__input dice-tray__expression"
+          value={text}
+          onChange={(event) => edit(event.target.value)}
+          onBlur={() => setShowCheck(true)}
+          error={expressionError}
+        />
+
+        <div className="dice-tray__quick" role="group" aria-label="Quick dice">
+          {QUICK_DICE.map((faces) => (
+            <button
+              key={faces}
+              className="dice-chip"
+              type="button"
+              aria-label={`Add a d${faces}`}
+              onClick={() => edit(addDie(text, faces))}
+            >
+              d{faces}
+            </button>
+          ))}
+          <button
+            className="dice-chip"
+            type="button"
+            onClick={() => edit(withAdvantage(text, 'adv'))}
+          >
+            Advantage
+          </button>
+          <button
+            className="dice-chip"
+            type="button"
+            onClick={() => edit(withAdvantage(text, 'dis'))}
+          >
+            Disadvantage
+          </button>
+          <button className="dice-chip dice-chip--quiet" type="button" onClick={() => edit('')}>
+            Clear
+          </button>
+        </div>
+
+        <FormField
+          label="What for? (optional)"
+          name="label"
+          hint="Shown in the history: Perception, Fireball damage…"
+          autoComplete="off"
+          maxLength={60}
+          value={label}
+          onChange={(event) => setLabel(event.target.value)}
+          error={fields.label}
+        />
+
+        <button className="dice-button" type="submit" aria-disabled={pending}>
+          {pending ? 'Rolling…' : 'Roll'}
+        </button>
+      </form>
+
+      <p className="dice-tray__spoken" role="status">
+        {spoken}
+      </p>
+
+      {result && (
+        <section className="dice-result" aria-labelledby={`${id}-result`}>
+          <h3 id={`${id}-result`} className="dice-result__title">
+            {result.label ?? 'Your roll'}
+          </h3>
+          <p className="dice-result__total">{result.total}</p>
+          <p className="dice-result__expression">{result.expression}</p>
+          <p className="dice-result__detail">{result.detail}</p>
+        </section>
+      )}
+    </div>
+  );
+}
