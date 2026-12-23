@@ -3,7 +3,7 @@ import { runner } from 'node-pg-migrate';
 
 // Services that store data, in the order their migrations run. Each one owns a PostgreSQL
 // schema of the same name, and its migrations live in services/<name>/db/migrations/.
-export const servicesWithMigrations = ['auth', 'srd'] as const;
+export const servicesWithMigrations = ['auth', 'srd', 'campaigns'] as const;
 
 // Applies the pending migrations of one service. Its migrations table lives in its own
 // schema, so each owner can add migrations without touching the others'. `schema` is the
