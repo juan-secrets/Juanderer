@@ -1,8 +1,23 @@
 import type { DiceGroup, DiceNode } from './types';
 
-// "2d6": how a dice group is written, in the normalized form
+// "4d6kh3", "1d20 adv", "2d6ro<2": how a dice group is written, in the normalized form
 export function formatGroup(group: DiceGroup): string {
-  return `${group.count}d${group.faces}`;
+  if (group.advantage) {
+    return `1d${group.faces}${modifiers(group)} ${group.advantage === 'advantage' ? 'adv' : 'dis'}`;
+  }
+  const keep = group.keep
+    ? `k${group.keep.which === 'highest' ? 'h' : 'l'}${group.keep.count}`
+    : '';
+  return `${group.count}d${group.faces}${keep}${modifiers(group)}`;
+}
+
+function modifiers(group: DiceGroup): string {
+  let text = group.explode ? '!' : '';
+  if (group.reroll) {
+    const { low, high, once } = group.reroll;
+    text += `r${once ? 'o' : ''}${low === high ? high : `<${high}`}`;
+  }
+  return text;
 }
 
 // "*" binds tighter than "+" and "-". Parentheses are only written where they change the result.
