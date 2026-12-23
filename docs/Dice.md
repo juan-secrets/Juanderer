@@ -10,15 +10,16 @@ Every check, attack and damage roll goes through dice. Players must not be able 
 
 The dice logic lives in the `rules` workspace (`rules/src/dice`), pure TypeScript with no I/O: parser, roller and probabilities. The roller takes its random source as a parameter. The `dice` service (`backend/src/services/dice`) is the only place that rolls for real, with a cryptographically secure source, and it stores every roll.
 
-| Concern       | Decision                                                                                                                                     |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Randomness    | `crypto.randomInt` (the operating system's secure generator). It draws again instead of using a modulo, so there is no bias                  |
-| Who rolls     | Only the server. Clients send an expression and get the result; they can parse and preview, never roll for real                              |
-| Storage       | `dice.rolls`: who, campaign, label, visibility, normalized expression, every die, total, time                                                |
-| Visibility    | `public`: everyone. `private`: the roller and the GM. `hidden`: the GM only, so it needs a campaign (a player's hidden roll is a blind roll) |
-| Others' rolls | Listed without their result (`shown: false`): the history shows that someone rolled, not what                                                |
-| Probabilities | Exact when the work stays small (convolution, order statistics for `kh`/`kl`), otherwise estimated from up to 100,000 rolls                  |
-| Tests         | Seeded generator (mulberry32) for exact cases only; the secure source is checked with a chi-squared test over 100,000 d20 rolls              |
+| Concern       | Decision                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Randomness    | `crypto.randomInt` (the operating system's secure generator). It draws again instead of using a modulo, so there is no bias     |
+| Who rolls     | Only the server. Clients send an expression and get the result; they can parse and preview, never roll for real                 |
+| Storage       | `dice.rolls`: who, campaign, label, visibility, normalized expression, every die, total, time                                   |
+| Visibility    | `public`: everyone. `private`: the roller and the GM. `hidden`: made and seen by the GM only, so it needs a campaign            |
+| Campaigns     | Only members roll in a campaign or read its history; their role comes from the campaigns service                                |
+| Others' rolls | Listed without their result (`shown: false`): the history shows that someone rolled, not what                                   |
+| Probabilities | Exact when the work stays small (convolution, order statistics for `kh`/`kl`), otherwise estimated from up to 100,000 rolls     |
+| Tests         | Seeded generator (mulberry32) for exact cases only; the secure source is checked with a chi-squared test over 100,000 d20 rolls |
 
 ### Notation
 
@@ -48,10 +49,10 @@ Every route needs a signed-in user (`401 not_signed_in`).
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `POST /rolls`                     | Rolls and stores (201). Body: `expression`, `visibility` (default `public`), `campaignId?`, `label?`                   |
 | `GET /rolls`                      | Your own rolls, newest first. `limit` (1 to 100, default 50), `before` (a roll id, for the next page)                  |
-| `GET /rolls?campaignId=…`         | The rolls of a campaign, others' private and hidden ones without their result. `userId` keeps one person's rolls       |
+| `GET /rolls?campaignId=…`         | The rolls of a campaign; players get others' private and hidden ones without their result. `userId`: one person        |
 | `GET /probabilities?expression=…` | `min`, `max` (`null` when exploding dice have no limit), `mean`, `exact`, `samples`, `distribution` (bars `from`–`to`) |
 
-An invalid expression answers `400 invalid_expression`, with the explanation in `message` and in `fields.expression`, so a form can show it under the input. Bodies and answers are the Zod schemas of `shared/src/dice`. In a URL, `+` must be written `%2B` (`encodeURIComponent` does it).
+An invalid expression answers `400 invalid_expression`, with the explanation in `message` and in `fields.expression`, so a form can show it under the input. In a campaign you are not part of, both `/rolls` routes answer `404 campaign_not_found`, as the campaigns service does. A player asking for a hidden roll gets `403 not_gm`, also in `fields.visibility`. Bodies and answers are the Zod schemas of `shared/src/dice`. In a URL, `+` must be written `%2B` (`encodeURIComponent` does it).
 
 A roll answer looks like this (`detail` writes dropped dice in parentheses):
 
@@ -101,7 +102,7 @@ rollDice(parsed, seededRandom(42)); // tests only: real rolls go through the dic
 
 ## Limits
 
-- There is no GM role yet: until the campaigns service exists, nobody counts as GM, so a hidden roll is seen by nobody (not even its roller) and anyone who knows a campaign id can read its history (results of public rolls only). The campaigns PR will plug membership and the GM role into `canSeeRoll()` (`services/dice/visibility.ts`).
+- Rolls are not deleted with a deleted campaign yet (see `Campaigns.md`).
 - The service only knows user ids: showing names next to rolls is up to the web and mobile apps, from the campaign's members.
 - Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same `canSeeRoll()`.
 - Estimated probabilities are seeded, so the same expression always gets the same estimate. Expressions with many dice get fewer rolls (10,000 at least) to answer within about 0.3 seconds, so their estimate is rougher.
