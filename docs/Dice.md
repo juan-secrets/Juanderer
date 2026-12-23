@@ -90,6 +90,20 @@ diceProbabilities(parsed).mean; // 18.825
 rollDice(parsed, seededRandom(42)); // tests only: real rolls go through the dice service
 ```
 
+### On the web
+
+The tray (`frontend/src/dice/DiceTray.tsx`) is on two pages:
+
+| Page         | Rolls                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `/dice`      | Your own, outside campaigns, with the chances open. The history lists your rolls from every campaign     |
+| `/play/<id>` | For the campaign. The GM chooses public or hidden, a player public or "me and the GM"; the history polls |
+
+- **Typing:** the expression is checked in the browser with `parseDice()`, the server's parser, so a mistake is explained under the field without a request. Quick buttons add dice (`d6` twice gives `2d6`) and toggle advantage on the d20.
+- **Chances:** asked to the server (`GET /probabilities`) 0.3 s after the last keystroke. Estimating a large expression takes up to 0.3 s, which would freeze typing if done in the browser. The previous chart stays, dimmed, while the next one loads.
+- **The chart:** one column per total, the total just rolled in crimson and named below the chart, the average as a dashed line. It is drawn at the width of its box, so its labels keep their size on a phone. Hovering a column, or the arrow keys once the chart has focus, read its chance aloud; the same numbers are in a table under it.
+- **History:** newest first, 20 at a time. On a campaign page it asks for the latest rolls every 5 seconds while the page is visible. Rolls the viewer may not see show who rolled and when ("Mira rolled in secret").
+
 ## Options considered
 
 | Option                              | Verdict                                                                                                                        |
@@ -104,5 +118,5 @@ rollDice(parsed, seededRandom(42)); // tests only: real rolls go through the dic
 
 - Rolls are not deleted with a deleted campaign yet (see `Campaigns.md`).
 - The service only knows user ids: showing names next to rolls is up to the web and mobile apps, from the campaign's members.
-- Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same `canSeeRoll()`.
+- Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same `canSeeRoll()`. Until then, a campaign page polls for new rolls every 5 seconds.
 - Estimated probabilities are seeded, so the same expression always gets the same estimate. Expressions with many dice get fewer rolls (10,000 at least) to answer within about 0.3 seconds, so their estimate is rougher.
