@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader';
 import GlossaryPage from './glossary/GlossaryPage';
 import { useInAppLinks } from './in-app-links';
 import RegisterPage from './pages/auth/RegisterPage';
+import CampaignsPage from './pages/campaigns/CampaignsPage';
 import SignInPage from './pages/auth/SignInPage';
 import HomePage from './pages/home/HomePage';
 import NotFoundPage from './pages/not-found/NotFoundPage';
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/play" element={<CampaignsPage />} />
         <Route path="/glossary/:category?/:entry?" element={<GlossaryRoute />} />
         <Route path="/srd/:category?" element={<SrdRoute />} />
         <Route path="*" element={<NotFoundPage />} />
