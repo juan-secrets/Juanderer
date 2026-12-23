@@ -22,11 +22,12 @@ function roll(visibility: StoredRoll['visibility']): StoredRoll {
 }
 
 describe('who sees a roll', () => {
-  // Rows: visibility. Columns: the roller, another player, the GM.
+  // Rows: visibility. Columns: the roller, another player, the GM. Only the GM makes hidden
+  // rolls, so the roller of one is the GM: here it checks the rule, not who can roll it.
   it.each([
     ['public', true, true, true],
     ['private', true, false, true],
-    ['hidden', false, false, true],
+    ['hidden', true, false, true],
   ] as const)('%s roll', (visibility, byRoller, byOther, byGm) => {
     expect(canSeeRoll(roll(visibility), { userId: roller, isGm: false })).toBe(byRoller);
     expect(canSeeRoll(roll(visibility), { userId: other, isGm: false })).toBe(byOther);

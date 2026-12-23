@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { seededRandom } from 'juanderer-rules';
-import { DiceProbabilities, RollEntry, RollHistory, StoredRoll } from 'juanderer-shared';
+import { type CampaignRole, DiceProbabilities, RollHistory, StoredRoll } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
@@ -12,8 +12,15 @@ import { createApp } from './app';
 // Runs against a real PostgreSQL, like the auth tests: DATABASE_URL, or the local database
 const internalToken = 'test-internal-token';
 const pool = createPool(databaseUrl);
-// Seeded: the same dice on every run
-const app = createApp({ pool, internalToken, random: seededRandom(1) });
+// Stands in for the campaigns service: the role of each person in the campaigns tests make up
+const roles = new Map<string, CampaignRole>();
+const app = createApp({
+  pool,
+  internalToken,
+  campaigns: async (campaignId, userId) => roles.get(`${campaignId}/${userId}`) ?? null,
+  // Seeded: the same dice on every run
+  random: seededRandom(1),
+});
 
 beforeAll(async () => {
   await migrate('dice', databaseUrl, () => {});
@@ -35,8 +42,18 @@ function as(userId: string) {
   };
 }
 
-// A new campaign and new people per test: tests share the database
+// New people and a new campaign per test: tests share the database
 const newId = () => randomUUID();
+
+// A campaign with its GM and `count` players
+function newCampaign(count: number) {
+  const campaignId = newId();
+  const gm = newId();
+  const players = Array.from({ length: count }, newId);
+  roles.set(`${campaignId}/${gm}`, 'gm');
+  for (const player of players) roles.set(`${campaignId}/${player}`, 'player');
+  return { campaignId, gm, players };
+}
 
 describe('rolling', () => {
   it('rolls on the server and stores the roll', async () => {
@@ -104,9 +121,12 @@ describe('rolling', () => {
 });
 
 describe('visibility', () => {
-  it('shows public rolls to everyone, private ones to their roller only', async () => {
-    const campaignId = newId();
-    const [lyra, thorin] = [newId(), newId()];
+  it('shows public rolls to everyone, private ones to their roller and the GM', async () => {
+    const {
+      campaignId,
+      gm,
+      players: [lyra, thorin],
+    } = newCampaign(2);
     await as(lyra).roll({ expression: '1d20', campaignId });
     await as(lyra).roll({ expression: '2d6', campaignId, visibility: 'private' });
 
@@ -121,29 +141,73 @@ describe('visibility', () => {
       createdAt: expect.any(String),
     });
 
-    const seenByLyra = RollHistory.parse((await as(lyra).history({ campaignId })).body);
-    expect(seenByLyra.rolls.map((r) => r.shown)).toEqual([true, true]);
+    for (const viewer of [lyra, gm]) {
+      const seen = RollHistory.parse((await as(viewer).history({ campaignId })).body);
+      expect(seen.rolls.map((r) => r.shown)).toEqual([true, true]);
+    }
   });
 
-  it('hides a hidden roll even from its roller, until they are the GM', async () => {
-    const campaignId = newId();
-    const lyra = newId();
-    const res = await as(lyra).roll({ expression: '1d20', campaignId, visibility: 'hidden' });
+  it('keeps hidden rolls for the GM', async () => {
+    const {
+      campaignId,
+      gm,
+      players: [lyra],
+    } = newCampaign(1);
+    const res = await as(gm).roll({ expression: '1d20', campaignId, visibility: 'hidden' });
     expect(res.status).toBe(201);
-    const entry = RollEntry.parse(res.body);
-    expect(entry).toMatchObject({ shown: false, visibility: 'hidden' });
-    expect(res.body).not.toHaveProperty('total');
+    const roll = StoredRoll.parse(res.body);
 
-    const history = RollHistory.parse((await as(lyra).history({ campaignId })).body);
-    expect(history.rolls).toEqual([entry]);
+    const seenByGm = RollHistory.parse((await as(gm).history({ campaignId })).body);
+    expect(seenByGm.rolls).toEqual([roll]);
+    const seenByLyra = RollHistory.parse((await as(lyra).history({ campaignId })).body);
+    expect(seenByLyra.rolls).toEqual([
+      {
+        shown: false,
+        id: roll.id,
+        userId: gm,
+        campaignId,
+        visibility: 'hidden',
+        createdAt: roll.createdAt,
+      },
+    ]);
+  });
+
+  it('lets only the GM make a hidden roll', async () => {
+    const {
+      campaignId,
+      players: [lyra],
+    } = newCampaign(1);
+    const res = await as(lyra).roll({ expression: '1d20', campaignId, visibility: 'hidden' });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toEqual({
+      code: 'not_gm',
+      message: 'Only the GM can make hidden rolls.',
+      fields: { visibility: 'Only the GM can make hidden rolls.' },
+    });
+  });
+
+  it('answers people outside the campaign as if it did not exist', async () => {
+    const { campaignId } = newCampaign(0);
+    const outsider = as(newId());
+    for (const res of [
+      await outsider.roll({ expression: '1d20', campaignId }),
+      await outsider.history({ campaignId }),
+      await outsider.history({ campaignId: newId() }),
+    ]) {
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe('campaign_not_found');
+    }
   });
 });
 
 describe('history', () => {
   it('lists your own rolls from every campaign, newest first', async () => {
-    const lyra = newId();
+    const {
+      campaignId,
+      players: [lyra],
+    } = newCampaign(1);
     await as(lyra).roll({ expression: '1d4' });
-    await as(lyra).roll({ expression: '1d6', campaignId: newId() });
+    await as(lyra).roll({ expression: '1d6', campaignId });
     await as(newId()).roll({ expression: '1d8' });
 
     const { rolls } = RollHistory.parse((await as(lyra).history()).body);
@@ -151,8 +215,10 @@ describe('history', () => {
   });
 
   it('filters a campaign by person', async () => {
-    const campaignId = newId();
-    const [lyra, thorin] = [newId(), newId()];
+    const {
+      campaignId,
+      players: [lyra, thorin],
+    } = newCampaign(2);
     await as(lyra).roll({ expression: '1d4', campaignId });
     await as(thorin).roll({ expression: '1d6', campaignId });
 
@@ -163,8 +229,10 @@ describe('history', () => {
   });
 
   it('pages through older rolls', async () => {
-    const campaignId = newId();
-    const lyra = newId();
+    const {
+      campaignId,
+      players: [lyra],
+    } = newCampaign(1);
     for (const faces of [4, 6, 8, 10, 12]) {
       await as(lyra).roll({ expression: `1d${faces}`, campaignId });
     }

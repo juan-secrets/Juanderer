@@ -3,7 +3,8 @@ import { z } from 'zod';
 // Dice rolls: the dice service, reached at /api/dice/*. The server rolls every die, with a
 // cryptographically secure generator, and keeps each roll in the history.
 
-// public: everyone sees it. private: the roller and the GM. hidden: the GM only.
+// public: everyone sees it. private: the roller and the GM. hidden: the GM's secret rolls, only
+// the GM can make one and see it.
 export const RollVisibility = z.enum(['public', 'private', 'hidden']);
 export type RollVisibility = z.infer<typeof RollVisibility>;
 
