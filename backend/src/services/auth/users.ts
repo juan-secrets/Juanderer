@@ -46,3 +46,15 @@ export async function findUserById(db: pg.Pool, id: string): Promise<User | null
   const { rows } = await db.query<UserRow>('SELECT * FROM auth.users WHERE id = $1', [id]);
   return rows[0] ? toUser(rows[0]) : null;
 }
+
+// Display names of these accounts, for other services (see lib/users.ts)
+export async function findDisplayNames(
+  db: pg.Pool,
+  ids: string[],
+): Promise<{ id: string; displayName: string }[]> {
+  const { rows } = await db.query<{ id: string; display_name: string }>(
+    'SELECT id, display_name FROM auth.users WHERE id = ANY($1::uuid[])',
+    [ids],
+  );
+  return rows.map((row) => ({ id: row.id, displayName: row.display_name }));
+}

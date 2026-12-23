@@ -1,12 +1,12 @@
 import { fieldErrors } from 'juanderer-shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
-import { ApiError } from '../../api/client';
+import { ApiError } from '../api/client';
 
-// State of a sign-in or register form: checks the values with the same schema as the server,
-// sends them, and shows the errors. After a failed submit, focus moves to the first invalid
-// field (or to the message), so keyboard and screen reader users land on the problem.
-export function useAuthForm<T extends z.ZodType>(
+// State of a form: checks the values with the same schema as the server, sends them, and shows
+// the errors. After a failed submit, focus moves to the first invalid field (or to the message),
+// so keyboard and screen reader users land on the problem.
+export function useForm<T extends z.ZodType>(
   schema: T,
   submit: (values: z.infer<T>) => Promise<void>,
 ) {

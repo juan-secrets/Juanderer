@@ -9,6 +9,8 @@ import { migrate } from '../../db/migrations';
 import { createGateway } from '../../gateway/app';
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '../../lib/access-tokens';
 import { createPool } from '../../lib/db';
+import { INTERNAL_TOKEN_HEADER } from '../../lib/identity';
+import { createUserDirectory } from '../../lib/users';
 import { createApp } from './app';
 
 // Runs against a real PostgreSQL: the one of DATABASE_URL (set by the CI, or in backend/.env),
@@ -390,5 +392,44 @@ describe('bearer transport (mobile)', () => {
       .send({});
     expect(res.status).toBe(400);
     expect(res.body.error.fields.refreshToken).toBeDefined();
+  });
+});
+
+describe('display names for other services', () => {
+  function authUrl() {
+    const { port } = authServer!.address() as AddressInfo;
+    return `http://127.0.0.1:${port}`;
+  }
+
+  it('gives the names of the accounts asked for', async () => {
+    const [lyra, thorin] = [await registered(), await registered()];
+    const unknown = randomUUID();
+    const names = await createUserDirectory(
+      authUrl(),
+      internalToken,
+    )([lyra.user.id, thorin.user.id, lyra.user.id, unknown]);
+    expect(names).toEqual(
+      new Map([
+        [lyra.user.id, lyra.user.displayName],
+        [thorin.user.id, thorin.user.displayName],
+      ]),
+    );
+  });
+
+  it('only answers other services', async () => {
+    const { user } = await registered();
+    // Without the internal token: as if the route did not exist
+    expect((await request(authApp).get(`/internal/users?ids=${user.id}`)).status).toBe(404);
+    // Through the gateway: never forwarded
+    expect((await request(gateway).get(`/api/auth/internal/users?ids=${user.id}`)).status).toBe(
+      404,
+    );
+  });
+
+  it('checks the ids', async () => {
+    const res = await request(authApp)
+      .get('/internal/users?ids=not-an-id')
+      .set(INTERNAL_TOKEN_HEADER, internalToken);
+    expect(res.status).toBe(400);
   });
 });

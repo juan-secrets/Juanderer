@@ -2,15 +2,15 @@ import { RegisterInput } from 'juanderer-shared';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import FormField from '../../components/FormField';
+import { useForm } from '../../hooks/useForm';
 import usePageTitle from '../../hooks/usePageTitle';
-import { useAuthForm } from './useAuthForm';
 import './AuthPage.css';
 
 // Account creation. The new account is signed in straight away.
 export default function RegisterPage() {
   usePageTitle('Create an account');
   const { user, register } = useAuth();
-  const { formRef, fields, alert, pending, onSubmit } = useAuthForm(RegisterInput, register);
+  const { formRef, fields, alert, pending, onSubmit } = useForm(RegisterInput, register);
 
   if (user) return <Navigate to="/" replace />;
 
