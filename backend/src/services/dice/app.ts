@@ -1,13 +1,13 @@
 import { type Express, Router } from 'express';
 import { DiceError, parseDice, type RandomSource, rollDice } from 'juanderer-rules';
-import { RollInput } from 'juanderer-shared';
+import { RollHistoryQuery, RollInput } from 'juanderer-shared';
 import type pg from 'pg';
 import { HttpError } from '../../lib/errors';
 import { requireUserId } from '../../lib/identity';
 import { createServiceApp } from '../../lib/service-app';
 import { parseBody } from '../../lib/validate';
 import { secureRandom } from './random';
-import { insertRoll } from './rolls';
+import { insertRoll, listRolls } from './rolls';
 import { shownTo } from './visibility';
 
 export interface DiceAppOptions {
@@ -27,7 +27,7 @@ function parse(expression: string) {
   }
 }
 
-// Dice rolls made by the server
+// Dice rolls made by the server, and their history
 export function createApp({ pool, internalToken, random = secureRandom }: DiceAppOptions): Express {
   const routes = Router();
 
@@ -38,6 +38,19 @@ export function createApp({ pool, internalToken, random = secureRandom }: DiceAp
     const roll = await insertRoll(pool, { ...input, userId, result });
     // A hidden roll is hidden from its roller too, unless they are the GM
     res.status(201).json(shownTo(roll, { userId, isGm: false }));
+  });
+
+  // With campaignId: that campaign's rolls, other people's private and hidden ones redacted.
+  // Without: your own rolls, from every campaign.
+  routes.get('/rolls', async (req, res) => {
+    const userId = requireUserId(req);
+    const query = parseBody(RollHistoryQuery, req.query);
+    const { rolls, nextBefore } = await listRolls(pool, {
+      ...query,
+      userId: query.campaignId ? query.userId : userId,
+    });
+    const viewer = { userId, isGm: false };
+    res.json({ rolls: rolls.map((roll) => shownTo(roll, viewer)), nextBefore });
   });
 
   return createServiceApp(routes, { internalToken });

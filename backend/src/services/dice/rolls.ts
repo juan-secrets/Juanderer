@@ -58,3 +58,26 @@ export async function insertRoll(
   );
   return toRoll(rows[0]);
 }
+
+// Newest first. `before`: a roll id, to get the page after it. Asks for one roll more than
+// `limit` to know whether there is a next page.
+export async function listRolls(
+  db: pg.Pool,
+  filter: { campaignId?: string; userId?: string; before?: string; limit: number },
+): Promise<{ rolls: StoredRoll[]; nextBefore: string | null }> {
+  const { rows } = await db.query<RollRow>(
+    `SELECT * FROM dice.rolls
+     WHERE ($1::uuid IS NULL OR campaign_id = $1)
+       AND ($2::uuid IS NULL OR user_id = $2)
+       AND ($3::uuid IS NULL
+            OR (created_at, id) < (SELECT created_at, id FROM dice.rolls WHERE id = $3))
+     ORDER BY created_at DESC, id DESC
+     LIMIT $4`,
+    [filter.campaignId ?? null, filter.userId ?? null, filter.before ?? null, filter.limit + 1],
+  );
+  const page = rows.slice(0, filter.limit);
+  return {
+    rolls: page.map(toRoll),
+    nextBefore: rows.length > filter.limit ? page[page.length - 1].id : null,
+  };
+}
