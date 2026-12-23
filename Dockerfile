@@ -29,6 +29,7 @@ CMD ["node", "--import", "tsx", "src/main.ts"]
 
 FROM deps AS web-build
 COPY shared shared
+COPY rules rules
 COPY frontend frontend
 RUN npm run build -w frontend
 
