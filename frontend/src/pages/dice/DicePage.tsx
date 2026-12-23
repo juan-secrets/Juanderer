@@ -1,9 +1,15 @@
+import { useAuth } from '../../auth/AuthContext';
 import SignInRequired from '../../components/SignInRequired';
 import DiceTray from '../../dice/DiceTray';
+import RollHistory from '../../dice/RollHistory';
+import { useRollHistory } from '../../dice/useRollHistory';
 import usePageTitle from '../../hooks/usePageTitle';
 import './DicePage.css';
 
 function Dice() {
+  const { user } = useAuth();
+  const history = useRollHistory();
+
   return (
     <main id="main" className="dice-page">
       <header className="dice-page__header">
@@ -18,14 +24,24 @@ function Dice() {
           <h2 id="tray-title" className="dice-page__panel-title">
             Roll
           </h2>
-          <DiceTray chancesOpen />
+          <DiceTray onRolled={history.add} chancesOpen />
+        </section>
+        <section className="dice-page__panel" aria-labelledby="history-title">
+          <h2 id="history-title" className="dice-page__panel-title">
+            Your rolls
+          </h2>
+          <RollHistory
+            history={history}
+            me={user!.id}
+            empty="No rolls yet. They appear here, from every campaign."
+          />
         </section>
       </div>
     </main>
   );
 }
 
-// /dice: a dice tray of your own and its chances
+// /dice: a dice tray of your own, its chances, and your rolls from everywhere
 export default function DicePage() {
   usePageTitle('Dice');
   return (

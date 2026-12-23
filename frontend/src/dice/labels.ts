@@ -1,7 +1,17 @@
-import type { DiceProbabilities, RolledDie } from 'juanderer-shared';
+import type { DiceProbabilities, RedactedRoll, RolledDie, RollVisibility } from 'juanderer-shared';
 
 // One bar of the chances chart: the totals from `from` to `to`
 export type DistributionBar = DiceProbabilities['distribution'][number];
+
+// The badge next to a roll in the history
+export function visibilityLabel(visibility: RollVisibility): string {
+  return { public: 'Public', private: 'Private', hidden: 'Hidden' }[visibility];
+}
+
+// A roll the viewer may not see: who rolled, not what
+export function redactedText(roll: RedactedRoll, name: string): string {
+  return roll.visibility === 'hidden' ? `${name} rolled in secret` : `${name} rolled privately`;
+}
 
 // One die, read aloud and in its tooltip: "1, dropped", "6, rerolled from 1, 2"
 export function dieDescription(die: RolledDie): string {

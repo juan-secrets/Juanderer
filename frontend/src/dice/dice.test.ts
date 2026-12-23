@@ -1,8 +1,17 @@
+import type { RedactedRoll, RollEntry } from 'juanderer-shared';
 import { describe, expect, it } from 'vitest';
 import { barIndexOf, labelEvery, percentTicks } from './chart-scale';
-import { barLabel, chance, dieDescription } from './labels';
+import { withNewer, withOlder } from './history';
+import { barLabel, chance, dieDescription, redactedText, visibilityLabel } from './labels';
 
 describe('dice labels', () => {
+  it('says who rolled what they cannot see', () => {
+    expect(visibilityLabel('hidden')).toBe('Hidden');
+    const roll = { visibility: 'hidden' } as RedactedRoll;
+    expect(redactedText(roll, 'Mira')).toBe('Mira rolled in secret');
+    expect(redactedText({ ...roll, visibility: 'private' }, 'Lyra')).toBe('Lyra rolled privately');
+  });
+
   it('describes each die', () => {
     expect(dieDescription({ value: 6, kept: true })).toBe('6');
     expect(dieDescription({ value: 1, kept: false })).toBe('1, dropped');
@@ -38,5 +47,15 @@ describe('chances chart scale', () => {
     expect(barIndexOf(bars, 9)).toBe(-1);
     expect(labelEvery(11, 20)).toBe(1);
     expect(labelEvery(117, 20)).toBe(6);
+  });
+});
+
+describe('history pages', () => {
+  const roll = (id: string) => ({ id }) as RollEntry;
+
+  it('puts new rolls on top and older ones at the bottom, each once', () => {
+    const shown = [roll('c'), roll('b')];
+    expect(withNewer(shown, [roll('d'), roll('c')]).map((r) => r.id)).toEqual(['d', 'c', 'b']);
+    expect(withOlder(shown, [roll('b'), roll('a')]).map((r) => r.id)).toEqual(['c', 'b', 'a']);
   });
 });
