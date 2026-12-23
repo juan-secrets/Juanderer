@@ -19,13 +19,16 @@ juanderer/
 │       ├── in-app-links.ts   # plain <a href="/..."> links followed without reloading
 │       ├── api/client.ts     # calls /api/*, renews the session when it expires
 │       ├── auth/             # who is signed in: AuthProvider + useAuth()
+│       ├── campaigns/        # calls to the campaigns service, labels
 │       ├── components/       # pieces shared by several pages
-│       ├── pages/            # one folder per page
+│       ├── hooks/            # page title, form state
+│       ├── pages/            # one folder per page (campaigns: /play, /play/<id>, /join)
 │       ├── glossary/         # SRD glossary for players: /glossary/<category>/<entry>
 │       └── srd/              # raw view of the imported SRD: /srd
 ├── shared/                   # Zod schemas and types used by both sides (juanderer-shared)
 │   └── src/
 │       ├── auth/, errors.ts  # auth contracts, error body of every service
+│       ├── campaigns/        # campaigns, members and join codes
 │       ├── maps/, table/     # maps and table contracts
 │       ├── srd/              # SRD entries, effect and action formats, srd API responses
 │       └── dice/             # rolls, visibility, history and probabilities contracts
@@ -39,11 +42,14 @@ juanderer/
         ├── setup.ts          # `npm run setup`: database, migrations, SRD import
         ├── main.ts           # production: the gateway and every service in one process
         ├── db/               # `npm run db:migrate`, and creating the local database
-        ├── lib/              # server kit: createServiceApp(), errors, validation, identity, tokens
+        ├── lib/              # server kit: createServiceApp(), errors, validation, identity, tokens,
+        │                     # calls between services (internal routes, names, campaign roles)
         ├── gateway/          # single entry point: checks who is calling, forwards /api/<name>/*
         └── services/
             ├── auth/         # accounts and sessions (see docs/Authentication.md)
             ├── srd/          # SRD reference data and its import (see data/README.md)
+            ├── maps/, table/ # maps as drawn, and the live table (see docs/MapsTableSeparation.md)
+            ├── campaigns/    # campaigns, members and join codes (see docs/Campaigns.md)
             └── dice/         # server-side rolls and their history (see docs/Dice.md)
 ```
 
@@ -97,6 +103,7 @@ npm run build          # production build of every workspace
 3. In `backend/package.json`, add `"dev:<name>": "tsx watch src/services/<name>/index.ts"` and append it to the `dev` script.
 4. In `backend/src/main.ts`, add it to `apps`, so it also runs in production (the typecheck fails until it is there).
 5. If it stores data: put its SQL migrations in `services/<name>/db/migrations/` and add `<name>` to `servicesWithMigrations` in `backend/src/db/migrations.ts`. Its tables live in the `<name>` schema.
+6. To answer other services, put the routes under `/internal`, behind `requireInternal()` (`lib/internal.ts`): the gateway never forwards them. To check someone's role in a campaign, use `createCampaignAccess()` (see `docs/Campaigns.md`).
 
 ## SRD attribution
 

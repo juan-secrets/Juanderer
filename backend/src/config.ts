@@ -10,6 +10,7 @@ export const services = {
   srd: { port: 3002 },
   maps: { port: 3003 },
   table: { port: 3004 },
+  campaigns: { port: 3005 },
   dice: { port: 3006 },
 };
 

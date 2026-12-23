@@ -6,4 +6,5 @@ export * from './table/index';
 export * from './errors';
 export * from './auth/index';
 export * from './srd/index';
+export * from './campaigns/index';
 export * from './dice/index';
