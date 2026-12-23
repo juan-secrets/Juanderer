@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader';
 import GlossaryPage from './glossary/GlossaryPage';
 import { useInAppLinks } from './in-app-links';
 import RegisterPage from './pages/auth/RegisterPage';
+import CampaignPage from './pages/campaigns/CampaignPage';
 import CampaignsPage from './pages/campaigns/CampaignsPage';
 import JoinPage from './pages/campaigns/JoinPage';
 import SignInPage from './pages/auth/SignInPage';
@@ -23,6 +24,12 @@ function SrdRoute() {
   return <SrdPage category={category} />;
 }
 
+// /play/<campaign id>. Keyed by the id, so another campaign starts from a clean page.
+function CampaignRoute() {
+  const { campaignId = '' } = useParams();
+  return <CampaignPage key={campaignId} id={campaignId} />;
+}
+
 // Layout shared by every page: header and footer around the page of the current address
 export default function App() {
   useInAppLinks();
@@ -38,6 +45,7 @@ export default function App() {
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/play" element={<CampaignsPage />} />
+        <Route path="/play/:campaignId" element={<CampaignRoute />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/glossary/:category?/:entry?" element={<GlossaryRoute />} />
         <Route path="/srd/:category?" element={<SrdRoute />} />
