@@ -362,6 +362,12 @@
   list-style: none;
 }
 
+.roll-history__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .roll-item {
   display: grid;
   gap: 0.25rem;
