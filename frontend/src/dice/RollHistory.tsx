@@ -6,6 +6,10 @@ import './dice.css';
 
 const time = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit' });
 
+// Rolls shown at first, and added by "Show more": a long session keeps the page short
+const FIRST = 5;
+const MORE = 10;
+
 interface RollHistoryProps {
   history: RollHistoryState;
   // The signed-in user, written "You"
@@ -56,11 +60,23 @@ function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
   );
 }
 
-// The rolls, newest first, with a button for older ones
+// The latest rolls, newest first. A new roll pushes the oldest shown one out of view.
 export default function RollHistory({ history, me, names, empty }: RollHistoryProps) {
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [shown, setShown] = useState(FIRST);
   const nameOf = (userId: string) =>
     userId === me ? 'You' : (names?.get(userId) ?? 'Former member');
+
+  // Rolls already loaded first, then the next page from the server
+  async function showMore() {
+    if (loadingOlder) return;
+    if (shown + MORE > history.rolls.length && history.hasOlder) {
+      setLoadingOlder(true);
+      await history.loadOlder();
+      setLoadingOlder(false);
+    }
+    setShown((count) => count + MORE);
+  }
 
   if (history.loading) return <p className="dice-tray__hint">Loading the rolls…</p>;
 
@@ -75,25 +91,33 @@ export default function RollHistory({ history, me, names, empty }: RollHistoryPr
         <p className="roll-history__empty">{empty}</p>
       ) : (
         <ol className="roll-history__list">
-          {history.rolls.map((roll) => (
+          {history.rolls.slice(0, shown).map((roll) => (
             <RollItem key={roll.id} roll={roll} who={nameOf(roll.userId)} />
           ))}
         </ol>
       )}
-      {history.hasOlder && (
-        <button
-          className="dice-button dice-button--secondary"
-          type="button"
-          aria-disabled={loadingOlder}
-          onClick={async () => {
-            if (loadingOlder) return;
-            setLoadingOlder(true);
-            await history.loadOlder();
-            setLoadingOlder(false);
-          }}
-        >
-          {loadingOlder ? 'Loading…' : 'Show older rolls'}
-        </button>
+      {(shown < history.rolls.length || history.hasOlder || shown > FIRST) && (
+        <div className="roll-history__more">
+          {(shown < history.rolls.length || history.hasOlder) && (
+            <button
+              className="dice-button dice-button--secondary"
+              type="button"
+              aria-disabled={loadingOlder}
+              onClick={showMore}
+            >
+              {loadingOlder ? 'Loading…' : `Show ${MORE} more`}
+            </button>
+          )}
+          {shown > FIRST && (
+            <button
+              className="dice-button dice-button--secondary"
+              type="button"
+              onClick={() => setShown(FIRST)}
+            >
+              Show fewer
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
