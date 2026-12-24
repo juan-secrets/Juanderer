@@ -1,4 +1,11 @@
 import type { DiceProbabilities, RedactedRoll, RolledDie, RollVisibility } from 'juanderer-shared';
+import type { DieDesign } from './DieIcon';
+
+// Both looks of the dice are shown, one line each, until the reviewers pick one
+export const dieDesigns: { id: DieDesign; name: string }[] = [
+  { id: 'faceted', name: 'Faceted' },
+  { id: 'set', name: 'Dice set' },
+];
 
 // One bar of the chances chart: the totals from `from` to `to`
 export type DistributionBar = DiceProbabilities['distribution'][number];

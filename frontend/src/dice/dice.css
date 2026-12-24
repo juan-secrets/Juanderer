@@ -195,6 +195,162 @@
   text-decoration: line-through;
 }
 
+/* Dice drawn as faceted solids, while typing and in the result. Two looks until one is picked:
+   "faceted" in parchment shades, "set" with one colour per kind of die. */
+.die-icon {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: visible;
+}
+
+.die-icon__body {
+  stroke: var(--color-leather);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.die-icon__text {
+  fill: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--color-parchment-light);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.die-icon--faceted .die-icon__face--light {
+  fill: var(--color-parchment-light);
+}
+
+.die-icon--faceted .die-icon__face--mid {
+  fill: var(--color-parchment-dark);
+}
+
+.die-icon--faceted .die-icon__face--dark {
+  fill: color-mix(in srgb, var(--color-leather) 30%, var(--color-parchment-dark));
+}
+
+.die-icon--set .die-icon__face--light {
+  fill: color-mix(in srgb, var(--die-tint) 78%, white);
+}
+
+.die-icon--set .die-icon__face--mid {
+  fill: var(--die-tint);
+}
+
+.die-icon--set .die-icon__face--dark {
+  fill: color-mix(in srgb, var(--die-tint) 65%, black);
+}
+
+.die-icon--set .die-icon__text {
+  fill: white;
+  stroke: color-mix(in srgb, var(--die-tint) 55%, black);
+}
+
+.die-icon--set.die-icon--pale .die-icon__text {
+  fill: var(--color-ink);
+  stroke: var(--color-parchment-light);
+}
+
+/* Dropped dice are faded, dashed and crossed out: not by color alone */
+.die-icon--dropped {
+  opacity: 0.45;
+}
+
+.die-icon--dropped .die-icon__body {
+  stroke-dasharray: 3 2;
+}
+
+.die-icon__strike {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The dice being typed, under the field. Keeps its height when empty, so nothing jumps. */
+.dice-preview {
+  min-height: 3.5rem;
+}
+
+.dice-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.75rem;
+}
+
+.dice-preview__group {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.dice-preview__dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dice-preview__count {
+  font-weight: 700;
+}
+
+.dice-preview__note {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.dice-preview__number,
+.dice-preview__op {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dice-preview__op {
+  color: var(--color-ink-muted);
+}
+
+/* The name of each look above its line of dice, until one is picked */
+.dice-preview__design,
+.dice-result__design {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.dice-preview__design-name,
+.dice-result__design-name {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+/* The kind of die on a tag at its bottom right corner */
+.dice-preview__tagged {
+  position: relative;
+  display: block;
+}
+
+.dice-preview__tag {
+  position: absolute;
+  right: -0.375rem;
+  bottom: -0.25rem;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-light);
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* Chances */
 .dice-tray__chances {
   display: grid;

@@ -1,16 +1,17 @@
-import { DiceError, parseDice } from 'juanderer-rules';
+import { DiceError, type ParsedDice, parseDice } from 'juanderer-rules';
 
 // What the tray knows about the expression being typed, before anything is sent
 export type ExpressionCheck =
   | { state: 'empty' }
-  | { state: 'valid'; expression: string }
+  | { state: 'valid'; expression: string; parsed: ParsedDice }
   | { state: 'invalid'; message: string };
 
 // Read in the browser with the same parser as the server, so a mistake shows while typing
 export function checkExpression(text: string): ExpressionCheck {
   if (!text.trim()) return { state: 'empty' };
   try {
-    return { state: 'valid', expression: parseDice(text).expression };
+    const parsed = parseDice(text);
+    return { state: 'valid', expression: parsed.expression, parsed };
   } catch (err) {
     if (err instanceof DiceError) return { state: 'invalid', message: err.message };
     throw err;
