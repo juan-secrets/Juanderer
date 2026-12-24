@@ -4,7 +4,8 @@ import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
 import DicePreview from './DicePreview';
-import { average, dieDescription, visibilityChoices } from './labels';
+import DieIcon from './DieIcon';
+import { average, dieDescription, dieDesigns, visibilityChoices } from './labels';
 import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
 import ProbabilityChart from './ProbabilityChart';
 import { useProbabilities } from './useProbabilities';
@@ -200,30 +201,47 @@ export default function DiceTray({
       </p>
 
       {result && (
-        <section className="dice-result" aria-labelledby={`${id}-result`}>
+        // Keyed by the roll, so each new roll tumbles in again
+        <section key={result.id} className="dice-result" aria-labelledby={`${id}-result`}>
           <h3 id={`${id}-result`} className="dice-result__title">
             {result.label ?? 'Your roll'}
           </h3>
           <p className="dice-result__total">{result.total}</p>
-          <p className="dice-result__expression">{result.expression}</p>
-          {result.groups.map((group, g) => (
-            <div key={g} className="dice-result__group">
-              <span className="dice-result__group-name">{group.text}</span>
-              <ul className="dice-result__dice">
-                {group.dice.map((die, d) => (
-                  <li
-                    key={d}
-                    className={die.kept ? 'dice-face' : 'dice-face dice-face--dropped'}
-                    title={dieDescription(die)}
-                  >
-                    <span aria-hidden="true">{die.value}</span>
-                    <span className="dice-tray__spoken">{dieDescription(die)}</span>
-                  </li>
+          <div className="dice-result__body">
+            <p className="dice-result__expression">{result.expression}</p>
+            {/* One line per look of the dice; screen readers hear the dice once */}
+            {dieDesigns.map((design, n) => (
+              <div
+                key={design.id}
+                className="dice-result__design"
+                aria-hidden={n > 0 ? true : undefined}
+              >
+                <p className="dice-result__design-name" aria-hidden="true">
+                  {design.name}
+                </p>
+                {result.groups.map((group, g) => (
+                  <div key={g} className="dice-result__group">
+                    <span className="dice-result__group-name">{group.text}</span>
+                    <ul className="dice-result__dice">
+                      {group.dice.map((die, d) => (
+                        <li key={d} className="dice-result__die" title={dieDescription(die)}>
+                          <DieIcon
+                            faces={group.faces}
+                            design={design.id}
+                            value={die.value}
+                            dropped={!die.kept}
+                            className="die-icon--rolled"
+                          />
+                          <span className="dice-tray__spoken">{dieDescription(die)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
-            </div>
-          ))}
-          <p className="dice-result__detail">{result.detail}</p>
+              </div>
+            ))}
+            <p className="dice-result__detail">{result.detail}</p>
+          </div>
         </section>
       )}
 
