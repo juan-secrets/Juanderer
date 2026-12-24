@@ -1,0 +1,620 @@
+/* Dice tray, its chances chart and the roll history: on /dice and on a campaign page */
+.dice-tray,
+.dice-tray__form {
+  display: grid;
+  gap: 1rem;
+  /* Grid items: may shrink below their content, so the chart can measure the room it has */
+  min-width: 0;
+}
+
+.dice-tray__expression {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1.25rem;
+}
+
+.dice-tray__hint {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* Read by screen readers only */
+.dice-tray__spoken,
+.dice-chart__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dice-tray__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dice-chip {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-leather-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dice-chip:hover {
+  background: var(--color-parchment-dark);
+}
+
+.dice-chip--quiet {
+  border-style: dashed;
+  color: var(--color-ink-muted);
+}
+
+.dice-tray__visibility {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dice-tray__choice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.dice-button {
+  justify-self: start;
+  padding: 0.625rem 2rem;
+  border: 2px solid var(--color-crimson);
+  border-radius: var(--radius-sm);
+  background: var(--color-crimson);
+  color: var(--color-parchment-light);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dice-button:hover {
+  border-color: var(--color-crimson-dark);
+  background: var(--color-crimson-dark);
+}
+
+/* Still focusable while the request runs (aria-disabled, not disabled) */
+.dice-button[aria-disabled='true'] {
+  background: var(--color-crimson-dark);
+  cursor: progress;
+}
+
+.dice-button--secondary {
+  padding: 0.375rem 1rem;
+  background: transparent;
+  color: var(--color-crimson);
+  font-size: 1rem;
+}
+
+.dice-button--secondary:hover {
+  background: var(--color-parchment-dark);
+  color: var(--color-crimson-dark);
+}
+
+.dice-alert {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--color-crimson);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-dark);
+  color: var(--color-crimson-dark);
+  font-weight: 700;
+}
+
+/* The roll just made */
+.dice-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  background: var(--color-parchment);
+}
+
+.dice-result__title {
+  grid-column: 1 / -1;
+  color: var(--color-leather);
+  font-size: 1.375rem;
+}
+
+.dice-result__total {
+  color: var(--color-crimson);
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 1;
+}
+
+/* Expression, dice and detail in one column next to the total */
+.dice-result__body {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+/* A long expression wraps instead of widening the tray */
+.dice-result__expression,
+.dice-result__detail {
+  overflow-wrap: anywhere;
+}
+
+.dice-result__expression,
+.dice-result__detail,
+.roll-item__expression {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.dice-result__detail {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.dice-result__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dice-result__group-name {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.dice-result__dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dice-result__die {
+  display: flex;
+}
+
+/* Dice drawn as faceted solids, while typing and in the result. Two looks until one is picked:
+   "faceted" in parchment shades, "set" with one colour per kind of die. */
+.die-icon {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: visible;
+}
+
+.die-icon__body {
+  stroke: var(--color-leather);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.die-icon__text {
+  fill: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--color-parchment-light);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.die-icon--faceted .die-icon__face--light {
+  fill: var(--color-parchment-light);
+}
+
+.die-icon--faceted .die-icon__face--mid {
+  fill: var(--color-parchment-dark);
+}
+
+.die-icon--faceted .die-icon__face--dark {
+  fill: color-mix(in srgb, var(--color-leather) 30%, var(--color-parchment-dark));
+}
+
+.die-icon--set .die-icon__face--light {
+  fill: color-mix(in srgb, var(--die-tint) 78%, white);
+}
+
+.die-icon--set .die-icon__face--mid {
+  fill: var(--die-tint);
+}
+
+.die-icon--set .die-icon__face--dark {
+  fill: color-mix(in srgb, var(--die-tint) 65%, black);
+}
+
+.die-icon--set .die-icon__text {
+  fill: white;
+  stroke: color-mix(in srgb, var(--die-tint) 55%, black);
+}
+
+.die-icon--set.die-icon--pale .die-icon__text {
+  fill: var(--color-ink);
+  stroke: var(--color-parchment-light);
+}
+
+/* Dropped dice are faded, dashed and crossed out: not by color alone */
+.die-icon--dropped {
+  opacity: 0.45;
+}
+
+.die-icon--dropped .die-icon__body {
+  stroke-dasharray: 3 2;
+}
+
+.die-icon__strike {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* A short tumble as the result appears, skipped for people who ask for less motion */
+.die-icon--rolled {
+  animation: die-tumble 450ms ease-out;
+}
+
+@keyframes die-tumble {
+  from {
+    transform: rotate(-200deg) scale(0.4);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die-icon--rolled {
+    animation: none;
+  }
+}
+
+/* The dice being typed, under the field. Keeps its height when empty, so nothing jumps. */
+.dice-preview {
+  min-height: 3.5rem;
+}
+
+.dice-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.75rem;
+}
+
+.dice-preview__group {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.dice-preview__dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dice-preview__count {
+  font-weight: 700;
+}
+
+.dice-preview__note {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.dice-preview__number,
+.dice-preview__op {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dice-preview__op {
+  color: var(--color-ink-muted);
+}
+
+/* The name of each look above its line of dice, until one is picked */
+.dice-preview__design,
+.dice-result__design {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.dice-preview__design-name,
+.dice-result__design-name {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+/* The kind of die on a tag at its bottom right corner */
+.dice-preview__tagged {
+  position: relative;
+  display: block;
+}
+
+.dice-preview__tag {
+  position: absolute;
+  right: -0.375rem;
+  bottom: -0.25rem;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-light);
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Chances */
+.dice-tray__chances {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dice-tray__chances > summary,
+.dice-chart__table > summary {
+  color: var(--color-crimson);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dice-tray__chances[open] > summary {
+  margin-bottom: 0.75rem;
+}
+
+.dice-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 0.5rem;
+}
+
+.dice-stats dt {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.dice-stats dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.dice-chart,
+.dice-tray__chances {
+  min-width: 0;
+}
+
+.dice-chart {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* A newer expression is loading: the previous chart stays, dimmed, so nothing jumps */
+.dice-chart--stale .dice-chart__frame {
+  opacity: 0.5;
+}
+
+.dice-chart__frame {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.dice-chart__frame svg {
+  display: block;
+}
+
+.dice-chart__grid,
+.dice-chart__axis {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.dice-chart__axis {
+  stroke: var(--color-ink-muted);
+}
+
+.dice-chart__tick,
+.dice-chart__mean-label {
+  fill: var(--color-ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-chart__bar {
+  fill: var(--color-teal);
+}
+
+.dice-chart__bar--rolled {
+  fill: var(--color-crimson);
+}
+
+.dice-chart__bar--active {
+  opacity: 0.75;
+}
+
+.dice-chart__hit {
+  fill: transparent;
+}
+
+.dice-chart__mean {
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.dice-chart__readout {
+  position: absolute;
+  top: 0;
+  padding: 0.25rem 0.625rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-light);
+  box-shadow: var(--shadow-card);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dice-chart__readout:empty {
+  opacity: 0;
+}
+
+.dice-chart__key {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.dice-chart__swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  background: var(--color-crimson);
+}
+
+.dice-chart__table table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-chart__table th,
+.dice-chart__table td {
+  padding: 0.25rem 1rem 0.25rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+/* History */
+.roll-history {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.roll-history__empty {
+  padding: 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
+}
+
+.roll-history__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roll-history__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.roll-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  /* Long expressions like 1d4+1d6+1d8+1d10 break instead of widening the page */
+  overflow-wrap: anywhere;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-parchment-light);
+}
+
+.roll-item--redacted {
+  border-style: dashed;
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.roll-item__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+}
+
+.roll-item__who {
+  font-weight: 700;
+}
+
+.roll-item__label {
+  color: var(--color-leather-light);
+}
+
+.roll-item__time {
+  margin-left: auto;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  font-style: normal;
+}
+
+.roll-item__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.roll-item__total {
+  color: var(--color-crimson);
+  font-size: 1.5rem;
+}
+
+.roll-item__detail {
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+/* The visibility is written out: the border only repeats it */
+.roll-badge {
+  padding: 0 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.roll-badge--private {
+  color: var(--color-teal);
+}
+
+.roll-badge--hidden {
+  color: var(--color-crimson);
+}

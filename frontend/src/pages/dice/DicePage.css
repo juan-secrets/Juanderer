@@ -1,0 +1,54 @@
+/* /dice: the tray on the left, your rolls on the right */
+.dice-page {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+}
+
+.dice-page__header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dice-page__title {
+  color: var(--color-crimson);
+  font-size: 2.75rem;
+}
+
+.dice-page__lead {
+  color: var(--color-ink-muted);
+}
+
+.dice-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.dice-page__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-crimson);
+  border-radius: var(--radius-md);
+  background: var(--color-parchment-light);
+  box-shadow: var(--shadow-card);
+}
+
+.dice-page__panel-title {
+  color: var(--color-leather);
+  font-size: 1.75rem;
+}
+
+/* Narrow screens and 200% zoom: one column */
+@media (max-width: 48rem) {
+  .dice-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

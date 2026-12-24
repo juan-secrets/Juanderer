@@ -6,6 +6,7 @@ const COLUMNS = [
     links: [
       { label: 'Run a game', href: '/play' },
       { label: 'Join a game', href: '/join' },
+      { label: 'Roll dice', href: '/dice' },
       { label: 'Characters', href: '/characters' },
     ],
   },
