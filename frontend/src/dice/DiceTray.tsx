@@ -3,6 +3,7 @@ import { type FormEvent, useId, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
+import DicePreview from './DicePreview';
 import { average, dieDescription, visibilityChoices } from './labels';
 import { addDie, checkExpression, QUICK_DICE, withAdvantage } from './notation';
 import ProbabilityChart from './ProbabilityChart';
@@ -123,6 +124,7 @@ export default function DiceTray({
           onBlur={() => setShowCheck(true)}
           error={expressionError}
         />
+        <DicePreview parsed={check.state === 'valid' ? check.parsed : null} />
 
         <div className="dice-tray__quick" role="group" aria-label="Quick dice">
           {QUICK_DICE.map((faces) => (

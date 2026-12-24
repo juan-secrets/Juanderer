@@ -4,7 +4,7 @@ import { addDie, checkExpression, withAdvantage } from './notation';
 describe('checking an expression while typing', () => {
   it('normalizes a valid one, explains an invalid one', () => {
     expect(checkExpression('  ')).toEqual({ state: 'empty' });
-    expect(checkExpression('D20 + 5')).toEqual({ state: 'valid', expression: '1d20+5' });
+    expect(checkExpression('D20 + 5')).toMatchObject({ state: 'valid', expression: '1d20+5' });
     expect(checkExpression('4d6kh5')).toEqual({
       state: 'invalid',
       message: "You can't keep 5 dice out of 4.",
