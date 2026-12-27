@@ -46,7 +46,7 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
 | Tests           | Vitest (unit) · Playwright (web E2E) · Jest + React Native Testing Library (mobile UI)                              | Planned                        |
-| CI/CD           | GitHub Actions: typecheck, tests, build on every PR; deploy on merge to `main`; Android APK artifact on every merge | Planned                        |
+| CI/CD           | GitHub Actions: typecheck, tests, build on every PR; deploy on merge to `main`; Android APK artifact on every merge | APK yes, deploy planned        |
 | Local setup     | `npm install`, `npm run setup` (database, migrations, SRD import), `npm run dev`                                    | Yes (needs a local PostgreSQL) |
 
 ### Repository layout

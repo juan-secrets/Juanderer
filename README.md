@@ -83,6 +83,15 @@ On an Android phone, install [Expo Go](https://play.google.com/store/apps/detail
 
 Without a phone, start an emulator from Android Studio's Device Manager, then press `a` in the terminal where `npm run mobile` runs.
 
+### Installing the APK
+
+GitHub Actions builds the app as an APK on every merge to `main` and on every pull request that changes it (`.github/workflows/apk.yaml`); a build can also be started by hand from the Actions tab (Android APK, Run workflow). To install it:
+
+1. Open the run in the Actions tab and download `juanderer-apk-<commit>` under Artifacts: a zip holding `juanderer-<commit>.apk`.
+2. Copy the APK to the phone and open it. Android asks to allow installs from that app (Files, Chrome...) the first time.
+
+Each new APK installs over the previous one. It is signed with React Native's public debug key: fine for testing, not for a store. The `android/` folder is generated during the build (`npx expo prebuild`) and not kept in the repository.
+
 ## Running it as in production (Docker)
 
 Needs only Docker. Builds the frontend and the server, creates the database, applies the migrations, imports the SRD and starts everything:
