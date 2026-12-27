@@ -42,7 +42,7 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
 | Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Started (dice, see `Dice.md`)  |
-| Mobile          | React Native with Expo, **Android** target                                                                          | Planned                        |
+| Mobile          | React Native with Expo, **Android** target                                                                          | Started (`mobile` workspace)   |
 | Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
 | Tests           | Vitest (unit) · Playwright (web E2E) · Jest + React Native Testing Library (mobile UI)                              | Planned                        |
@@ -75,7 +75,7 @@ juanderer/
 └── docs/
 ```
 
-`shared/` (Zod schemas and types for both sides) and `rules/` (the rules engine, see below) are workspaces too. Planned workspace: `mobile/` (Expo app), added to the root `workspaces` list.
+`shared/` (Zod schemas and types for both sides), `rules/` (the rules engine, see below) and `mobile/` (Expo app) are workspaces too.
 
 ### Ports in development
 

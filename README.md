@@ -7,6 +7,7 @@ A virtual tabletop for role-playing games: characters, maps, monsters, dice and 
 - Frontend: React + TypeScript (Vite)
 - Backend: Node.js + TypeScript, microservices behind a gateway
 - Database: PostgreSQL
+- Mobile: React Native + TypeScript (Expo), for Android
 
 ## Structure
 
@@ -36,6 +37,12 @@ juanderer/
 ├── rules/                    # rules engine shared by server, web and mobile (juanderer-rules)
 │   └── src/
 │       └── dice/             # dice notation parser, roller, probabilities (see docs/Dice.md)
+├── mobile/                   # Android app (Expo)
+│   ├── app.json              # app name, icons, Expo settings
+│   ├── index.ts              # registers the root component
+│   └── src/
+│       ├── App.tsx           # root component
+│       └── theme.ts          # the web palette, for React Native styles
 └── backend/
     ├── .env.example          # template for backend/.env (optional: database URL, secrets)
     └── src/
@@ -65,6 +72,16 @@ npm run dev                            # front: http://localhost:5173, gateway: 
 Needs [PostgreSQL](https://www.postgresql.org/download/) installed and running. The first `npm run setup` asks for the password of the `postgres` user (the one chosen during the PostgreSQL install) to create the `juanderer` user and database; later runs only update the tables and re-import the SRD. After a `git pull` that brings new migrations, `npm run db:migrate` updates the tables alone. In Git Bash, which cannot ask for passwords, pass it directly: `POSTGRES_PASSWORD='your-password' npm run setup`. `npm run srd:import` re-imports the SRD alone.
 
 The SRD data is not stored in the repository: the first `npm run setup` (or `npm test`) downloads it once from a pinned commit of [5e-bits/5e-database](https://github.com/5e-bits/5e-database), checks it, and keeps it in `backend/.srd-cache/`. After that, everything works offline. `npm run srd:fetch` downloads it ahead of time. See `backend/src/services/srd/data/README.md`.
+
+## Mobile app
+
+```bash
+npm run mobile                         # starts Expo's dev server and shows a QR code
+```
+
+On an Android phone, install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from the Play Store and scan the QR code with it. The phone and the computer must be on the same Wi-Fi network; if they cannot see each other (school or public network), `npm run mobile -- --tunnel` goes through the internet instead. Saving a file reloads the app on the phone.
+
+Without a phone, start an emulator from Android Studio's Device Manager, then press `a` in the terminal where `npm run mobile` runs.
 
 ## Running it as in production (Docker)
 
