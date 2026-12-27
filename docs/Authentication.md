@@ -17,6 +17,7 @@ An `auth` service owns the accounts and the sessions. The gateway checks who is 
 | Refresh token       | 32 random bytes, 30 days, stored as a SHA-256 hash. Works once: each refresh replaces it (rotation)                           |
 | Web transport       | Both tokens in `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production). The refresh cookie only goes to `/api/auth`       |
 | Mobile transport    | `X-Auth-Transport: bearer` on auth calls: tokens come back in the body, then `Authorization: Bearer <access token>`           |
+| Mobile storage      | Access token in memory only; refresh token in the phone's secure storage (`expo-secure-store`), kept across restarts          |
 | Identity downstream | The gateway drops any `x-user-id` sent by the client, sets the verified one and adds `x-internal-token`                       |
 | Caller's IP         | The gateway sets `x-client-ip`, read from `X-Forwarded-For` only as many hops deep as `TRUST_PROXY` says                      |
 | Brute force         | 10 failed sign-ins per email per 15 minutes, then 429. Unknown emails take as long as wrong passwords and get the same answer |
