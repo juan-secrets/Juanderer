@@ -17,7 +17,7 @@ The dice logic lives in the `rules` workspace (`rules/src/dice`), pure TypeScrip
 | Storage       | `dice.rolls`: who, campaign, label, visibility, normalized expression, every die, total, time                                   |
 | Visibility    | `public`: everyone. `private`: the roller and the GM. `hidden`: made and seen by the GM only, so it needs a campaign            |
 | Campaigns     | Only members roll in a campaign or read its history; their role comes from the campaigns service                                |
-| Others' rolls | Listed without their result (`shown: false`): the history shows that someone rolled, not what                                   |
+| Others' rolls | Private ones are listed without their result (`shown: false`). Hidden ones never reach the players, not even like that          |
 | Probabilities | Exact when the work stays small (convolution, order statistics for `kh`/`kl`), otherwise estimated from up to 100,000 rolls     |
 | Tests         | Seeded generator (mulberry32) for exact cases only; the secure source is checked with a chi-squared test over 100,000 d20 rolls |
 
@@ -49,7 +49,7 @@ Every route needs a signed-in user (`401 not_signed_in`).
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `POST /rolls`                     | Rolls and stores (201). Body: `expression`, `visibility` (default `public`), `campaignId?`, `label?`                   |
 | `GET /rolls`                      | Your own rolls, newest first. `limit` (1 to 100, default 50), `before` (a roll id, for the next page)                  |
-| `GET /rolls?campaignId=…`         | The rolls of a campaign; players get others' private and hidden ones without their result. `userId`: one person        |
+| `GET /rolls?campaignId=…`         | The rolls of a campaign; players get others' private ones without result, never hidden ones. `userId`: one person      |
 | `GET /probabilities?expression=…` | `min`, `max` (`null` when exploding dice have no limit), `mean`, `exact`, `samples`, `distribution` (bars `from`–`to`) |
 
 An invalid expression answers `400 invalid_expression`, with the explanation in `message` and in `fields.expression`, so a form can show it under the input. In a campaign you are not part of, both `/rolls` routes answer `404 campaign_not_found`, as the campaigns service does. A player asking for a hidden roll gets `403 not_gm`, also in `fields.visibility`. Bodies and answers are the Zod schemas of `shared/src/dice`. In a URL, `+` must be written `%2B` (`encodeURIComponent` does it).
@@ -104,5 +104,5 @@ rollDice(parsed, seededRandom(42)); // tests only: real rolls go through the dic
 
 - Rolls are not deleted with a deleted campaign yet (see `Campaigns.md`).
 - The service only knows user ids: showing names next to rolls is up to the web and mobile apps, from the campaign's members.
-- Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same `canSeeRoll()`.
+- Rolls are not sent live to the table yet: the table PR will broadcast them (a `roll.created` event) to the campaign's room, filtered per viewer with the same rules: `canKnowOf()` leaves the hidden rolls out for the players, then `shownTo()` redacts the private ones.
 - Estimated probabilities are seeded, so the same expression always gets the same estimate. Expressions with many dice get fewer rolls (10,000 at least) to answer within about 0.3 seconds, so their estimate is rougher.

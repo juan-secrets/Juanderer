@@ -1,6 +1,7 @@
 import type { DiceRoll } from 'juanderer-rules';
 import type { RollVisibility, StoredRoll } from 'juanderer-shared';
 import type pg from 'pg';
+import type { Viewer } from './visibility';
 
 interface RollRow {
   id: string;
@@ -60,10 +61,18 @@ export async function insertRoll(
 }
 
 // Newest first. `before`: a roll id, to get the page after it. Asks for one roll more than
-// `limit` to know whether there is a next page.
+// `limit` to know whether there is a next page. `userId` keeps one person's rolls; `viewer` is
+// who asks: the hidden rolls they may not know of are left out here, like canKnowOf() does,
+// so a page stays full and nextBefore is never a hidden roll's id.
 export async function listRolls(
   db: pg.Pool,
-  filter: { campaignId?: string; userId?: string; before?: string; limit: number },
+  filter: {
+    campaignId?: string;
+    userId?: string;
+    before?: string;
+    limit: number;
+    viewer: Viewer;
+  },
 ): Promise<{ rolls: StoredRoll[]; nextBefore: string | null }> {
   const { rows } = await db.query<RollRow>(
     `SELECT * FROM dice.rolls
@@ -71,9 +80,17 @@ export async function listRolls(
        AND ($2::uuid IS NULL OR user_id = $2)
        AND ($3::uuid IS NULL
             OR (created_at, id) < (SELECT created_at, id FROM dice.rolls WHERE id = $3))
+       AND ($5::boolean OR visibility <> 'hidden' OR user_id = $6)
      ORDER BY created_at DESC, id DESC
      LIMIT $4`,
-    [filter.campaignId ?? null, filter.userId ?? null, filter.before ?? null, filter.limit + 1],
+    [
+      filter.campaignId ?? null,
+      filter.userId ?? null,
+      filter.before ?? null,
+      filter.limit + 1,
+      filter.viewer.isGm,
+      filter.viewer.userId,
+    ],
   );
   const page = rows.slice(0, filter.limit);
   return {

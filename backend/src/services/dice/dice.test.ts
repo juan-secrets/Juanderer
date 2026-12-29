@@ -147,7 +147,8 @@ describe('visibility', () => {
     }
   });
 
-  it('keeps hidden rolls for the GM', async () => {
+  // Subject, block 03: hidden rolls never reach the players, even in the data they receive
+  it('keeps hidden rolls for the GM, and sends the players nothing of them', async () => {
     const {
       campaignId,
       gm,
@@ -159,17 +160,40 @@ describe('visibility', () => {
 
     const seenByGm = RollHistory.parse((await as(gm).history({ campaignId })).body);
     expect(seenByGm.rolls).toEqual([roll]);
-    const seenByLyra = RollHistory.parse((await as(lyra).history({ campaignId })).body);
-    expect(seenByLyra.rolls).toEqual([
-      {
-        shown: false,
-        id: roll.id,
-        userId: gm,
-        campaignId,
-        visibility: 'hidden',
-        createdAt: roll.createdAt,
-      },
-    ]);
+    const seenByLyra = (await as(lyra).history({ campaignId })).body;
+    expect(seenByLyra).toEqual({ rolls: [], nextBefore: null });
+    const byTheGm = (await as(lyra).history({ campaignId, userId: gm })).body;
+    expect(byTheGm).toEqual({ rolls: [], nextBefore: null });
+  });
+
+  it('fills the pages of a player around the hidden rolls', async () => {
+    const {
+      campaignId,
+      gm,
+      players: [lyra],
+    } = newCampaign(1);
+    const hidden: string[] = [];
+    for (const faces of [4, 6, 8, 10, 12]) {
+      await as(lyra).roll({ expression: `1d${faces}`, campaignId });
+      const res = await as(gm).roll({ expression: '1d20', campaignId, visibility: 'hidden' });
+      hidden.push(res.body.id);
+    }
+
+    const pages: string[][] = [];
+    const bodies: string[] = [];
+    let before: string | null | undefined;
+    do {
+      const query: Record<string, string | number> = { campaignId, limit: 2 };
+      if (before) query.before = before;
+      const res = await as(lyra).history(query);
+      bodies.push(JSON.stringify(res.body));
+      const page = RollHistory.parse(res.body);
+      pages.push(page.rolls.map((r) => (r.shown ? r.expression : '?')));
+      before = page.nextBefore;
+    } while (before);
+    expect(pages).toEqual([['1d12', '1d10'], ['1d8', '1d6'], ['1d4']]);
+    // Not even the id of a hidden roll, as a roll or as nextBefore
+    for (const id of hidden) expect(bodies.join()).not.toContain(id);
   });
 
   it('lets only the GM make a hidden roll', async () => {

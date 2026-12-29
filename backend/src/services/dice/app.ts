@@ -80,18 +80,19 @@ export function createApp({
     res.status(201).json(roll);
   });
 
-  // With campaignId: that campaign's rolls, other people's private and hidden ones redacted.
-  // Without: your own rolls, from every campaign.
+  // With campaignId: that campaign's rolls, other people's private ones redacted and hidden
+  // ones left out for the players. Without: your own rolls, from every campaign.
   routes.get('/rolls', async (req, res) => {
     const userId = requireUserId(req);
     const query = parseBody(RollHistoryQuery, req.query);
     // Your own rolls are all yours to see: only a campaign's history needs a role
     const isGm = query.campaignId ? (await roleIn(query.campaignId, userId)) === 'gm' : false;
+    const viewer = { userId, isGm };
     const { rolls, nextBefore } = await listRolls(pool, {
       ...query,
       userId: query.campaignId ? query.userId : userId,
+      viewer,
     });
-    const viewer = { userId, isGm };
     res.json({ rolls: rolls.map((roll) => shownTo(roll, viewer)), nextBefore });
   });
 

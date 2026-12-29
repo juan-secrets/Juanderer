@@ -73,13 +73,14 @@ export const StoredRoll = z.object({
 });
 export type StoredRoll = z.infer<typeof StoredRoll>;
 
-// Someone else's private or hidden roll: the history shows that it happened, not what it gave
+// Someone else's private roll: the history shows that it happened, not what it gave.
+// A hidden roll is never sent to the players, not even like this.
 export const RedactedRoll = z.object({
   shown: z.literal(false),
   id: z.uuid(),
   userId: z.uuid(),
   campaignId: z.uuid().nullable(),
-  visibility: z.enum(['private', 'hidden']),
+  visibility: z.literal('private'),
   createdAt: z.iso.datetime(),
 });
 export type RedactedRoll = z.infer<typeof RedactedRoll>;
