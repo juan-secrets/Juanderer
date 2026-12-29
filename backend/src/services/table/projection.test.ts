@@ -1,4 +1,4 @@
-import { Scene } from 'juanderer-shared';
+import { PlayerScene, Scene } from 'juanderer-shared';
 import { describe, expect, it } from 'vitest';
 import { projectForPlayers } from './projection';
 
@@ -192,5 +192,54 @@ describe('projectForPlayers fog', () => {
   it('never sends a hidden token, even when the fog is off', () => {
     const ambush = token(30, { hidden: true });
     expect(idsShown([ambush], [{ col: 3, row: 2 }], false)).toEqual([]);
+  });
+});
+
+// Safety net: PlayerScene is strict, so a field the players must not get (hidden, source,
+// walls, the gm layer...) fails validation. Every kind of scene below must pass it.
+describe('projectForPlayers output', () => {
+  const sizes = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
+  const sources = [
+    { kind: 'character', characterId: uuid(40) },
+    { kind: 'monster', monsterId: 'goblin' },
+    { kind: 'custom' },
+  ];
+
+  // One token per size and source, all on visible cells, plus hidden ones
+  function crowdedScene(fogEnabled: boolean): Scene {
+    const base = gmScene();
+    const tokens = sizes.flatMap((size, i) =>
+      sources.map((source, j) =>
+        token(100 + i * 10 + j, {
+          size,
+          source,
+          cell: { col: i * 4, row: j * 4 },
+          playerName: j === 1 ? null : 'Someone',
+          hidden: i === j,
+          providesVision: source.kind === 'character',
+        }),
+      ),
+    );
+    return Scene.parse({ ...base, tokens, fog: { ...base.fog, enabled: fogEnabled } });
+  }
+
+  const everyCell = Array.from({ length: 30 }, (_, col) =>
+    Array.from({ length: 30 }, (_, row) => ({ col, row })),
+  ).flat();
+  const characterNames = new Map([[uuid(40), 'Aria']]);
+
+  it.each([
+    ['the sample scene', gmScene(), visible],
+    ['a crowded scene with the fog on', crowdedScene(true), everyCell],
+    ['a crowded scene with the fog off', crowdedScene(false), []],
+    ['a scene where nothing is visible', crowdedScene(true), []],
+  ])('matches the strict players schema for %s', (_label, scene, seen) => {
+    const projected = projectForPlayers(scene, { visible: seen, characterNames });
+    const result = PlayerScene.safeParse(projected);
+    expect(result.success ? [] : result.error.issues).toEqual([]);
+  });
+
+  it('would catch a leak: the gm scene itself fails the players schema', () => {
+    expect(PlayerScene.safeParse(gmScene()).success).toBe(false);
   });
 });
