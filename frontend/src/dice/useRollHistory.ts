@@ -49,15 +49,22 @@ export function useRollHistory(campaignId?: string, refreshEvery?: number): Roll
 
   useEffect(() => {
     if (!refreshEvery) return;
+    // Like the first load: an answer for another campaign, or after leaving, is dropped
+    let current = true;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       // A failed refresh keeps what is shown; the next one tries again
       listRolls({ campaignId, limit: PAGE }).then(
-        (page) => setRolls((shown) => withNewer(shown, page.rolls)),
+        (page) => {
+          if (current) setRolls((shown) => withNewer(shown, page.rolls));
+        },
         () => {},
       );
     }, refreshEvery);
-    return () => window.clearInterval(timer);
+    return () => {
+      current = false;
+      window.clearInterval(timer);
+    };
   }, [campaignId, refreshEvery]);
 
   const loadOlder = useCallback(async () => {
