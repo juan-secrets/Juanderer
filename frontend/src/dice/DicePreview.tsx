@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ParsedDice } from 'juanderer-rules';
 import DieIcon from './DieIcon';
-import { dieDesigns } from './labels';
 import NumberBlock from './NumberBlock';
 import { groupNote, MAX_DRAWN, previewSentence, previewTokens, type PreviewToken } from './preview';
 
@@ -70,24 +69,17 @@ export default function DicePreview({ parsed }: { parsed: ParsedDice | null }) {
   return (
     <div className="dice-preview">
       <p className="dice-tray__spoken">You are rolling {previewSentence(tokens)}.</p>
-      {dieDesigns.map((design) => (
-        <div key={design.id} className="dice-preview__design">
-          <p className="dice-preview__design-name" aria-hidden="true">
-            {design.name}
-          </p>
-          <PreviewRow
-            tokens={tokens}
-            number={(value) => <NumberBlock value={value} design={design.id} />}
-            die={(faces) => (
-              // The kind of die on a tag at its corner, the same size on every die
-              <span className="dice-preview__tagged">
-                <DieIcon faces={faces} design={design.id} />
-                <span className="dice-preview__tag">d{faces}</span>
-              </span>
-            )}
-          />
-        </div>
-      ))}
+      <PreviewRow
+        tokens={tokens}
+        number={(value) => <NumberBlock value={value} />}
+        die={(faces) => (
+          // The kind of die on a tag at its corner, the same size on every die
+          <span className="dice-preview__tagged">
+            <DieIcon faces={faces} />
+            <span className="dice-preview__tag">d{faces}</span>
+          </span>
+        )}
+      />
     </div>
   );
 }

@@ -2,11 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 
 // A die drawn as a faceted solid, with the value rolled on its main face, the same size on every die.
 // Without a value the die is drawn bare: the preview writes its kind on a tag beside it.
-// Two looks for now, left for the pull request reviewers to choose from:
-// "faceted" in parchment shades, "set" with one colour per kind of die.
+// One colour per kind of die, like a set of resin dice.
 // Decorative: the text next to it says the same for screen readers.
-
-export type DieDesign = 'faceted' | 'set';
 
 type Shade = 'light' | 'mid' | 'dark';
 type Point = [number, number];
@@ -16,6 +13,9 @@ interface Art {
   // The middle of the main face, where the value goes: not always the middle of the box (a cube)
   center: Point;
 }
+
+// Plain numbers ("+ 3") and any die without a colour of its own
+export const NEUTRAL_COLOR = '#6f5a45';
 
 const pts = (list: Point[]) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
@@ -228,8 +228,8 @@ function solidArt(faces: number): Art {
   };
 }
 
-// "set": a colour per kind of die, like a set of resin dice
-const SET_COLORS: Record<number, string> = {
+// A colour per kind of die; any other die is a neutral brown
+const DIE_COLORS: Record<number, string> = {
   4: '#8e1f1a',
   6: '#2e6b55',
   8: '#2f4f86',
@@ -242,24 +242,20 @@ const SET_COLORS: Record<number, string> = {
 
 interface DieIconProps {
   faces: number;
-  design: DieDesign;
   // The value rolled; none: the die is drawn bare
   value?: number;
   dropped?: boolean;
   className?: string;
 }
 
-export default function DieIcon({ faces, design, value, dropped, className }: DieIconProps) {
+export default function DieIcon({ faces, value, dropped, className }: DieIconProps) {
   const art = solidArt(faces);
-  const classes = ['die-icon', `die-icon--${design}`];
+  const classes = ['die-icon'];
   if (dropped) classes.push('die-icon--dropped');
   // The gold d20 is too pale for white numbers
-  if (design === 'set' && faces === 20) classes.push('die-icon--pale');
+  if (faces === 20) classes.push('die-icon--pale');
   if (className) classes.push(className);
-  const style =
-    design === 'set'
-      ? ({ '--die-tint': SET_COLORS[faces] ?? '#6f5a45' } as CSSProperties)
-      : undefined;
+  const style = { '--die-tint': DIE_COLORS[faces] ?? NEUTRAL_COLOR } as CSSProperties;
 
   return (
     <svg
