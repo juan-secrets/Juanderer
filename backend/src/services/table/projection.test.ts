@@ -48,10 +48,11 @@ function gmScene(): Scene {
 }
 
 const visible = [{ col: 3, row: 2 }];
+const input = { visible, characterNames: new Map<string, string>() };
 
 describe('projectForPlayers', () => {
   it('keeps what the players may see of the map', () => {
-    const { map } = projectForPlayers(gmScene(), visible);
+    const { map } = projectForPlayers(gmScene(), input);
     expect(map).toMatchObject({
       name: 'Crypt',
       width: 1400,
@@ -62,23 +63,23 @@ describe('projectForPlayers', () => {
   });
 
   it('removes the gm layer and keeps the background and decor', () => {
-    const { map } = projectForPlayers(gmScene(), visible);
+    const { map } = projectForPlayers(gmScene(), input);
     expect(map.elements.map((e) => e.layer)).toEqual(['background', 'decor']);
   });
 
   it('sends no walls or doors', () => {
-    const { map } = projectForPlayers(gmScene(), visible);
+    const { map } = projectForPlayers(gmScene(), input);
     expect(map).not.toHaveProperty('walls');
     expect(map).not.toHaveProperty('doors');
   });
 
   it('removes the tokens hidden by the gm', () => {
-    const { tokens } = projectForPlayers(gmScene(), visible);
+    const { tokens } = projectForPlayers(gmScene(), input);
     expect(tokens.map((t) => t.id)).toEqual([uuid(30)]);
   });
 
   it('removes the private fields of the tokens', () => {
-    const [shown] = projectForPlayers(gmScene(), visible).tokens;
+    const [shown] = projectForPlayers(gmScene(), input).tokens;
     expect(shown).toEqual({
       id: uuid(30),
       name: 'Old woman',
@@ -90,21 +91,56 @@ describe('projectForPlayers', () => {
   });
 
   it('sends the fog without the autoReveal setting, with the visible cells', () => {
-    const { fog } = projectForPlayers(gmScene(), visible);
+    const { fog } = projectForPlayers(gmScene(), input);
     expect(fog).toEqual({ enabled: true, explored: [{ col: 3, row: 2 }], visible });
   });
 
   it('sends nothing of the campaign or of the map ids', () => {
-    const projected = projectForPlayers(gmScene(), visible);
+    const projected = projectForPlayers(gmScene(), input);
     expect(projected).not.toHaveProperty('campaignId');
     expect(projected.map).not.toHaveProperty('id');
     expect(projected.map).not.toHaveProperty('campaignId');
   });
 
   it('leaks no hidden text anywhere in the data sent', () => {
-    const sent = JSON.stringify(projectForPlayers(gmScene(), visible));
+    const sent = JSON.stringify(projectForPlayers(gmScene(), input));
     for (const secret of ['Vampire', 'Assassin', 'vampire', '/gm.png', uuid(31), uuid(2)]) {
       expect(sent).not.toContain(secret);
     }
+  });
+});
+
+describe('projectForPlayers names', () => {
+  const aria = { kind: 'character', characterId: uuid(40) };
+  const characterNames = new Map([[uuid(40), 'Aria']]);
+
+  // The name the players read under a token alone on the scene
+  function nameShown(extra: Record<string, unknown>, names = characterNames) {
+    const scene = Scene.parse({ ...gmScene(), tokens: [token(30, extra)] });
+    return projectForPlayers(scene, { visible, characterNames: names }).tokens[0].name;
+  }
+
+  it('shows the name the gm chose for the players', () => {
+    expect(nameShown({ playerName: 'Old woman' })).toBe('Old woman');
+  });
+
+  it('shows a player character under its own name', () => {
+    expect(nameShown({ name: 'Aria (cursed)', source: aria })).toBe('Aria');
+  });
+
+  it('prefers the name the gm chose to the character name', () => {
+    expect(nameShown({ source: aria, playerName: 'Hooded figure' })).toBe('Hooded figure');
+  });
+
+  it('shows no name for a monster the gm gave no player name', () => {
+    expect(nameShown({})).toBeNull();
+  });
+
+  it('shows no name for a custom token the gm gave no player name', () => {
+    expect(nameShown({ source: { kind: 'custom' } })).toBeNull();
+  });
+
+  it('shows no name for a character whose name is unknown, never the gm name', () => {
+    expect(nameShown({ name: 'Aria (cursed)', source: aria }, new Map())).toBeNull();
   });
 });
