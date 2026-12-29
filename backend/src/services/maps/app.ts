@@ -11,6 +11,7 @@ import { z } from 'zod';
 import type { CampaignAccess } from '../../lib/campaign-access';
 import { HttpError } from '../../lib/errors';
 import { requireUserId } from '../../lib/identity';
+import { requireInternal } from '../../lib/internal';
 import { createServiceApp } from '../../lib/service-app';
 import { parseBody } from '../../lib/validate';
 import { createMap, deleteMap, findMap, listMaps, updateMap } from './store';
@@ -67,6 +68,17 @@ export function createApp({ pool, internalToken, campaigns }: MapsAppOptions): E
   }
 
   const routes = Router();
+
+  // For the table service, which copies a map when the GM starts a scene (see lib/maps.ts).
+  // The table service checks that the GM asked for it.
+  const internal = Router();
+  internal.get('/maps/:id', async (req, res) => {
+    const id = req.params.id;
+    const map = uuid.safeParse(id).success ? await findMap(pool, id) : null;
+    if (!map) throw mapNotFound();
+    res.json(map);
+  });
+  routes.use('/internal', requireInternal(internalToken), internal);
 
   routes.get('/health', async (_req, res) => {
     try {
