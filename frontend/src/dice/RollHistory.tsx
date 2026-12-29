@@ -35,7 +35,7 @@ function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
     return (
       <li className="roll-item roll-item--redacted">
         <p className="roll-item__line">
-          <span>{redactedText(roll, who)}</span>
+          <span>{redactedText(who)}</span>
           {badge}
           {when}
         </p>

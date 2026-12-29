@@ -1,4 +1,4 @@
-import type { RedactedRoll, RollEntry } from 'juanderer-shared';
+import type { RollEntry } from 'juanderer-shared';
 import { describe, expect, it } from 'vitest';
 import { barIndexOf, labelEvery, percentTicks } from './chart-scale';
 import { withNewer, withOlder } from './history';
@@ -19,9 +19,7 @@ describe('dice labels', () => {
 
   it('says who rolled what they cannot see', () => {
     expect(visibilityLabel('hidden')).toBe('Hidden');
-    const roll = { visibility: 'hidden' } as RedactedRoll;
-    expect(redactedText(roll, 'Mira')).toBe('Mira rolled in secret');
-    expect(redactedText({ ...roll, visibility: 'private' }, 'Lyra')).toBe('Lyra rolled privately');
+    expect(redactedText('Lyra')).toBe('Lyra rolled privately');
   });
 
   it('describes each die', () => {
