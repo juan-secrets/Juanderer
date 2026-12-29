@@ -206,18 +206,49 @@ describe('signing out', () => {
 });
 
 describe('a server that does not answer', () => {
-  it('gives up after the timeout with a network error', async () => {
-    const fetch = (_url: string, init: RequestInit) =>
-      new Promise<Response>((_resolve, reject) =>
-        init.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
-      );
-    const api = createApiClient({
+  // A client that gives up after 10 ms, talking to the given server
+  function impatient(
+    fetch: (url: string, init: RequestInit) => Promise<Response>,
+    store = memoryStore(),
+  ) {
+    return createApiClient({
       baseUrl: 'http://192.168.1.10:3000',
-      store: memoryStore(),
+      store,
       fetch: fetch as unknown as typeof globalThis.fetch,
       timeoutMs: 10,
     });
+  }
+
+  it('gives up after the timeout with a network error', async () => {
+    const api = impatient(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) =>
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
+        ),
+    );
 
     await expect(api.request('/campaigns')).rejects.toMatchObject({ code: 'network_error' });
+  });
+
+  it('gives up too when the headers come but the body stalls', async () => {
+    // The body never ends; like a real fetch, aborting makes reading it fail
+    const stalled = (_url: string, init: RequestInit) => {
+      const body = new ReadableStream({
+        start(controller) {
+          init.signal?.addEventListener('abort', () => controller.error(new Error('aborted')));
+        },
+      });
+      return Promise.resolve(new Response(body, { status: 200 }));
+    };
+    const store = memoryStore('refresh-1');
+
+    // At launch, so the app leaves its loading screen for "server unreachable"
+    await expect(impatient(stalled, store).resumeSession()).rejects.toMatchObject({
+      code: 'network_error',
+    });
+    expect(store.token).toBe('refresh-1');
+    await expect(impatient(stalled).request('/campaigns')).rejects.toMatchObject({
+      code: 'network_error',
+    });
   });
 });

@@ -47,16 +47,32 @@ interface RequestOptions {
   body?: unknown;
 }
 
+// An answer read to its end: the body comes as text, parsed by whoever needs it
+interface Answer {
+  status: number;
+  ok: boolean;
+  text: string;
+}
+
 // Calls where a 401 means "wrong credentials" or "no session", not "renew the session"
 const NO_REFRESH = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']);
 
-async function toApiError(res: Response): Promise<ApiError> {
-  const parsed = ApiErrorBody.safeParse(await res.json().catch(() => null));
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function toApiError(answer: Answer): ApiError {
+  const parsed = ApiErrorBody.safeParse(parseJson(answer.text));
   if (!parsed.success) {
-    return new ApiError(res.status, 'http_error', `Something went wrong (error ${res.status}).`);
+    const message = `Something went wrong (error ${answer.status}).`;
+    return new ApiError(answer.status, 'http_error', message);
   }
   const { code, message, fields } = parsed.data.error;
-  return new ApiError(res.status, code, message, fields);
+  return new ApiError(answer.status, code, message, fields);
 }
 
 const sessionExpired = () =>
@@ -72,19 +88,22 @@ export function createApiClient({
   let refreshing: Promise<User | null> | null = null;
   const sessionEndListeners = new Set<() => void>();
 
-  async function send(path: string, { method = 'GET', body }: RequestOptions): Promise<Response> {
+  async function send(path: string, { method = 'GET', body }: RequestOptions): Promise<Answer> {
     const headers: Record<string, string> = { [BEARER_TRANSPORT.header]: BEARER_TRANSPORT.value };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      return await fetchImpl(`${baseUrl}/api${path}`, {
+      const res = await fetchImpl(`${baseUrl}/api${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
       });
+      // The body too before the timer stops: a server can send the headers, then stall
+      const text = await res.text();
+      return { status: res.status, ok: res.ok, text };
     } catch {
       throw new ApiError(
         0,
@@ -96,8 +115,8 @@ export function createApiClient({
     }
   }
 
-  async function startSession(res: Response): Promise<User> {
-    const { user, tokens } = BearerAuthResponse.parse(await res.json());
+  async function startSession(answer: Answer): Promise<User> {
+    const { user, tokens } = BearerAuthResponse.parse(JSON.parse(answer.text));
     accessToken = tokens.accessToken;
     await store.save(tokens.refreshToken);
     return user;
@@ -119,7 +138,7 @@ export function createApiClient({
         await endSession();
         return null;
       }
-      if (!res.ok) throw await toApiError(res);
+      if (!res.ok) throw toApiError(res);
       return startSession(res);
     })().finally(() => {
       refreshing = null;
@@ -138,14 +157,14 @@ export function createApiClient({
       }
       res = await send(path, options);
     }
-    if (!res.ok) throw await toApiError(res);
+    if (!res.ok) throw toApiError(res);
     if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    return JSON.parse(res.text) as T;
   }
 
   async function authenticate(path: string, body: LoginInput | RegisterInput): Promise<User> {
     const res = await send(path, { method: 'POST', body });
-    if (!res.ok) throw await toApiError(res);
+    if (!res.ok) throw toApiError(res);
     return startSession(res);
   }
 
