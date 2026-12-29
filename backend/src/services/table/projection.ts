@@ -5,6 +5,7 @@ import type {
   PlayerToken,
   Scene,
   Token,
+  TokenSize,
 } from 'juanderer-shared';
 
 // The only way a scene reaches the players view (subject, block 03-B): everything hidden
@@ -24,6 +25,11 @@ export function projectForPlayers(
   { visible, characterNames }: ProjectionInput,
 ): PlayerScene {
   const { map, fog } = scene;
+  const seen = new Set(visible.map(cellKey));
+  // A token under the fog is left out entirely, so its position never reaches the browser.
+  // Explored but not visible right now is still fog: the players see the room, not who is in it.
+  const isSeen = (token: Token) =>
+    !fog.enabled || coveredCells(token).some((c) => seen.has(cellKey(c)));
   return {
     id: scene.id,
     map: {
@@ -36,10 +42,37 @@ export function projectForPlayers(
       elements: map.elements.filter(isPlayerElement),
     },
     tokens: scene.tokens
-      .filter((token) => !token.hidden)
+      .filter((token) => !token.hidden && isSeen(token))
       .map((token) => projectToken(token, characterNames)),
     fog: { enabled: fog.enabled, explored: fog.explored, visible },
   };
+}
+
+// Cells per side of a token, by 5e creature size
+const SIDE_IN_CELLS: Record<TokenSize, number> = {
+  tiny: 1,
+  small: 1,
+  medium: 1,
+  large: 2,
+  huge: 3,
+  gargantuan: 4,
+};
+
+// The cells a token covers, from its top-left cell. A square block, as on a square grid:
+// moves to rules/vision with the line of sight, which will also handle hex grids.
+function coveredCells(token: Token): Cell[] {
+  const side = SIDE_IN_CELLS[token.size];
+  const cells: Cell[] = [];
+  for (let row = 0; row < side; row++) {
+    for (let col = 0; col < side; col++) {
+      cells.push({ col: token.cell.col + col, row: token.cell.row + row });
+    }
+  }
+  return cells;
+}
+
+function cellKey(cell: Cell): string {
+  return `${cell.col},${cell.row}`;
 }
 
 function isPlayerElement(element: Scene['map']['elements'][number]): element is PlayerMapElement {

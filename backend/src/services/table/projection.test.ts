@@ -144,3 +144,53 @@ describe('projectForPlayers names', () => {
     expect(nameShown({ name: 'Aria (cursed)', source: aria }, new Map())).toBeNull();
   });
 });
+
+describe('projectForPlayers fog', () => {
+  // The ids of the tokens sent to the players, for tokens alone on the scene
+  function idsShown(tokens: unknown[], seen: { col: number; row: number }[], enabled = true) {
+    const base = gmScene();
+    const scene = Scene.parse({ ...base, tokens, fog: { ...base.fog, enabled } });
+    const projected = projectForPlayers(scene, { visible: seen, characterNames: new Map() });
+    return projected.tokens.map((t) => t.id);
+  }
+
+  it('sends a token on a visible cell', () => {
+    expect(idsShown([token(30, { cell: { col: 5, row: 5 } })], [{ col: 5, row: 5 }])).toEqual([
+      uuid(30),
+    ]);
+  });
+
+  it('leaves out a token under the fog', () => {
+    expect(idsShown([token(30, { cell: { col: 5, row: 5 } })], [{ col: 6, row: 5 }])).toEqual([]);
+  });
+
+  it('leaves out a token on a cell explored but not visible right now', () => {
+    // gmScene explores (3, 2), where the token stands, but nothing is visible
+    expect(idsShown([token(30)], [])).toEqual([]);
+  });
+
+  it('sends a large token when only one of its cells is visible', () => {
+    // A large token at (5, 5) covers (5, 5), (6, 5), (5, 6) and (6, 6)
+    const ogre = token(30, { size: 'large', cell: { col: 5, row: 5 } });
+    expect(idsShown([ogre], [{ col: 6, row: 6 }])).toEqual([uuid(30)]);
+    expect(idsShown([ogre], [{ col: 7, row: 7 }])).toEqual([]);
+  });
+
+  it('counts the cells covered by each size', () => {
+    // Visible: only the bottom-right cell of a gargantuan token at (0, 0)
+    const corner = [{ col: 3, row: 3 }];
+    const at = (size: string) => token(30, { size, cell: { col: 0, row: 0 } });
+    expect(idsShown([at('huge')], corner)).toEqual([]);
+    expect(idsShown([at('gargantuan')], corner)).toEqual([uuid(30)]);
+  });
+
+  it('sends every token when the fog is off', () => {
+    const far = token(30, { cell: { col: 9, row: 9 } });
+    expect(idsShown([far], [], false)).toEqual([uuid(30)]);
+  });
+
+  it('never sends a hidden token, even when the fog is off', () => {
+    const ambush = token(30, { hidden: true });
+    expect(idsShown([ambush], [{ col: 3, row: 2 }], false)).toEqual([]);
+  });
+});
