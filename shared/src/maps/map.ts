@@ -51,6 +51,10 @@ export const MapSummary = GameMap.pick({
 });
 export type MapSummary = z.infer<typeof MapSummary>;
 
+// Query of GET /maps
+export const MapListQuery = z.object({ campaignId: z.uuid() });
+export type MapListQuery = z.infer<typeof MapListQuery>;
+
 // GET /maps?campaignId=: the maps of a campaign, last edited first
 export const MapList = z.object({ maps: z.array(MapSummary) });
 export type MapList = z.infer<typeof MapList>;
