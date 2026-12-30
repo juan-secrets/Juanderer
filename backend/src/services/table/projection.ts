@@ -32,13 +32,15 @@ export function projectForPlayers(
     !fog.enabled || coveredCells(token).some((c) => seen.has(cellKey(c)));
   return {
     id: scene.id,
+    // No walls or doors (map.walls, map.doors): they are not copied, as they would give away
+    // the layout of rooms not seen yet
     map: {
       name: map.name,
       width: map.width,
       height: map.height,
       grid: map.grid,
       background: map.background,
-      // Walls and doors stay out: they would give away the layout of rooms not seen yet
+      // Pictures of the background and decor layers, without the gm layer
       elements: map.elements.filter(isPlayerElement),
     },
     tokens: scene.tokens
