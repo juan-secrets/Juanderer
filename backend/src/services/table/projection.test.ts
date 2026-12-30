@@ -6,8 +6,10 @@ function uuid(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 }
 
-function element(id: number, layer: 'background' | 'decor' | 'gm') {
-  return { id: uuid(id), layer, imageUrl: `/${layer}.png`, x: 0, y: 0, width: 70, height: 70 };
+// A 70 px picture on the cell (3, 2) of the 70 px grid, the cell explored in gmScene
+function element(id: number, layer: 'background' | 'decor' | 'gm', extra = {}) {
+  const box = { x: 210, y: 140, width: 70, height: 70 };
+  return { id: uuid(id), layer, imageUrl: `/${layer}.png`, ...box, ...extra };
 }
 
 function token(id: number, extra: Record<string, unknown> = {}) {
@@ -241,5 +243,46 @@ describe('projectForPlayers output', () => {
 
   it('would catch a leak: the gm scene itself fails the players schema', () => {
     expect(PlayerScene.safeParse(gmScene()).success).toBe(false);
+  });
+});
+
+describe('projectForPlayers decor', () => {
+  // The ids of the pictures sent to the players, for pictures alone on the map.
+  // Explored: the cell (3, 2) only, as in gmScene.
+  function idsShown(elements: unknown[], enabled = true) {
+    const base = gmScene();
+    const scene = Scene.parse({
+      ...base,
+      map: { ...base.map, elements },
+      fog: { ...base.fog, enabled },
+    });
+    return projectForPlayers(scene, { visible: [], characterNames: new Map() }).map.elements.map(
+      (e) => e.id,
+    );
+  }
+
+  it('sends a picture on an explored cell, even when not visible right now', () => {
+    expect(idsShown([element(10, 'decor')])).toEqual([uuid(10)]);
+  });
+
+  it('leaves out a picture in a room never explored', () => {
+    expect(idsShown([element(10, 'decor', { x: 700, y: 700 })])).toEqual([]);
+  });
+
+  it('sends a picture when only a corner of it is on an explored cell', () => {
+    // From (2, 1) to (3, 2): its last cell is the explored one
+    const table = element(10, 'decor', { x: 140, y: 70, width: 140, height: 140 });
+    expect(idsShown([table])).toEqual([uuid(10)]);
+  });
+
+  it('does not count a cell the picture only touches by its edge', () => {
+    // Ends exactly where the explored cell (3, 2) begins
+    const rug = element(10, 'background', { x: 140, y: 140, width: 70, height: 70 });
+    expect(idsShown([rug])).toEqual([]);
+  });
+
+  it('sends every picture but the gm layer when the fog is off', () => {
+    const far = element(10, 'decor', { x: 700, y: 700 });
+    expect(idsShown([far, element(11, 'gm')], false)).toEqual([uuid(10)]);
   });
 });

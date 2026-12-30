@@ -1,5 +1,7 @@
 import type {
   Cell,
+  Grid,
+  MapElement,
   PlayerMapElement,
   PlayerScene,
   PlayerToken,
@@ -14,9 +16,9 @@ import type {
 // so a field added to the contracts later stays out until it is listed here.
 
 export interface ProjectionInput {
-  // The cells the characters see right now, computed from line of sight
+  // The cells the characters see right now
   visible: Cell[];
-  // Name of each player character, by character id, read from the characters service
+  // Name of each player character, by character id
   characterNames: ReadonlyMap<string, string>;
 }
 
@@ -30,6 +32,11 @@ export function projectForPlayers(
   // Explored but not visible right now is still fog: the players see the room, not who is in it.
   const isSeen = (token: Token) =>
     !fog.enabled || coveredCells(token).some((c) => seen.has(cellKey(c)));
+  // A picture in a room never explored would give the room away: it is sent once one of the
+  // cells under it has been seen. The background image is sent whole.
+  const known = new Set([...fog.explored, ...visible].map(cellKey));
+  const isKnown = (element: MapElement) =>
+    !fog.enabled || cellsUnder(element, map.grid).some((c) => known.has(cellKey(c)));
   return {
     id: scene.id,
     // No walls or doors (map.walls, map.doors): they are not copied, as they would give away
@@ -41,7 +48,7 @@ export function projectForPlayers(
       grid: map.grid,
       background: map.background,
       // Pictures of the background and decor layers, without the gm layer
-      elements: map.elements.filter(isPlayerElement),
+      elements: map.elements.filter(isPlayerElement).filter(isKnown),
     },
     tokens: scene.tokens
       .filter((token) => !token.hidden && isSeen(token))
@@ -60,8 +67,7 @@ const SIDE_IN_CELLS: Record<TokenSize, number> = {
   gargantuan: 4,
 };
 
-// The cells a token covers, from its top-left cell. A square block, as on a square grid:
-// moves to rules/vision with the line of sight, which will also handle hex grids.
+// The cells a token covers, from its top-left cell: a square block, as on a square grid
 function coveredCells(token: Token): Cell[] {
   const side = SIDE_IN_CELLS[token.size];
   const cells: Cell[] = [];
@@ -73,11 +79,28 @@ function coveredCells(token: Token): Cell[] {
   return cells;
 }
 
+// The cells under a picture, from its box in pixels, on a square grid and without its rotation
+function cellsUnder(element: MapElement, grid: Grid): Cell[] {
+  // First and last cell of a span of pixels. A box ending on a grid line does not reach
+  // the next cell.
+  const span = (from: number, size: number, offset: number) => ({
+    first: Math.max(0, Math.floor((from - offset) / grid.cellSize)),
+    last: Math.ceil((from + size - offset) / grid.cellSize) - 1,
+  });
+  const cols = span(element.x, element.width, grid.offsetX);
+  const rows = span(element.y, element.height, grid.offsetY);
+  const cells: Cell[] = [];
+  for (let row = rows.first; row <= rows.last; row++) {
+    for (let col = cols.first; col <= cols.last; col++) cells.push({ col, row });
+  }
+  return cells;
+}
+
 function cellKey(cell: Cell): string {
   return `${cell.col},${cell.row}`;
 }
 
-function isPlayerElement(element: Scene['map']['elements'][number]): element is PlayerMapElement {
+function isPlayerElement(element: MapElement): element is PlayerMapElement {
   return element.layer !== 'gm';
 }
 
