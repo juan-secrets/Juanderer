@@ -54,6 +54,8 @@ export default function DiceTray({
   const [alert, setAlert] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<StoredRoll | null>(null);
+  // Remembered from one roll to the next
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [spoken, setSpoken] = useState('');
 
   const check = checkExpression(text);
@@ -245,28 +247,35 @@ export default function DiceTray({
             {result.label ?? 'Your roll'}
           </h3>
           <p className="dice-result__total">{result.total}</p>
-          <div className="dice-result__body">
-            <p className="dice-result__expression">{result.expression}</p>
-            {result.groups.map((group, g) => (
-              <div key={g} className="dice-result__group">
-                <span className="dice-result__group-name">{group.text}</span>
-                <ul className="dice-result__dice">
-                  {group.dice.map((die, d) => (
-                    <li key={d} className="dice-result__die" title={dieDescription(die)}>
-                      <DieIcon
-                        faces={group.faces}
-                        value={die.value}
-                        dropped={!die.kept}
-                        className="die-icon--rolled"
-                      />
-                      <span className="dice-tray__spoken">{dieDescription(die)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <p className="dice-result__detail">{result.detail}</p>
-          </div>
+          <details
+            className="dice-result__details"
+            open={detailsOpen}
+            onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+          >
+            <summary>Details</summary>
+            <div className="dice-result__body">
+              <p className="dice-result__expression">{result.expression}</p>
+              {result.groups.map((group, g) => (
+                <div key={g} className="dice-result__group">
+                  <span className="dice-result__group-name">{group.text}</span>
+                  <ul className="dice-result__dice">
+                    {group.dice.map((die, d) => (
+                      <li key={d} className="dice-result__die" title={dieDescription(die)}>
+                        <DieIcon
+                          faces={group.faces}
+                          value={die.value}
+                          dropped={!die.kept}
+                          className="die-icon--rolled"
+                        />
+                        <span className="dice-tray__spoken">{dieDescription(die)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <p className="dice-result__detail">{result.detail}</p>
+            </div>
+          </details>
         </section>
       )}
 
