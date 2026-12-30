@@ -17,19 +17,19 @@ export interface ProbabilitiesState {
 // The chances of a valid, normalized expression; null clears them
 export function useProbabilities(expression: string | null): ProbabilitiesState {
   const [data, setData] = useState<DiceProbabilities | null>(null);
-  const [failed, setFailed] = useState(false);
+  // The expression whose request failed: the error is not shown for the next one typed
+  const [failedFor, setFailedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!expression) return;
     let current = true;
     const timer = window.setTimeout(() => {
+      setFailedFor(null);
       getProbabilities(expression).then(
         (answer) => {
-          if (!current) return;
-          setData(answer);
-          setFailed(false);
+          if (current) setData(answer);
         },
-        () => current && setFailed(true),
+        () => current && setFailedFor(expression),
       );
     }, PAUSE_MS);
     return () => {
@@ -39,5 +39,5 @@ export function useProbabilities(expression: string | null): ProbabilitiesState 
   }, [expression]);
 
   if (!expression) return { data: null, stale: false, failed: false };
-  return { data, stale: data?.expression !== expression, failed };
+  return { data, stale: data?.expression !== expression, failed: failedFor === expression };
 }
