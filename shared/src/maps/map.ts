@@ -36,3 +36,25 @@ export type CreateMapInput = z.infer<typeof CreateMapInput>;
 // Body of a map update request: only the fields sent are replaced
 export const UpdateMapInput = GameMap.omit({ id: true, campaignId: true }).partial();
 export type UpdateMapInput = z.infer<typeof UpdateMapInput>;
+
+// One line of the map list of a campaign: enough to show and pick a map, without its
+// elements, walls and doors, which can be long
+export const MapSummary = GameMap.pick({
+  id: true,
+  name: true,
+  width: true,
+  height: true,
+  grid: true,
+  background: true,
+}).extend({
+  updatedAt: z.iso.datetime(),
+});
+export type MapSummary = z.infer<typeof MapSummary>;
+
+// Query of GET /maps
+export const MapListQuery = z.object({ campaignId: z.uuid() });
+export type MapListQuery = z.infer<typeof MapListQuery>;
+
+// GET /maps?campaignId=: the maps of a campaign, last edited first
+export const MapList = z.object({ maps: z.array(MapSummary) });
+export type MapList = z.infer<typeof MapList>;
