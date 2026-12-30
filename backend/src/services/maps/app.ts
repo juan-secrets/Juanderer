@@ -110,5 +110,6 @@ export function createApp({ pool, internalToken, campaigns }: MapsAppOptions): E
     res.status(204).end();
   });
 
-  return createServiceApp(routes, { internalToken });
+  // An update sends the whole list of walls: a big map goes over the default 100kb
+  return createServiceApp(routes, { internalToken, bodyLimit: '1mb' });
 }

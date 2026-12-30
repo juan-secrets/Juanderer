@@ -64,6 +64,10 @@ async function campaignWithMap() {
 
 const wall = { id: randomUUID(), a: { x: 0, y: 0 }, b: { x: 700, y: 0 } };
 
+function manyWalls(count: number) {
+  return Array.from({ length: count }, () => ({ ...wall, id: randomUUID() }));
+}
+
 describe('the GM', () => {
   it('creates an empty map', async () => {
     const { campaignId, gm } = newCampaign();
@@ -99,6 +103,13 @@ describe('the GM', () => {
     const res = await gm.update(map.id, { name: 'Crypt, level 2' });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ name: 'Crypt, level 2', walls: [{ id: wall.id }] });
+  });
+
+  it('saves a big map, with thousands of walls', async () => {
+    const { gm, map } = await campaignWithMap();
+    const res = await gm.update(map.id, { walls: manyWalls(3000) });
+    expect(res.status).toBe(200);
+    expect(res.body.walls).toHaveLength(3000);
   });
 
   it('deletes a map', async () => {
@@ -161,6 +172,13 @@ describe('invalid requests', () => {
     const updated = await gm.update(map.id, { walls: [{ ...wall, b: wall.a }] });
     expect(updated.status).toBe(400);
     expect((await gm.list('not-an-id')).status).toBe(400);
+  });
+
+  it('answers 413 when the body is over 1 MB', async () => {
+    const { gm, map } = await campaignWithMap();
+    const res = await gm.update(map.id, { walls: manyWalls(15000) });
+    expect(res.status).toBe(413);
+    expect(res.body.error.code).toBe('body_too_large');
   });
 
   it('answers 404 for a map id that is not an id', async () => {
