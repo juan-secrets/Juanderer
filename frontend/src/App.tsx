@@ -7,6 +7,7 @@ import RegisterPage from './pages/auth/RegisterPage';
 import CampaignPage from './pages/campaigns/CampaignPage';
 import CampaignsPage from './pages/campaigns/CampaignsPage';
 import JoinPage from './pages/campaigns/JoinPage';
+import DicePage from './pages/dice/DicePage';
 import SignInPage from './pages/auth/SignInPage';
 import HomePage from './pages/home/HomePage';
 import NotFoundPage from './pages/not-found/NotFoundPage';
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/play" element={<CampaignsPage />} />
         <Route path="/play/:campaignId" element={<CampaignRoute />} />
         <Route path="/join" element={<JoinPage />} />
+        <Route path="/dice" element={<DicePage />} />
         <Route path="/glossary/:category?/:entry?" element={<GlossaryRoute />} />
         <Route path="/srd/:category?" element={<SrdRoute />} />
         <Route path="*" element={<NotFoundPage />} />
