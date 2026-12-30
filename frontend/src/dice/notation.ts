@@ -21,12 +21,15 @@ export function checkExpression(text: string): ExpressionCheck {
 // The dice of the quick buttons
 export const QUICK_DICE = [4, 6, 8, 10, 12, 20, 100] as const;
 
-// A quick die button: "1d6" from nothing, "2d6" from "1d6", "1d20+5+1d6" from "1d20+5"
+// A quick die button: "1d6" from nothing, "1d20+5+1d6" from "1d20+5". The same die as the last
+// one counts up: "1d8+2d6" from "1d8+1d6". Not after "-" or "*", where it would not add a die.
 export function addDie(text: string, faces: number): string {
   const current = text.trim();
   if (!current) return `1d${faces}`;
-  const same = /^(\d*)d(\d+)$/i.exec(current.replace(/\s+/g, ''));
-  if (same && Number(same[2]) === faces) return `${(Number(same[1]) || 1) + 1}d${faces}`;
+  const last = /(^|\+\s*)(\d*)\s*d\s*(\d+)$/i.exec(current);
+  if (last && Number(last[3]) === faces) {
+    return `${current.slice(0, last.index)}${last[1]}${(Number(last[2]) || 1) + 1}d${faces}`;
+  }
   return `${current}+1d${faces}`;
 }
 

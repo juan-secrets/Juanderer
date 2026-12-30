@@ -21,6 +21,18 @@ describe('quick dice', () => {
     expect(addDie('1d20 + 5', 4)).toBe('1d20 + 5+1d4');
   });
 
+  it('counts up the last die of a longer expression', () => {
+    const tapped = [6, 6, 8, 8, 8, 20, 20].reduce(addDie, '');
+    expect(tapped).toBe('2d6+3d8+2d20');
+    expect(addDie('1d20 + d6', 6)).toBe('1d20 + 2d6');
+    // Only the last one, and only a plain die that is added
+    expect(addDie('1d6+1d8', 6)).toBe('1d6+1d8+1d6');
+    expect(addDie('1d8+1d100', 10)).toBe('1d8+1d100+1d10');
+    expect(addDie('1d8+4d6kh3', 6)).toBe('1d8+4d6kh3+1d6');
+    expect(addDie('1d20-1d6', 6)).toBe('1d20-1d6+1d6');
+    expect(addDie('2*1d6', 6)).toBe('2*1d6+1d6');
+  });
+
   it('gives the d20 advantage or disadvantage, and takes it back', () => {
     expect(withAdvantage('', 'adv')).toBe('1d20 adv');
     expect(withAdvantage('d20+5', 'adv')).toBe('1d20 adv+5');
