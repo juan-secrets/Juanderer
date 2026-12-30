@@ -12,7 +12,7 @@ import {
   services,
   trustProxy,
 } from './config';
-import { createGateway } from './gateway/app';
+import { createGateway, forwardWebSockets } from './gateway/app';
 import { createCampaignAccess } from './lib/campaign-access';
 import { createPool } from './lib/db';
 import { createUserDirectory } from './lib/users';
@@ -45,11 +45,10 @@ for (const [name, app] of Object.entries(apps)) {
   app.listen(services[name as keyof typeof services].port, '127.0.0.1');
 }
 
-createGateway({ targets: serviceTargets, jwtSecret, internalToken, trustProxy }).listen(
-  gatewayPort,
-  () => {
-    console.log(
-      `juanderer listening on port ${gatewayPort} (services: ${Object.keys(apps).join(', ')})`,
-    );
-  },
-);
+const gatewayOptions = { targets: serviceTargets, jwtSecret, internalToken, trustProxy };
+const gateway = createGateway(gatewayOptions).listen(gatewayPort, () => {
+  console.log(
+    `juanderer listening on port ${gatewayPort} (services: ${Object.keys(apps).join(', ')})`,
+  );
+});
+forwardWebSockets(gateway, gatewayOptions);

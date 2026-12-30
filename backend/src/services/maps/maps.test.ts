@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { type CampaignRole, GameMap, MapList } from 'juanderer-shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { databaseUrl } from '../../config';
 import { migrate } from '../../db/migrations';
 import { createPool } from '../../lib/db';
+import { createMapReader } from '../../lib/maps';
 import { INTERNAL_TOKEN_HEADER, USER_ID_HEADER } from '../../lib/identity';
 import { createApp } from './app';
 
@@ -166,5 +169,37 @@ describe('invalid requests', () => {
   it('answers 404 for a map id that is not an id', async () => {
     const { gm } = newCampaign();
     expect((await gm.get('not-an-id')).status).toBe(404);
+  });
+});
+
+describe('maps for the table service', () => {
+  let server: Server;
+
+  beforeAll(async () => {
+    server = await new Promise<Server>((resolve) => {
+      const listening = app.listen(0, '127.0.0.1', () => resolve(listening));
+    });
+  });
+  afterAll(() => server.close());
+
+  function readMap() {
+    const { port } = server.address() as AddressInfo;
+    return createMapReader(`http://127.0.0.1:${port}`, internalToken);
+  }
+
+  it('gives a whole map, or null', async () => {
+    const { gm, map } = await campaignWithMap();
+    await gm.update(map.id, { walls: [wall] });
+    const read = readMap();
+    expect(await read(map.id)).toMatchObject({ id: map.id, walls: [{ id: wall.id }] });
+    expect(await read(randomUUID())).toBeNull();
+    expect(await read('not-an-id')).toBeNull();
+  });
+
+  it('only answers other services', async () => {
+    const { map } = await campaignWithMap();
+    const res = await request(app).get(`/internal/maps/${map.id}`);
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('not_found');
   });
 });
