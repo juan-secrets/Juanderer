@@ -32,12 +32,13 @@ export function addDie(text: string, faces: number): string {
 
 export type Advantage = 'adv' | 'dis';
 
-// The first d20 of the expression with advantage or disadvantage ("1d20 adv+5"), or a new d20.
+// The first d20 of the expression with advantage or disadvantage ("1d20 adv+5"). Without a
+// single d20 to change, adds one to what is typed: "2d6+1d20 adv".
 // Asking again for the same one removes it.
 export function withAdvantage(text: string, wanted: Advantage): string {
   const current = text.trim();
   const d20 = /(^|[^\d])1?d20(?!\d)(\s*(adv|dis)\b)?/i.exec(current);
-  if (!d20) return `1d20 ${wanted}`;
+  if (!d20) return current ? `${current}+1d20 ${wanted}` : `1d20 ${wanted}`;
   const lead = d20[1];
   const already = d20[3]?.toLowerCase();
   const replaced = already === wanted ? `${lead}1d20` : `${lead}1d20 ${wanted}`;

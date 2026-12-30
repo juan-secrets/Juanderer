@@ -26,10 +26,17 @@ describe('quick dice', () => {
     expect(withAdvantage('d20+5', 'adv')).toBe('1d20 adv+5');
     expect(withAdvantage('1d20 adv+5', 'dis')).toBe('1d20 dis+5');
     expect(withAdvantage('1d20 adv+5', 'adv')).toBe('1d20+5');
-    expect(withAdvantage('2d6', 'dis')).toBe('1d20 dis');
-    // A d200 is not a d20
-    expect(withAdvantage('1d200', 'adv')).toBe('1d20 adv');
     for (const text of ['1d20 adv+5', '1d20 dis+5', '1d20+5']) {
+      expect(checkExpression(text).state).toBe('valid');
+    }
+  });
+
+  it('adds a d20 with advantage when there is none, keeping what is typed', () => {
+    expect(withAdvantage('2d6', 'dis')).toBe('2d6+1d20 dis');
+    expect(withAdvantage('2d6+1d20 dis', 'adv')).toBe('2d6+1d20 adv');
+    // A d200 is not a d20
+    expect(withAdvantage('1d200', 'adv')).toBe('1d200+1d20 adv');
+    for (const text of ['2d6+1d20 dis', '1d200+1d20 adv']) {
       expect(checkExpression(text).state).toBe('valid');
     }
   });
