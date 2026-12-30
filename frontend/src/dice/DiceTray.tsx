@@ -48,7 +48,10 @@ export default function DiceTray({
   const [spoken, setSpoken] = useState('');
 
   const check = checkExpression(text);
-  const chances = useProbabilities(check.state === 'valid' ? check.expression : null);
+  // Once rolled, the field is empty: the chances stay on the roll just made until the next one is typed
+  const lastRolled = check.state === 'empty' && result ? result.expression : null;
+  const chancesOf = check.state === 'valid' ? check.expression : lastRolled;
+  const chances = useProbabilities(chancesOf);
 
   let expressionError = fields.expression;
   if (!expressionError && showCheck && check.state === 'invalid') expressionError = check.message;
@@ -85,6 +88,10 @@ export default function DiceTray({
       });
       setResult(rolled);
       onRolled?.(rolled);
+      // Ready for the next roll, unless it was already being typed while this one was sent
+      setText((current) => (current === text ? '' : current));
+      setLabel((current) => (current === label ? '' : current));
+      setShowCheck(false);
       // Emptied first, so the same sentence twice is still announced
       setSpoken('');
       window.setTimeout(() => setSpoken(sentence(rolled)), 50);
@@ -122,7 +129,7 @@ export default function DiceTray({
           className="form-field__input dice-tray__expression"
           value={text}
           onChange={(event) => edit(event.target.value)}
-          onBlur={() => setShowCheck(true)}
+          onBlur={() => setShowCheck(check.state !== 'empty')}
           error={expressionError}
         />
         <DicePreview parsed={check.state === 'valid' ? check.parsed : null} />
@@ -234,7 +241,7 @@ export default function DiceTray({
 
       <details className="dice-tray__chances" open={chancesOpen}>
         <summary>Chances</summary>
-        {check.state !== 'valid' ? (
+        {chancesOf === null ? (
           <p className="dice-tray__hint">Type a valid expression to see its chances.</p>
         ) : !chancesData ? (
           <p className="dice-tray__hint" role="status">
