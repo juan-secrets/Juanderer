@@ -7,6 +7,14 @@ describe('Token', () => {
     expect(Token.parse(sampleToken()).playerName).toBeNull();
   });
 
+  it('has no other image or side for the players by default', () => {
+    expect(Token.parse(sampleToken())).toMatchObject({ playerImageUrl: null, playerSide: null });
+  });
+
+  it('rejects an unknown side for the players', () => {
+    expect(Token.safeParse({ ...sampleToken(), playerSide: 'traitor' }).success).toBe(false);
+  });
+
   it('fills the defaults: medium size, visible, no vision', () => {
     expect(Token.parse(sampleToken())).toMatchObject({
       size: 'medium',

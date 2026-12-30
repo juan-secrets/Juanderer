@@ -147,6 +147,38 @@ describe('projectForPlayers names', () => {
   });
 });
 
+describe('projectForPlayers disguises', () => {
+  // What the players get of a token alone on the scene
+  function shown(extra: Record<string, unknown>) {
+    const scene = Scene.parse({ ...gmScene(), tokens: [token(30, extra)] });
+    return projectForPlayers(scene, input).tokens[0];
+  }
+
+  it('shows the image and the side the gm chose for the players', () => {
+    const disguised = shown({
+      imageUrl: '/vampire.png',
+      playerImageUrl: '/old-woman.png',
+      playerSide: 'neutral',
+    });
+    expect(disguised).toMatchObject({ imageUrl: '/old-woman.png', side: 'neutral' });
+    expect(JSON.stringify(disguised)).not.toContain('vampire');
+  });
+
+  it('shows the real image and side when the gm chose no others', () => {
+    expect(shown({ imageUrl: '/goblin.png' })).toMatchObject({
+      imageUrl: '/goblin.png',
+      side: 'enemy',
+    });
+  });
+
+  it('can replace the side alone', () => {
+    expect(shown({ imageUrl: '/guard.png', playerSide: 'ally' })).toMatchObject({
+      imageUrl: '/guard.png',
+      side: 'ally',
+    });
+  });
+});
+
 describe('projectForPlayers fog', () => {
   // The ids of the tokens sent to the players, for tokens alone on the scene
   function idsShown(tokens: unknown[], seen: { col: number; row: number }[], enabled = true) {

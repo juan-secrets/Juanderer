@@ -111,8 +111,9 @@ function projectToken(
   return {
     id: token.id,
     name: playerNameOf(token, characterNames),
-    imageUrl: token.imageUrl,
-    side: token.side,
+    // What the GM chose for the players comes first: the real ones can give a disguise away
+    imageUrl: token.playerImageUrl ?? token.imageUrl,
+    side: token.playerSide ?? token.side,
     size: token.size,
     cell: token.cell,
   };
