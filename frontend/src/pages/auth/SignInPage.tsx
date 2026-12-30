@@ -2,15 +2,15 @@ import { LoginInput } from 'juanderer-shared';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../../auth/AuthContext';
 import FormField from '../../components/FormField';
+import { useForm } from '../../hooks/useForm';
 import usePageTitle from '../../hooks/usePageTitle';
-import { useAuthForm } from './useAuthForm';
 import './AuthPage.css';
 
 // Sign-in form. Once signed in (or if already), the visitor goes to the home page.
 export default function SignInPage() {
   usePageTitle('Sign in');
   const { user, signIn } = useAuth();
-  const { formRef, fields, alert, pending, onSubmit } = useAuthForm(LoginInput, signIn);
+  const { formRef, fields, alert, pending, onSubmit } = useForm(LoginInput, signIn);
 
   if (user) return <Navigate to="/" replace />;
 

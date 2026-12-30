@@ -2,10 +2,11 @@ import { Link, NavLink } from 'react-router';
 import ProfileMenu from './ProfileMenu';
 import './AppHeader.css';
 
-// Main sections of the app: only the glossary exists yet
+// Main sections of the app. Characters is not built yet.
 const NAV_LINKS = [
   { label: 'Play', href: '/play' },
   { label: 'Join a game', href: '/join' },
+  { label: 'Dice', href: '/dice' },
   { label: 'Characters', href: '/characters' },
   { label: 'Glossary', href: '/glossary' },
 ];
