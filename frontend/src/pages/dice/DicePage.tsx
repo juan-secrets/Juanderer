@@ -1,6 +1,7 @@
+import { useRef } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import SignInRequired from '../../components/SignInRequired';
-import DiceTray from '../../dice/DiceTray';
+import DiceTray, { type DiceTrayHandle } from '../../dice/DiceTray';
 import RollHistory from '../../dice/RollHistory';
 import { useRollHistory } from '../../dice/useRollHistory';
 import usePageTitle from '../../hooks/usePageTitle';
@@ -9,6 +10,7 @@ import './DicePage.css';
 function Dice() {
   const { user } = useAuth();
   const history = useRollHistory();
+  const tray = useRef<DiceTrayHandle>(null);
 
   return (
     <main id="main" className="dice-page">
@@ -24,7 +26,7 @@ function Dice() {
           <h2 id="tray-title" className="dice-page__panel-title">
             Roll
           </h2>
-          <DiceTray onRolled={history.add} chancesOpen />
+          <DiceTray ref={tray} onRolled={history.add} chancesOpen />
         </section>
         <section className="dice-page__panel" aria-labelledby="history-title">
           <h2 id="history-title" className="dice-page__panel-title">
@@ -33,6 +35,7 @@ function Dice() {
           <RollHistory
             history={history}
             me={user!.id}
+            onPick={(expression) => tray.current?.fill(expression)}
             empty="No rolls yet. They appear here, from every campaign."
           />
         </section>

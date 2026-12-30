@@ -17,9 +17,17 @@ interface RollHistoryProps {
   // Display names of the campaign's members; none on your own history
   names?: Map<string, string>;
   empty: string;
+  // A roll was picked: its expression goes back in the tray
+  onPick: (expression: string) => void;
 }
 
-function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
+interface RollItemProps {
+  roll: RollEntry;
+  who: string;
+  onPick: (expression: string) => void;
+}
+
+function RollItem({ roll, who, onPick }: RollItemProps) {
   const when = (
     <time className="roll-item__time" dateTime={roll.createdAt}>
       {time.format(new Date(roll.createdAt))}
@@ -43,7 +51,7 @@ function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
     );
   }
   return (
-    <li className="roll-item">
+    <li className="roll-item roll-item--pickable">
       <p className="roll-item__line">
         <span className="roll-item__who">{who}</span>
         {roll.label && <span className="roll-item__label">{roll.label}</span>}
@@ -53,7 +61,16 @@ function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
       <p className="roll-item__result">
         <strong className="roll-item__total">{roll.total}</strong>
         <span className="roll-item__expression">
-          {roll.expression} <span className="roll-item__detail">{roll.detail}</span>
+          {/* Its click area covers the whole roll */}
+          <button
+            className="roll-item__pick"
+            type="button"
+            title="Put back in the dice field"
+            onClick={() => onPick(roll.expression)}
+          >
+            {roll.expression}
+          </button>{' '}
+          <span className="roll-item__detail">{roll.detail}</span>
         </span>
       </p>
     </li>
@@ -61,7 +78,7 @@ function RollItem({ roll, who }: { roll: RollEntry; who: string }) {
 }
 
 // The latest rolls, newest first. A new roll pushes the oldest shown one out of view.
-export default function RollHistory({ history, me, names, empty }: RollHistoryProps) {
+export default function RollHistory({ history, me, names, empty, onPick }: RollHistoryProps) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [shown, setShown] = useState(FIRST);
   const nameOf = (userId: string) =>
@@ -92,7 +109,7 @@ export default function RollHistory({ history, me, names, empty }: RollHistoryPr
       ) : (
         <ol className="roll-history__list">
           {history.rolls.slice(0, shown).map((roll) => (
-            <RollItem key={roll.id} roll={roll} who={nameOf(roll.userId)} />
+            <RollItem key={roll.id} roll={roll} who={nameOf(roll.userId)} onPick={onPick} />
           ))}
         </ol>
       )}

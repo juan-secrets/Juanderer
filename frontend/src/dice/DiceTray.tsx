@@ -1,5 +1,5 @@
 import type { RollVisibility, StoredRoll } from 'juanderer-shared';
-import { type FormEvent, useId, useRef, useState } from 'react';
+import { type FormEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
 import FormField from '../components/FormField';
 import { roll } from './api';
@@ -11,7 +11,13 @@ import ProbabilityChart from './ProbabilityChart';
 import { useProbabilities } from './useProbabilities';
 import './dice.css';
 
+export interface DiceTrayHandle {
+  // Puts an expression in the field, ready to roll: one picked in the history
+  fill: (expression: string) => void;
+}
+
 interface DiceTrayProps {
+  ref?: Ref<DiceTrayHandle>;
   // Rolls for this campaign; none: rolls of your own
   campaignId?: string;
   // The GM may roll hidden; a player rolls public or for the GM
@@ -29,6 +35,7 @@ const sentence = (result: StoredRoll) =>
 
 // Type an expression or tap dice, roll it on the server, see the dice and the chances
 export default function DiceTray({
+  ref,
   campaignId,
   isGm = false,
   onRolled,
@@ -70,12 +77,22 @@ export default function DiceTray({
     });
   }
 
+  const focusExpression = () =>
+    formRef.current?.querySelector<HTMLInputElement>('input[name="expression"]')?.focus();
+
+  useImperativeHandle(ref, () => ({
+    fill(expression) {
+      edit(expression);
+      focusExpression();
+    },
+  }));
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
     setShowCheck(true);
     if (check.state !== 'valid') {
-      formRef.current?.querySelector<HTMLInputElement>('input[name="expression"]')?.focus();
+      focusExpression();
       return;
     }
     setPending(true);

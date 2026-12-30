@@ -533,6 +533,33 @@
   background: var(--color-parchment-light);
 }
 
+.roll-item--pickable {
+  position: relative;
+}
+
+.roll-item--pickable:hover {
+  border-color: var(--color-leather-light);
+  background: var(--color-parchment-dark);
+}
+
+.roll-item__pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* A click anywhere on the roll picks it */
+.roll-item__pick::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 .roll-item--redacted {
   border-style: dashed;
   color: var(--color-ink-muted);
