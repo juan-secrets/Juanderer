@@ -11,6 +11,7 @@ export const services = {
   maps: { port: 3003 },
   table: { port: 3004 },
   campaigns: { port: 3005 },
+  dice: { port: 3006 },
 };
 
 // Where the gateway forwards each service's requests: the services run on the same machine

@@ -30,7 +30,11 @@ juanderer/
 │       ├── auth/, errors.ts  # auth contracts, error body of every service
 │       ├── campaigns/        # campaigns, members and join codes
 │       ├── maps/, table/     # maps and table contracts
-│       └── srd/              # SRD entries, effect and action formats, srd API responses
+│       ├── srd/              # SRD entries, effect and action formats, srd API responses
+│       └── dice/             # rolls, visibility, history and probabilities contracts
+├── rules/                    # rules engine shared by server, web and mobile (juanderer-rules)
+│   └── src/
+│       └── dice/             # dice notation parser, roller, probabilities (see docs/Dice.md)
 └── backend/
     ├── .env.example          # template for backend/.env (optional: database URL, secrets)
     └── src/
@@ -45,7 +49,8 @@ juanderer/
             ├── auth/         # accounts and sessions (see docs/Authentication.md)
             ├── srd/          # SRD reference data and its import (see data/README.md)
             ├── maps/, table/ # maps as drawn, and the live table (see docs/MapsTableSeparation.md)
-            └── campaigns/    # campaigns, members and join codes (see docs/Campaigns.md)
+            ├── campaigns/    # campaigns, members and join codes (see docs/Campaigns.md)
+            └── dice/         # server-side rolls and their history (see docs/Dice.md)
 ```
 
 ## Getting started

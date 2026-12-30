@@ -41,7 +41,7 @@ The team agreed on three constraints: **React** for the web, **Node.js** for the
 | Migrations      | `node-pg-migrate` with plain SQL files, one PostgreSQL schema and one migrations table per service                  | Yes (one per service)          |
 | Validation      | Zod schemas shared by API routes and socket handlers                                                                | Planned                        |
 | Real time       | Socket.IO: one room per campaign plus a GM-only room                                                                | Planned                        |
-| Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Planned                        |
+| Rules engine    | Shared `rules` workspace: pure TypeScript, no I/O, injected random generator                                        | Started (dice, see `Dice.md`)  |
 | Mobile          | React Native with Expo, **Android** target                                                                          | Planned                        |
 | Auth            | Email + password (argon2 hashes), HTTP-only session cookie on web, bearer token on mobile (see `Authentication.md`) | Yes (`auth` service)           |
 | Hosting         | Web: static site (Vercel or Netlify) · Server: Render free web service · Database: Neon free Postgres               | Planned                        |
@@ -70,11 +70,12 @@ juanderer/
 │           ├── srd/          # SRD reference data (port 3002)
 │           ├── maps/         # maps as drawn in the editor (port 3003)
 │           ├── table/        # the live table during a session (port 3004)
-│           └── campaigns/    # campaigns, members and join codes (port 3005)
+│           ├── campaigns/    # campaigns, members and join codes (port 3005)
+│           └── dice/         # server-side rolls and their history (port 3006)
 └── docs/
 ```
 
-`shared/` (Zod schemas and types for both sides) is a workspace too. Planned workspaces: `rules/` (shared rules engine) and `mobile/` (Expo app), each added to the root `workspaces` list.
+`shared/` (Zod schemas and types for both sides) and `rules/` (the rules engine, see below) are workspaces too. Planned workspace: `mobile/` (Expo app), added to the root `workspaces` list.
 
 ### Ports in development
 
