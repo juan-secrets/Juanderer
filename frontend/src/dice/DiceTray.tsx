@@ -37,6 +37,8 @@ export default function DiceTray({
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [text, setText] = useState('');
+  // Ticked: the expression and its reason stay after a roll, to roll them again
+  const [keepTyped, setKeepTyped] = useState(false);
   const [label, setLabel] = useState('');
   const [visibility, setVisibility] = useState<RollVisibility>('public');
   // The mistake shows once the person leaves the field or rolls, not at every keystroke
@@ -89,8 +91,10 @@ export default function DiceTray({
       setResult(rolled);
       onRolled?.(rolled);
       // Ready for the next roll, unless it was already being typed while this one was sent
-      setText((current) => (current === text ? '' : current));
-      setLabel((current) => (current === label ? '' : current));
+      if (!keepTyped) {
+        setText((current) => (current === text ? '' : current));
+        setLabel((current) => (current === label ? '' : current));
+      }
       setShowCheck(false);
       // Emptied first, so the same sentence twice is still announced
       setSpoken('');
@@ -198,9 +202,19 @@ export default function DiceTray({
           </fieldset>
         )}
 
-        <button className="dice-button" type="submit" aria-disabled={pending}>
-          {pending ? 'Rolling…' : 'Roll'}
-        </button>
+        <div className="dice-tray__submit">
+          <button className="dice-button" type="submit" aria-disabled={pending}>
+            {pending ? 'Rolling…' : 'Roll'}
+          </button>
+          <label className="dice-tray__choice">
+            <input
+              type="checkbox"
+              checked={keepTyped}
+              onChange={(event) => setKeepTyped(event.target.checked)}
+            />
+            <span>Keep what I typed after a roll</span>
+          </label>
+        </div>
       </form>
 
       <p className="dice-tray__spoken" role="status">
