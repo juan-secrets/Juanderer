@@ -27,8 +27,12 @@ export const Token = z.object({
   // Player characters need none: the projection uses the character's own name.
   playerName: z.string().trim().min(1).max(100).nullable().default(null),
   imageUrl: z.string().min(1).max(2048).nullable(),
+  // The image the players see instead (a disguise). null: they see imageUrl.
+  playerImageUrl: z.string().min(1).max(2048).nullable().default(null),
   source: TokenSource,
   side: TokenSide,
+  // The side the players see instead (a disguise). null: they see side.
+  playerSide: TokenSide.nullable().default(null),
   size: TokenSize.default('medium'),
   // Top-left cell covered by the token
   cell: Cell,

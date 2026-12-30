@@ -39,6 +39,14 @@ describe('PlayerScene', () => {
     expect(issuesOf({ ...scene, tokens })).toContain('Unrecognized key: "playerName"');
   });
 
+  it('rejects a token that still carries its player image and side fields', () => {
+    const scene = samplePlayerScene();
+    const tokens = [{ ...scene.tokens[0], playerImageUrl: null, playerSide: null }];
+    expect(issuesOf({ ...scene, tokens })).toContain(
+      'Unrecognized keys: "playerImageUrl", "playerSide"',
+    );
+  });
+
   it('rejects a token that tells whether it gives vision', () => {
     const scene = samplePlayerScene();
     const tokens = [{ ...scene.tokens[0], providesVision: true }];
