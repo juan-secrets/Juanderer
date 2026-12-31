@@ -5,6 +5,8 @@
 
 FROM node:24-slim AS deps
 WORKDIR /app
+# mobile/ is left out on purpose: npm skips a workspace whose folder is missing,
+# so the images do not carry Expo and React Native.
 # Manifests first: the slow `npm ci` layer is reused until a dependency changes
 COPY package.json package-lock.json ./
 COPY frontend/package.json frontend/

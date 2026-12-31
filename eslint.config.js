@@ -17,6 +17,10 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['mobile/src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
+  },
+  {
     files: ['backend/**/*.ts', 'frontend/vite.config.ts', '*.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
