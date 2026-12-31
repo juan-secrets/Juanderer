@@ -1,37 +1,44 @@
+import { Alegreya_400Regular } from '@expo-google-fonts/alegreya/400Regular';
+import { Alegreya_700Bold } from '@expo-google-fonts/alegreya/700Bold';
+import { GrenzeGotisch_600SemiBold } from '@expo-google-fonts/grenze-gotisch/600SemiBold';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-
-import { colors } from './theme';
+import { useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useAuth } from './auth/AuthContext';
+import AuthProvider from './auth/AuthProvider';
+import HomeScreen from './screens/HomeScreen';
+import RegisterScreen from './screens/auth/RegisterScreen';
+import SignInScreen from './screens/auth/SignInScreen';
+import { LoadingScreen, UnreachableScreen } from './screens/StatusScreens';
 
 export default function App() {
+  // The web's fonts (see theme.ts). If they fail to load, the app goes on with the system font.
+  const [fontsLoaded, fontsError] = useFonts({
+    GrenzeGotisch_600SemiBold,
+    Alegreya_400Regular,
+    Alegreya_700Bold,
+  });
+
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title} accessibilityRole="header">
-        Juanderer
-      </Text>
-      <Text style={styles.subtitle}>Your character sheet and dice, at the table.</Text>
+    <SafeAreaProvider>
+      <AuthProvider>{fontsLoaded || fontsError ? <CurrentScreen /> : null}</AuthProvider>
       <StatusBar style="dark" />
-    </View>
+    </SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: colors.parchment,
-  },
-  title: {
-    fontSize: 40,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  subtitle: {
-    marginTop: 8,
-    fontSize: 17,
-    textAlign: 'center',
-    color: colors.inkMuted,
-  },
-});
+// Signed-out visitors see the sign-in and register forms, signed-in ones the home screen
+function CurrentScreen() {
+  const { status, user } = useAuth();
+  const [form, setForm] = useState<'sign-in' | 'register'>('sign-in');
+
+  if (status === 'loading') return <LoadingScreen />;
+  if (status === 'unreachable') return <UnreachableScreen />;
+  if (user) return <HomeScreen />;
+  return form === 'sign-in' ? (
+    <SignInScreen onRegister={() => setForm('register')} />
+  ) : (
+    <RegisterScreen onSignIn={() => setForm('sign-in')} />
+  );
+}

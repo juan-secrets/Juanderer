@@ -41,8 +41,13 @@ juanderer/
 │   ├── app.json              # app name, icons, Expo settings
 │   ├── index.ts              # registers the root component
 │   └── src/
-│       ├── App.tsx           # root component
-│       └── theme.ts          # the web palette, for React Native styles
+│       ├── App.tsx           # loads the fonts, shows the screen that matches the session
+│       ├── config.ts         # address of the gateway
+│       ├── api/              # calls /api/*, keeps the session in the secure storage
+│       ├── auth/             # who is signed in: AuthProvider + useAuth()
+│       ├── components/       # pieces shared by several screens
+│       ├── screens/          # one file per screen, auth/ for sign in and register
+│       └── theme.ts          # the web palette and fonts, for React Native styles
 └── backend/
     ├── .env.example          # template for backend/.env (optional: database URL, secrets)
     └── src/
@@ -79,7 +84,11 @@ The SRD data is not stored in the repository: the first `npm run setup` (or `npm
 npm run mobile                         # starts Expo's dev server and shows a QR code
 ```
 
-On an Android phone, install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from the Play Store and scan the QR code with it. The phone and the computer must be on the same Wi-Fi network; if they cannot see each other (school or public network), `npm run mobile -- --tunnel` goes through the internet instead. Saving a file reloads the app on the phone.
+On an Android phone, install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from the Play Store and scan the QR code with it. The phone and the computer must be on the same Wi-Fi network. Saving a file reloads the app on the phone.
+
+The app talks to the gateway of the computer that serves it (port 3000), so run `npm run dev` as well. The first time, Windows asks whether Node.js may accept connections: allow it on private networks, or the phone cannot reach the server. Another server can be chosen with `EXPO_PUBLIC_API_URL`, for example `EXPO_PUBLIC_API_URL=https://juanderer.example.com npm run mobile`.
+
+If the phone cannot see the computer (school or public network), `npm run mobile -- --tunnel` serves the app through the internet instead. The app then cannot find the gateway on its own: set `EXPO_PUBLIC_API_URL` to an address the phone can reach.
 
 Without a phone, start an emulator from Android Studio's Device Manager, then press `a` in the terminal where `npm run mobile` runs.
 

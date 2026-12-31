@@ -14,3 +14,13 @@ export const colors = {
   inkMuted: '#6f5a45',
   border: '#cdb58a',
 } as const;
+
+// Loaded in App.tsx. On Android a custom font has no bold variant of its own: each weight is
+// a family of its own, so bold text names the bold family instead of setting fontWeight.
+export const fonts = {
+  display: 'GrenzeGotisch_600SemiBold',
+  body: 'Alegreya_400Regular',
+  bodyBold: 'Alegreya_700Bold',
+} as const;
+
+export const radius = { sm: 4, md: 8 } as const;
