@@ -8,6 +8,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
+      "package": "com.juanderer.app",
+      "versionCode": 1,
       "predictiveBackGestureEnabled": false
     }
   }
