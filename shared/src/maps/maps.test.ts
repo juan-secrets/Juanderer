@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleMap } from '../testing/fixtures';
-import { CreateMapInput, GameMap, Grid, UpdateMapInput } from './index';
+import { CreateMapInput, GameMap, Grid, MapList, UpdateMapInput } from './index';
 
 describe('GameMap', () => {
   it('accepts a valid map', () => {
@@ -71,5 +71,26 @@ describe('UpdateMapInput', () => {
     expect(
       UpdateMapInput.parse({ id: sampleMap().id, campaignId: sampleMap().campaignId }),
     ).toEqual({});
+  });
+});
+
+describe('MapList', () => {
+  const updatedAt = '2026-12-29T10:00:00.000Z';
+
+  it('keeps a summary of each map, without its elements, walls and doors', () => {
+    const list = MapList.parse({ maps: [{ ...sampleMap(), updatedAt }] });
+    expect(Object.keys(list.maps[0]).sort()).toEqual([
+      'background',
+      'grid',
+      'height',
+      'id',
+      'name',
+      'updatedAt',
+      'width',
+    ]);
+  });
+
+  it('rejects a summary without its last edit date', () => {
+    expect(MapList.safeParse({ maps: [sampleMap()] }).success).toBe(false);
   });
 });

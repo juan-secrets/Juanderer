@@ -29,7 +29,11 @@ const pool = createPool(databaseUrl);
 const apps = {
   auth: createAuthApp({ pool, jwtSecret, internalToken, secureCookies }),
   srd: createSrdApp({ pool, internalToken }),
-  maps: createMapsApp({ pool, internalToken }),
+  maps: createMapsApp({
+    pool,
+    internalToken,
+    campaigns: createCampaignAccess(serviceTargets.campaigns, internalToken),
+  }),
   table: createTableApp({ pool, internalToken }),
   campaigns: createCampaignsApp({
     pool,
