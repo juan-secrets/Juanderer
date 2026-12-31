@@ -6,6 +6,7 @@ import './AppHeader.css';
 const NAV_LINKS = [
   { label: 'Play', href: '/play' },
   { label: 'Join a game', href: '/join' },
+  { label: 'Dice', href: '/dice' },
   { label: 'Characters', href: '/characters' },
   { label: 'Glossary', href: '/glossary' },
 ];
